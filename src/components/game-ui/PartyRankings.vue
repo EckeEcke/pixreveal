@@ -18,7 +18,8 @@
           :avatar-effect="player.avatarEffect"
           :points="player.points"
           :size="partyPlayersSorted.length > 5 ? 'small' : 'medium'"
-          :is-active="activePlayerId === player.playerId"
+          :is-active="activePlayerId === player.playerId && !isPlayerExcluded(player.playerId)"
+          :is-round-excluded="isPlayerExcluded(player.playerId)"
           :emoji="emojiByPlayerId === player.playerId ? lastEmoji : ''"
         />
       </div>
@@ -44,6 +45,7 @@ type RankingPlayer = {
 const props = defineProps<{
   partyPlayersSorted: RankingPlayer[];
   activePlayerId: string | null;
+  excludedPlayerIds?: string[];
   freezeByPlayerId?: string | null;
   freezeUntilAt?: number | null;
   lastEmoji?: string;
@@ -59,6 +61,9 @@ const isPlayerFrozen = (playerId: string) => {
   if (!playerId) return false;
   return props.freezeByPlayerId ? playerId !== props.freezeByPlayerId : true;
 };
+
+const isPlayerExcluded = (playerId: string) =>
+  props.excludedPlayerIds?.includes(playerId) ?? false;
 </script>
 
 <style scoped>

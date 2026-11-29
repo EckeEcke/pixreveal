@@ -10,6 +10,7 @@
         rounded: rounded,
         'emoji-pulse': showEmojiBurst,
         'is-you': showYouIndicator,
+        'round-excluded': isRoundExcluded,
       },
     ]"
   >
@@ -87,6 +88,15 @@
         </template>
       </div>
     </div>
+    <span
+      v-if="isRoundExcluded"
+      class="round-exclusion-marker"
+      role="img"
+      aria-label="Out for this round"
+      title="Out for this round"
+    >
+      <Icon icon="pixel:window-close-solid" aria-hidden="true" />
+    </span>
     <div v-if="isHost" class="host-info">
       <Icon icon="pixel:crown-solid" /> HOST
     </div>
@@ -123,6 +133,7 @@ const props = withDefaults(
     isPending?: boolean;
     isHost?: boolean;
     isActive?: boolean;
+    isRoundExcluded?: boolean;
     correctAnswers?: number;
     roundIndex?: number;
     maxRounds?: number;
@@ -477,6 +488,21 @@ const avatarStyle = computed<CSSProperties>(() => {
 .star-icon {
   color: var(--neon-yellow);
   filter: drop-shadow(0 0 5px var(--neon-yellow));
+}
+.round-exclusion-marker {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  width: 12px;
+  height: 12px;
+  font-size: 12px;
+  color: var(--neon-error);
+  z-index: 2;
+}
+.round-excluded .hud-username,
+.round-excluded .hud-avatar {
+  opacity: 0.25;
 }
 .image-icon {
   color: var(--neon-blue);

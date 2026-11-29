@@ -98,6 +98,7 @@
       <PartyRankings
         :party-players-sorted="partyPlayersSorted"
         :active-player-id="partyStore.activePlayerId"
+        :excluded-player-ids="excludedPlayerIds"
         :freeze-until-at="partyStore.freezeUntilAt"
         :freeze-by-player-id="partyStore.freezeByPlayerId"
         :last-emoji="lastEmoji"
@@ -177,6 +178,14 @@ const inviteLink = computed(
 const partyPlayersSorted = computed(() =>
   [...partyStore.players].sort((a, b) => b.points - a.points),
 );
+
+const excludedPlayerIds = computed(() => {
+  const ids = [...partyStore.buzzedPlayerIds];
+  if (partyStore.roundResult === "incorrect" && partyStore.activePlayerId) {
+    ids.push(partyStore.activePlayerId);
+  }
+  return ids;
+});
 
 const currentRound = computed(() => gameStore.currentRound);
 const isRevealing = computed(
