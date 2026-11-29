@@ -87,6 +87,7 @@ function party(host = false) {
     useRouter: () => ({ currentRoute: { value: { path: '/party-player' } }, push: route => routes.push(route) }),
     usePartyHeartbeat: () => heartbeat, usePowerups: () => ({}), useBuzzerRetry: () => retry,
     useAnswerRetry: () => retry, useSuddenDeath: () => ({}), workerSetInterval: () => 1,
+    usePartyBots: () => ({ bots: ref([]), clear() {}, resetMatch() {}, resetActions() {} }),
     workerClearInterval() {}, workerSetTimeout: () => 1, workerClearTimeout() {},
   }).usePartyStore();
   store.setupEvents();

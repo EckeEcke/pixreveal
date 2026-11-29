@@ -46,46 +46,68 @@
           </details>
         </section>
 
-        <!-- Players and start action -->
+        <!-- Players -->
         <div class="lobby-right-column">
           <h2>PLAYERS IN LOBBY ({{ players.length }})</h2>
-          <div class="players-grid">
-            <PlayerDisplay
+          <div class="players-grid" :class="{ 'compact-players': isParty && players.length > 7 }">
+            <div
               v-for="player in players"
-              size="small"
               :key="player.playerId"
-              :name="player.username"
-              :avatar-index="player.avatarIndex"
-              :avatar-sprite-sheet="player.avatarSpriteSheet"
-              :name-effect="player.nameEffect"
-              :avatar-effect="player.avatarEffect"
-              :class="{ 'editable-player': isMe(player.playerId) }"
-              :is-host="player.isHost"
-              :show-you-indicator="isMe(player.playerId)"
-              :is-own-player="isMe(player.playerId)"
-              @click="isMe(player.playerId) && (showPlayerEditModal = true)"
-            />
-          </div>
-          <div class="lobby-start-area" :aria-busy="isStarting">
-            <p v-if="!isStarting" class="lobby-status" :class="{ ready: channelStore.isHost && canStart }" role="status">
-              {{ lobbyStatus }}
-            </p>
-            <p v-if="channelStore.isHost && !canStart && !isStarting" class="invite-hint">
-              Share the invite link or let players scan the QR code.
-            </p>
-            <ButtonPrimary
-              v-if="channelStore.isHost"
-              class="start-btn"
-              :class="{ 'pulse-btn': canStart && !isStarting }"
-              :disabled="!canStart || isStarting"
-              data-sfx="click"
-              @clicked="startGame"
+              :class="{ 'lobby-player-row': isParty }"
             >
-              {{ isParty ? "START PARTY" : "START GAME" }}
-            </ButtonPrimary>
-            <LoadingAnimation v-if="isStarting" text="STARTING GAME" class="loading-animation" />
+              <PlayerDisplay
+                :size="isParty && players.length > 7 ? 'compact' : 'small'"
+                :name="player.username"
+                :avatar-index="player.avatarIndex"
+                :avatar-sprite-sheet="player.avatarSpriteSheet"
+                :name-effect="player.nameEffect"
+                :avatar-effect="player.avatarEffect"
+                :class="{ 'editable-player': isMe(player.playerId) }"
+                :is-host="player.isHost"
+                :show-you-indicator="isMe(player.playerId)"
+                :is-own-player="isMe(player.playerId)"
+                @click="isMe(player.playerId) && (showPlayerEditModal = true)"
+              />
+              <button
+                v-if="isParty && channelStore.isHost && isBot(player.playerId)"
+                type="button"
+                class="remove-bot-btn"
+                :aria-label="`Remove ${player.username}`"
+                :title="`Remove ${player.username}`"
+                :disabled="isStarting"
+                data-sfx="click"
+                @click="partyStore.removeBot(player.playerId)"
+              ><Icon icon="pixel:window-close-solid" aria-hidden="true" /></button>
+            </div>
           </div>
+          <button
+            v-if="isParty && channelStore.isHost"
+            type="button"
+            class="btn-outline add-bot-btn"
+            :disabled="!canAddBot || isStarting"
+            data-sfx="click"
+            @click="partyStore.addBot()"
+          ><Icon icon="pixel:plus" aria-hidden="true" /> ADD BOT</button>
           <LobbyChat v-if="false" />
+        </div>
+        <div class="lobby-start-area" :aria-busy="isStarting">
+          <p v-if="!isStarting" class="lobby-status" :class="{ ready: channelStore.isHost && canStart }" role="status">
+            {{ lobbyStatus }}
+          </p>
+          <p v-if="channelStore.isHost && !canStart && !isStarting" class="invite-hint">
+            Share the invite link or let players scan the QR code.
+          </p>
+          <ButtonPrimary
+            v-if="channelStore.isHost"
+            class="start-btn"
+            :class="{ 'pulse-btn': canStart && !isStarting }"
+            :disabled="!canStart || isStarting"
+            data-sfx="click"
+            @clicked="startGame"
+          >
+            {{ isParty ? "START PARTY" : "START GAME" }}
+          </ButtonPrimary>
+          <LoadingAnimation v-if="isStarting" text="STARTING GAME" class="loading-animation" />
         </div>
       </div>
     </div>
@@ -131,13 +153,21 @@ const inviteLink = computed(
     `${window.location.origin}?id=${channelStore.currentRoomId}&mode=${shareModeParam.value}`,
 );
 
-const players = computed(() =>
+const humanPlayers = computed(() =>
   channelStore.playersOnline.filter((p) => p.isOnline && (!isParty.value || !p.isHost)),
 );
-const canStart = computed(() => players.value.length >= 2);
+const players = computed(() => isParty.value
+  ? [...humanPlayers.value, ...partyStore.bots]
+  : humanPlayers.value,
+);
+const isBot = (id) => partyStore.bots.some(bot => bot.playerId === id);
+const canAddBot = computed(() => Math.max(1, humanPlayers.value.length) + partyStore.bots.length < 10);
+const canStart = computed(() => players.value.length >= 2 && players.value.length <= 10 &&
+  (!isParty.value || humanPlayers.value.length >= 1));
 const lobbyStatus = computed(() => {
   if (!channelStore.isHost) return "WAITING FOR HOST";
   if (canStart.value) return "READY TO START";
+  if (isParty.value && partyStore.bots.length && !humanPlayers.value.length) return "JOIN ON YOUR PHONE TO PLAY";
   return players.value.length === 1
     ? "INVITE ONE MORE PLAYER TO START"
     : "INVITE AT LEAST 2 PLAYERS TO START";
@@ -324,6 +354,53 @@ const shareNative = async () => {
   margin-top: 16px;
 }
 
+.lobby-player-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.players-grid.compact-players {
+  gap: 6px;
+}
+
+.lobby-player-row :deep(.player-hud) {
+  flex: 1;
+  min-width: 0;
+}
+
+.remove-bot-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+  background: #29282d;
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+}
+
+.remove-bot-btn:hover {
+  color: var(--neon-error);
+  border-color: var(--neon-error);
+}
+
+.add-bot-btn {
+  align-self: flex-start;
+  min-height: 44px;
+  font-size: 12px;
+}
+
+.add-bot-btn:disabled,
+.remove-bot-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .qr-code {
   display: flex;
   justify-content: center;
@@ -414,8 +491,22 @@ h2 {
 
 .lobby-card .lobby-layout {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px;
+  grid-template-areas: "invite players" "invite start";
+  grid-template-rows: auto 1fr;
+  gap: 16px 32px;
   align-items: start;
+}
+
+.party-lobby .lobby-layout {
+  grid-template-areas: "invite players" "start players";
+}
+
+.lobby-left-column {
+  grid-area: invite;
+}
+
+.lobby-right-column {
+  grid-area: players;
 }
 
 .lobby-card :is(.lobby-left-column, .lobby-right-column) {
@@ -493,6 +584,8 @@ h2 {
 }
 
 .lobby-start-area {
+  grid-area: start;
+  align-self: start;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -547,15 +640,12 @@ h2 {
 
   .lobby-card .lobby-layout {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "players" "start" "invite";
+    grid-template-rows: auto;
     gap: 32px;
   }
 
-  .lobby-card .lobby-right-column {
-    grid-row: 1;
-  }
-
   .lobby-invite {
-    grid-row: 2;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding-top: 24px;
   }

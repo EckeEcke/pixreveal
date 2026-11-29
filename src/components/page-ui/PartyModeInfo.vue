@@ -27,6 +27,13 @@
         <div class="desc">Not in the same room? Screen-share your host screen (Zoom, Discord, etc.) so everyone can see the drawing too.</div>
       </div>
     </li>
+    <li class="item">
+      <Icon icon="streamline-pixel:technology-robot-ai" class="icon" />
+      <div>
+        <div class="name">play with bots</div>
+        <div class="desc">Add bots in the lobby to play solo or fill empty spots in your group.</div>
+      </div>
+    </li>
   </ul>
 </template>
 

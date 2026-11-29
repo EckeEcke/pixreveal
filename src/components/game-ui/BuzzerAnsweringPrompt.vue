@@ -6,7 +6,7 @@
         :avatarIndex="activeAvatarIndex"
         :avatar-sprite-sheet="activeAvatarSpriteSheet"
         :avatar-effect="activeAvatarEffect"
-      /><span :class="activeNameEffectClass">{{ activePlayerName }}</span>
+      /><span>{{ activePlayerName }}</span>
     </span>
     <template v-if="isDevilActive">
       is playing Devil! Is it
@@ -66,10 +66,6 @@ const activeAvatarSpriteSheet = computed(
 
 const activeAvatarEffect = computed(
   () => activePlayer.value?.avatarEffect ?? "none",
-)
-
-const activeNameEffectClass = computed(
-  () => `name-effect-${activePlayer.value?.nameEffect ?? "none"}`,
 )
 
 const EARLY_REVEAL_THRESHOLD = 5

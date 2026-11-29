@@ -21,8 +21,8 @@
       :class="avatarEffect"
       :style="avatarStyle"
     ></div>
-    <div>
-      <Transition name="emoji-swap" mode="out-in">
+    <div class="hud-name-block">
+      <Transition name="emoji-swap" type="transition" mode="out-in">
         <div v-if="showEmojiBurst" key="emoji" class="hud-username hud-emoji-burst">
           {{ displayedEmoji }}
         </div>
@@ -30,6 +30,7 @@
           v-else
           key="name"
           class="hud-username"
+          :title="size === 'compact' ? name : undefined"
           :class="[{ first: position === 1 || shiny }, nameEffectClass, `name-effect-${nameEffect}`]"
         >
           {{ name }}
@@ -88,15 +89,6 @@
         </template>
       </div>
     </div>
-    <span
-      v-if="isRoundExcluded"
-      class="round-exclusion-marker"
-      role="img"
-      aria-label="Out for this round"
-      title="Out for this round"
-    >
-      <Icon icon="pixel:window-close-solid" aria-hidden="true" />
-    </span>
     <div v-if="isHost" class="host-info">
       <Icon icon="pixel:crown-solid" /> HOST
     </div>
@@ -140,7 +132,7 @@ const props = withDefaults(
     showYouIndicator?: boolean;
     rounded?: boolean;
     shiny?: boolean;
-    size?: "medium" | "small";
+    size?: "medium" | "small" | "compact";
     answerHistory?: boolean[];
     emoji?: string;
     staticPointsDisplay?: boolean;
@@ -489,17 +481,6 @@ const avatarStyle = computed<CSSProperties>(() => {
   color: var(--neon-yellow);
   filter: drop-shadow(0 0 5px var(--neon-yellow));
 }
-.round-exclusion-marker {
-  position: absolute;
-  top: 4px;
-  right: 4px;
-  display: flex;
-  width: 12px;
-  height: 12px;
-  font-size: 12px;
-  color: var(--neon-error);
-  z-index: 2;
-}
 .round-excluded .hud-username,
 .round-excluded .hud-avatar {
   opacity: 0.25;
@@ -538,6 +519,61 @@ const avatarStyle = computed<CSSProperties>(() => {
 .player-hud.small .elements-right {
   gap: 8px;
   padding: 6px;
+}
+
+.player-hud.compact {
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 8px;
+}
+
+.player-hud.compact .hud-avatar {
+  display: block;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+}
+
+.player-hud.compact .hud-name-block {
+  flex: 1;
+  min-width: 0;
+}
+
+.player-hud.compact .hud-username {
+  overflow: hidden;
+  font-size: 15px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.player-hud.compact .hud-emoji-burst {
+  font-size: 20px !important;
+}
+
+.player-hud.compact :deep(.position) {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  font-size: 18px;
+}
+
+.player-hud.compact .elements-right {
+  flex-shrink: 0;
+  gap: 6px;
+  padding: 4px;
+}
+
+.player-hud.compact :is(.hud-points, .hud-highscore, .hud-rounds) {
+  padding: 4px;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.player-hud.compact :is(.star-icon, .image-icon) {
+  width: 16px;
+  height: 16px;
 }
 .hud-round-history {
   flex: 1 0 100%;

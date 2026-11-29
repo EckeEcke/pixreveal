@@ -24,6 +24,10 @@ import { useBuzzerRetry } from "@/composables/useBuzzerRetry"
 import { useAnswerRetry } from "@/composables/useAnswerRetry"
 import { usePartyHeartbeat } from "@/composables/usePartyHeartbeat"
 import { useSuddenDeath } from "@/composables/useSuddenDeath"
+import { usePartyBots } from "@/composables/usePartyBots"
+import type { PowerupType } from "@/composables/usePowerups"
+import { MAX_PLAYERS_PARTY_NON_HOST } from "@/stores/channel.constants"
+import { getPartyBotCorrectChance } from "@/data/partyBots"
 
 export const usePartyStore = defineStore("party", () => {
   const channelStore = useChannelStore()
@@ -132,6 +136,68 @@ export const usePartyStore = defineStore("party", () => {
     },
   })
 
+  const humanLobbyPlayers = computed(() =>
+    channelStore.playersOnline.filter((player: Player) => player.isOnline && !player.isHost)
+  )
+  const isPlayerFrozen = (id: string) =>
+    typeof powerups.freezeUntilAt.value === "number" &&
+    powerups.freezeUntilAt.value > Date.now() && powerups.freezeByPlayerId.value !== id
+
+  const canPlayerBuzz = (id: string) =>
+    players.value.some(player => player.playerId === id) &&
+    !buzzedPlayerIds.value.includes(id) && !isPlayerFrozen(id) &&
+    (!suddenDeath.isSuddenDeath.value || suddenDeath.suddenDeathPlayerIds.value.includes(id))
+
+  const useBotPowerup = (id: string, type: PowerupType) => {
+    if (!isHost.value || !channelStore.onlineGameRunning || isPlayerFrozen(id)) return false
+    if (type === "darken" && powerups.isDarken.value) return false
+    if (type === "rotate" && powerups.isRotate.value) return false
+    const handlers = {
+      darken: powerups.handleDarkenRequest,
+      freeze: powerups.handleFreezeRequest,
+      xlz: powerups.handleXlzRequest,
+      devil: powerups.handleDevilRequest,
+      rotate: powerups.handleRotateRequest,
+      fart: powerups.handleFartRequest,
+    }
+    handlers[type]({ playerId: id })
+    return true
+  }
+
+  const botController = usePartyBots({
+    canManage: () => isHost.value && channelStore.mode === "party" && !!channel.value && !channelStore.onlineGameRunning,
+    canAct: () => isHost.value && channelStore.mode === "party" && !!channel.value && channelStore.onlineGameRunning && !gameStore.isGameOver,
+    getHumanNames: () => humanLobbyPlayers.value.map(player => player.username),
+    getRoundIndex: () => gameStore.currentRoundIndex,
+    getBuzzerState: () => buzzerState.value,
+    getActivePlayerId: () => activePlayerId.value,
+    isAnswerReady: () => !buzzTransitionPending.value && roundResult.value === null,
+    canParticipate: (id) => players.value.some(player => player.playerId === id) &&
+      !buzzedPlayerIds.value.includes(id) &&
+      (!suddenDeath.isSuddenDeath.value || suddenDeath.suddenDeathPlayerIds.value.includes(id)),
+    isFrozen: isPlayerFrozen,
+    getAnswerOptions: () => gameStore.currentRound?.options ?? [],
+    getCorrectChance: (id, baseChance) => {
+      const effects: PowerupType[] = []
+      if (powerups.isDarken.value) effects.push("darken")
+      if (powerups.isRotate.value) effects.push("rotate")
+      if (powerups.isXlzActive.value) effects.push("xlz")
+      if (powerups.isDevilActive.value) effects.push("devil")
+      if (powerups.fartCharges.value > 0 && powerups.fartByPlayerId.value !== id) effects.push("fart")
+      return getPartyBotCorrectChance(baseChance, effects)
+    },
+    buzz: (id) => handleBuzz(id),
+    answer: (id, correct, title) => resolveAnswer(id, correct, title),
+    usePowerup: useBotPowerup,
+  })
+
+  watch(
+    () => [channelStore.currentRoomId, channelStore.mode, channelStore.isHost] as const,
+    ([roomId, mode, host], previous) => {
+      if (!host || mode !== "party" || !roomId || (previous?.[0] && previous[0] !== roomId)) botController.clear()
+    },
+  )
+
   // ─── Replay navigation window ────────────────────────────────────────────────
 
   const allowReplayNavigationWindow = (ms = 4000) => {
@@ -157,6 +223,8 @@ export const usePartyStore = defineStore("party", () => {
     const chosen =
       candidates[Math.floor(Math.random() * candidates.length)];
     if (!chosen) return;
+
+    if (botController.receivePowerup(chosen.playerId)) return;
 
     const awardId = `${gameStore.currentRoundIndex}-${Date.now()}-${Math.random()
       .toString(36)
@@ -258,9 +326,12 @@ export const usePartyStore = defineStore("party", () => {
   // ─── Game flow ───────────────────────────────────────────────────────────────
 
   const startGame = () => {
-    players.value = channelStore.playersOnline
-      .filter((p: Player) => !p.isHost && p.isOnline)
-      .map((p: Player) => ({
+    const participants = [...humanLobbyPlayers.value, ...botController.bots.value]
+    if (!isHost.value || channelStore.mode !== "party" || !channel.value ||
+        channelStore.onlineGameRunning || humanLobbyPlayers.value.length < 1 ||
+        participants.length < 2 || participants.length > MAX_PLAYERS_PARTY_NON_HOST) return
+    botController.resetMatch()
+    players.value = participants.map((p) => ({
         playerId: p.playerId,
         username: p.username,
         avatarIndex: p.avatarIndex,
@@ -301,6 +372,7 @@ export const usePartyStore = defineStore("party", () => {
   const addLatePlayer = (player: Player) => {
     if (!isHost.value) return
     if (players.value.some((p) => p.playerId === player.playerId)) return
+    if (players.value.length >= MAX_PLAYERS_PARTY_NON_HOST) return
 
     players.value.push({
       playerId: player.playerId,
@@ -353,7 +425,7 @@ export const usePartyStore = defineStore("party", () => {
   }
 
   const handleBuzz = (playerId: string) => {
-    if (buzzerState.value !== "open") return
+    if (!isHost.value || buzzerState.value !== "open" || !canPlayerBuzz(playerId)) return false
 
     if (buzzerTimer) {
       workerClearTimeout(buzzerTimer)
@@ -371,6 +443,7 @@ export const usePartyStore = defineStore("party", () => {
       options: gameStore.currentRound?.options,
     })
     broadcastPartyState("buzzer-locked")
+    return true
   }
 
   const startAnswerPhase = () => {
@@ -437,7 +510,8 @@ export const usePartyStore = defineStore("party", () => {
       ? players.value.filter(
           (p) =>
             p.playerId !== playerId &&
-            !buzzedPlayerIds.value.includes(p.playerId)
+            !buzzedPlayerIds.value.includes(p.playerId) &&
+            (!suddenDeath.isSuddenDeath.value || suddenDeath.suddenDeathPlayerIds.value.includes(p.playerId))
         )
       : []
     const shouldReopenBuzzer =
@@ -576,6 +650,7 @@ export const usePartyStore = defineStore("party", () => {
   }
 
   const endGame = () => {
+    botController.resetActions()
     gameStore.isGameOver = true
     channelStore.setGameRunning(false)
     if (stateBroadcastInterval) {
@@ -1087,9 +1162,7 @@ export const usePartyStore = defineStore("party", () => {
         "client-party-buzz",
         (data: { playerId: string; seq?: number }) => {
           heartbeat.markHostActivity()
-          const canAccept = buzzerState.value === "open"
-    
-          handleBuzz(data.playerId)
+          const canAccept = handleBuzz(data.playerId)
           if (data?.seq) {
             channel.value?.trigger("client-party-buzz-ack", {
               targetId: data.playerId,
@@ -1206,6 +1279,8 @@ export const usePartyStore = defineStore("party", () => {
 
   const reset = ({ keepEvents = false }: { keepEvents?: boolean } = {}) => {
     if (!keepEvents) unbindEvents()
+    if (keepEvents) botController.resetMatch()
+    else botController.clear()
 
     players.value = []
     buzzerState.value = "locked"
@@ -1233,6 +1308,11 @@ export const usePartyStore = defineStore("party", () => {
   return {
     // State
     players,
+    bots: botController.bots,
+    addBot: botController.addBot,
+    removeBot: botController.removeBot,
+    tickBots: botController.tick,
+    stopBotActions: botController.resetActions,
     buzzerState,
     activePlayerId,
     activePlayer,

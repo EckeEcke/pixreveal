@@ -62,6 +62,7 @@ export interface UseMemberEventsOptions {
    * the newly joined player (party mode only, wired in channel.ts).
    */
   onPlayerAllowedDuringRunningGame?: (player: Player) => void;
+  getAdditionalPlayerCount?: () => number;
 }
 
 export function buildPlayerFromMember(member: RawMember): Player {
@@ -93,10 +94,11 @@ export function buildJoinMessage(member: RawMember): ChatMessage {
 export function isLobbyOverCapacityAfterJoin(
   playersOnline: Player[],
   mode: "regular" | "party",
+  additionalPlayers = 0,
 ): boolean {
   if (mode === "party") {
     const nonHostCount = playersOnline.filter((p) => !p.isHost).length;
-    return nonHostCount > MAX_PLAYERS_PARTY_NON_HOST;
+    return nonHostCount + additionalPlayers > MAX_PLAYERS_PARTY_NON_HOST;
   }
   return playersOnline.length > MAX_PLAYERS_REGULAR;
 }
@@ -114,6 +116,7 @@ export function useMemberEvents({
   router,
   reset,
   onPlayerAllowedDuringRunningGame,
+  getAdditionalPlayerCount,
 }: UseMemberEventsOptions): void {
   channel.bind("realtime:member_added", (member: RawMember) => {
     const player = buildPlayerFromMember(member);
@@ -135,6 +138,7 @@ export function useMemberEvents({
     const overCapacity = isLobbyOverCapacityAfterJoin(
       playerMgmt.playersOnline.value,
       mode.value,
+      getAdditionalPlayerCount?.() ?? 0,
     );
 
     if (overCapacity) {

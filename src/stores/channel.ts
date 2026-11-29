@@ -322,6 +322,7 @@ export const useChannelStore = defineStore("channel", () => {
           } catch {}
         }, 0);
       },
+      getAdditionalPlayerCount: () => mode.value === "party" ? usePartyStore().bots.length : 0,
     });
 
     useChatEvents({ channel, messages });

@@ -160,6 +160,7 @@ const pixelCanvasRef = ref<{
   playShine: () => void;
   playShake: () => void;
   getDisplayedPixelArray: () => number[][];
+  getRevealProgress: () => number;
 } | null>(null);
 
 const pixelData = ref(Array(256).fill(0));
@@ -169,6 +170,7 @@ const timer = ref(timerDuration.value);
 let timerId: number | null = null;
 let timerEndTimeoutId: number | null = null;
 let navigationTimeout: number | null = null;
+let botInterval: number | null = null;
 
 const inviteLink = computed(
   () =>
@@ -566,9 +568,17 @@ onMounted(() => {
   window.addEventListener("emoji-received", emojiListener);
   resizeGame();
   window.addEventListener('resize', resizeGame);
+  if (partyStore.bots.length) {
+    botInterval = workerSetInterval(() => {
+      if (document.hidden) return;
+      partyStore.tickBots(pixelCanvasRef.value?.getRevealProgress() ?? 0, isRevealing.value);
+    }, 100);
+  }
 });
 
 onUnmounted(() => {
+  workerClearInterval(botInterval);
+  partyStore.stopBotActions();
   window.removeEventListener("emoji-received", emojiListener);
   window.removeEventListener('resize', resizeGame);
   clearAllTimers();

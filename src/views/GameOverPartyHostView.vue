@@ -422,7 +422,7 @@ main {
   height: 300%;
   background: rgba(255, 255, 255, 0.2);
   transform: rotate(30deg);
-  animation: shine 4s infinite;
+  animation: shine 4s 1 forwards;
 }
 
 .logo {

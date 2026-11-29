@@ -17,7 +17,7 @@
           :name-effect="player.nameEffect"
           :avatar-effect="player.avatarEffect"
           :points="player.points"
-          :size="partyPlayersSorted.length > 5 ? 'small' : 'medium'"
+          :size="partyPlayersSorted.length > 7 ? 'compact' : partyPlayersSorted.length > 5 ? 'small' : 'medium'"
           :is-active="activePlayerId === player.playerId && !isPlayerExcluded(player.playerId)"
           :is-round-excluded="isPlayerExcluded(player.playerId)"
           :emoji="emojiByPlayerId === player.playerId ? lastEmoji : ''"

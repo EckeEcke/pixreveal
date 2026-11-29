@@ -64,7 +64,7 @@
                   :avatarIndex="activeAvatarIndex"
                   :avatar-sprite-sheet="avatarSpriteSheetFor(partyStore.activePlayerId)"
                   :avatar-effect="avatarEffectFor(partyStore.activePlayerId)"
-                /><span :class="nameEffectClassFor(partyStore.activePlayerId)">{{ activePlayerNameUpper }}</span> </span
+                /><span>{{ activePlayerNameUpper }}</span> </span
               >.
             </template>
 
@@ -80,7 +80,7 @@
                   :avatarIndex="activeAvatarIndex"
                   :avatar-sprite-sheet="avatarSpriteSheetFor(partyStore.activePlayerId)"
                   :avatar-effect="avatarEffectFor(partyStore.activePlayerId)"
-                /><span :class="nameEffectClassFor(partyStore.activePlayerId)">{{ activePlayerName }}</span>
+                /><span>{{ activePlayerName }}</span>
               </span>
               loses {{ pointsForWrong }} points.
             </template>
@@ -93,7 +93,7 @@
                 :avatarIndex="activeAvatarIndex"
                 :avatar-sprite-sheet="avatarSpriteSheetFor(partyStore.activePlayerId)"
                 :avatar-effect="avatarEffectFor(partyStore.activePlayerId)"
-              /><span :class="nameEffectClassFor(partyStore.activePlayerId)">{{ activePlayerNameUpper }}</span>
+              /><span>{{ activePlayerNameUpper }}</span>
             </span>
             FARTED! 😯
           </template>
@@ -105,7 +105,7 @@
                 :avatarIndex="saboteurAvatarIndex"
                 :avatar-sprite-sheet="avatarSpriteSheetFor(saboteurPlayerId)"
                 :avatar-effect="avatarEffectFor(saboteurPlayerId)"
-              /><span :class="nameEffectClassFor(saboteurPlayerId)">{{ saboteurPlayerNameUpper }}</span>
+              /><span>{{ saboteurPlayerNameUpper }}</span>
             </span>
             IS A <span class="red-text">SABOTEUR</span>! 💣
           </template>
@@ -118,7 +118,7 @@
                 :avatarIndex="darkenAvatarIndex"
                 :avatar-sprite-sheet="avatarSpriteSheetFor(partyStore.darkenByPlayerId)"
                 :avatar-effect="avatarEffectFor(partyStore.darkenByPlayerId)"
-              /><span :class="nameEffectClassFor(partyStore.darkenByPlayerId)">{{ darkenActorNameUpper }}</span>
+              /><span>{{ darkenActorNameUpper }}</span>
             </span>
             {{ darkenMessageAfter }}
           </template>
@@ -131,7 +131,7 @@
                 :avatarIndex="freezeAvatarIndex"
                 :avatar-sprite-sheet="avatarSpriteSheetFor(partyStore.freezeByPlayerId)"
                 :avatar-effect="avatarEffectFor(partyStore.freezeByPlayerId)"
-              /><span :class="nameEffectClassFor(partyStore.freezeByPlayerId)">{{ freezeActorNameUpper }}</span>
+              /><span>{{ freezeActorNameUpper }}</span>
             </span>
             {{ freezeMessageAfter }}
           </template>
@@ -144,7 +144,7 @@
                 :avatarIndex="leaderAvatarIndex"
                 :avatar-sprite-sheet="avatarSpriteSheetFor(null, leaderUsername)"
                 :avatar-effect="avatarEffectFor(null, leaderUsername)"
-              /><span :class="nameEffectClassFor(null, leaderUsername)">{{ leaderNameUpper }}</span>
+              /><span>{{ leaderNameUpper }}</span>
             </span>
             {{ leaderMessageAfter }}
           </template>
@@ -171,7 +171,7 @@
                 :avatarIndex="leaderAvatarIndex"
                 :avatar-sprite-sheet="avatarSpriteSheetFor(null, leaderUsername)"
                 :avatar-effect="avatarEffectFor(null, leaderUsername)"
-              /><span :class="nameEffectClassFor(null, leaderUsername)">{{ leaderUsername?.toUpperCase?.() || "PLAYER" }}</span>
+              /><span>{{ leaderUsername?.toUpperCase?.() || "PLAYER" }}</span>
             </span>
             {{ leaderGapMessageAfter }}
           </template>
@@ -265,7 +265,7 @@ const {
 // difference between "no active player" and "a player named Player".
 const activePlayerName = computed(() => partyStore.activePlayer?.username || "")
 
-// ─── Player lookup helpers (sprite sheet, avatar effect, name effect) ────
+// ─── Player lookup helpers (sprite sheet, avatar effect) ────
 const findPlayer = (playerId?: string | null, username?: string | null) =>
   partyStore.players.find(
     (player: any) =>
@@ -278,9 +278,6 @@ const avatarSpriteSheetFor = (playerId?: string | null, username?: string | null
 
 const avatarEffectFor = (playerId?: string | null, username?: string | null) =>
   findPlayer(playerId, username)?.avatarEffect ?? "none"
-
-const nameEffectClassFor = (playerId?: string | null, username?: string | null) =>
-  `name-effect-${findPlayer(playerId, username)?.nameEffect ?? "none"}`
 
 const activePlayerNameUpper = computed(
   () => (activePlayerName.value || "Player").toUpperCase()

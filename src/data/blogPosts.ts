@@ -14,6 +14,23 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    "id": "2026-11-29-bots-in-party-mode",
+    "date": "2026-11-29",
+    "title": "Bots are here for Party Mode",
+    "content": [
+      {
+        "text": "You can now add bots to your Party Mode lobby to fill empty spots or play a round on your own. Each bot gets a random name and avatar, buzzes in, guesses answers and uses powerups. They don't always get it right, and your powerups can make their guesses less accurate. The host can add or remove bots before starting the match. To play solo, open the host screen on your TV or computer, join from your phone and add bots in the lobby. "
+      },
+      {
+        "text": "Try Party Mode",
+        "to": "/play-party"
+      },
+      {
+        "text": "."
+      }
+    ]
+  },
+  {
     "id": "2026-10-11-play-pixreveal-on-reddit",
     "date": "2026-10-11",
     "title": "Play PixReveal on Reddit!",

@@ -413,6 +413,9 @@ const playPop = () => {
 defineExpose({
   getImageUrl: () => canvasRef.value?.toDataURL("image/png") || null,
   getDisplayedPixelArray,
+  getRevealProgress: () => flatPixelList.value.length
+    ? displayedPixels.value.length / flatPixelList.value.length
+    : 0,
   playShine,
   playShake,
   playPop,

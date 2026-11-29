@@ -14,7 +14,7 @@ export interface UsePowerupsOptions {
   onIncrementPowerupsUsed: (playerId: string) => void
 }
 
-const POWERUP_TYPES = [
+export const POWERUP_TYPES = [
   "darken",
   "freeze",
   "xlz",

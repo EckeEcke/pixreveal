@@ -28,7 +28,6 @@
             />
             <span
               class="player-pill-name"
-              :class="`name-effect-${p.nameEffect}`"
             >{{ p.playerNameUpper }}</span>
           </div>
         </div>
@@ -68,7 +67,6 @@
                 />
                 <span
                   class="player-pill-name"
-                  :class="`name-effect-${currentSlide.snapshot.player.nameEffect ?? 'none'}`"
                 >
                   {{ currentSlide.snapshot.player.username.toUpperCase() }}
                 </span>
@@ -158,7 +156,6 @@ type SlidePlayer = {
   avatarIndex: number;
   avatarSpriteSheet?: PartyPlayerStats["avatarSpriteSheet"];
   avatarEffect: NonNullable<PartyPlayerStats["avatarEffect"]> | "none";
-  nameEffect: NonNullable<PartyPlayerStats["nameEffect"]> | "none";
 };
 
 type Slide = {
@@ -201,7 +198,6 @@ const slides: Slide[] = (() => {
       avatarIndex: p.avatarIndex,
       avatarSpriteSheet: p.avatarSpriteSheet,
       avatarEffect: p.avatarEffect ?? "none",
-      nameEffect: p.nameEffect ?? "none",
     };
 
     if (correct > 0 && wrong === 0) {
@@ -340,7 +336,6 @@ const slides: Slide[] = (() => {
         avatarIndex: p.avatarIndex,
         avatarSpriteSheet: p.avatarSpriteSheet,
         avatarEffect: p.avatarEffect,
-        nameEffect: p.nameEffect,
       }));
 
     const playerNamesUpper = slidePlayers
