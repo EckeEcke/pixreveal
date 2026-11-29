@@ -16,7 +16,7 @@ export const seoLandingRoutes = {
       seoLanding: true,
       robots: "index, follow",
       title: "Free Jackbox Alternative for TV & Phones | PixReveal",
-      description: "Looking for a free game like Jackbox? Turn your smartphones into controllers and host PixReveal on your TV or laptop for your next party.",
+      description: "A free Jackbox alternative for fans of Drawful and Trivia Murder Party. Guess pixel art on your TV with phones as controllers. No download or sign-up.",
       canonical: "https://www.pixreveal.com/free-jackbox-alternative",
     },
   },

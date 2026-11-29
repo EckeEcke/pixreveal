@@ -154,6 +154,8 @@ export const jackboxLanding: SeoLandingContent = {
     eyebrow: "FOR YOUR NEXT GAME NIGHT",
     heading: "A party quiz with phone controllers",
     paragraphs: [
+      "Enjoy the picture guessing in Drawful? PixReveal gives your group another way to play: the pixel art is supplied by the game and reveals itself automatically. Everyone can focus on guessing, with no drawing turns or made-up answers to write.",
+      "Fans of Trivia Murder Party or You Don't Know Jack will recognize the shared-screen quiz setup. PixReveal tests how quickly you recognize a picture as it appears. If your group enjoys guessing from the descriptions in Blather 'Round, here the clues come from the colors and shapes of the pixel art.",
       "PixReveal is a pixel art guessing game for 2–10 players. One host screen displays the drawings and scores, while each player has a controller on their phone. You can connect a laptop to a TV so everyone can follow the same reveal.",
       "The phone controller has your buzzer, answer choices and powerups. Recognize the picture, buzz in and choose an answer before time runs out. The host screen is separate from the player controllers, so the person hosting can join with their own phone too.",
     ],
@@ -161,6 +163,9 @@ export const jackboxLanding: SeoLandingContent = {
   },
   faqs: [
     { question: "Is PixReveal a free Jackbox alternative?", answer: "If you are looking for a party game with a shared screen and phone controllers, PixReveal offers that setup for free. It is a pixel art guessing game: watch the picture appear, buzz in and choose an answer. Hosting and joining both work in your browser." },
+    { question: "How is PixReveal different from Drawful?", answer: "In Drawful, players draw pictures and write fake titles to fool the group. In PixReveal, the game supplies the pixel art and gradually reveals it on the shared screen. Players buzz in on their phones and choose from four answers. Try it if you enjoy guessing pictures with friends and want a game where nobody has to draw." },
+    { question: "Is PixReveal like Trivia Murder Party or You Don't Know Jack?", answer: "All three offer a competitive quiz experience on a shared screen. Trivia Murder Party combines trivia with a horror theme and minigames, while You Don't Know Jack mixes trivia with comedy. PixReveal focuses on recognizing pixel art: buzz in, choose from four answers and use powerups against the other players." },
+    { question: "How does PixReveal compare with Blather 'Round?", answer: "In Blather 'Round, players describe a secret prompt using a limited selection of words while the others guess. In PixReveal, the clues are visual: pixel art gradually appears on the shared screen. Everyone watches the same reveal, then buzzes in on their phone and chooses an answer." },
     phoneQuestion,
     { question: "How many players can join?", answer: "Party mode supports 2–10 players. Each player joins on their own phone or tablet, while a separate host screen displays the drawings, scores and room code." },
     freeQuestion,

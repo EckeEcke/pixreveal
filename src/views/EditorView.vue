@@ -1,5 +1,5 @@
 <template>
-  <div class="app-container">
+  <div class="app-container editor-page">
     <button class="back-btn" @click="$router.back()" data-sfx="back">
       <Icon icon="pixel:angle-left-solid" />
     </button>
@@ -142,11 +142,9 @@
               />
             </svg>
 
-            <Transition name="fade">
-              <div v-if="isEmpty && !locked" class="empty-hint">
-                Click or drag to draw
-              </div>
-            </Transition>
+            <div v-if="isEmpty && !locked" class="empty-hint">
+              Click or drag to draw
+            </div>
           </div>
         </div>
       </section>
@@ -777,6 +775,23 @@ onUnmounted(() => {
 
 .canvas-section {
   min-width: 0;
+}
+
+@media (width < 768px) {
+  .editor-page {
+    width: calc(100% + 16px);
+    min-height: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  .game-layout {
+    max-width: none;
+  }
+
+  .editor-page .canvas-card {
+    padding: 8px;
+  }
 }
 
 .back-btn {
