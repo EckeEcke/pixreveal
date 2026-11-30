@@ -52,7 +52,7 @@
         <!-- Players -->
         <div class="lobby-right-column">
           <h2>PLAYERS IN LOBBY ({{ players.length }})</h2>
-          <div class="players-grid" :class="{ 'compact-players': isParty && players.length > 7 }">
+          <div class="players-grid">
             <div
               v-for="player in players"
               :key="player.playerId"
@@ -182,17 +182,17 @@ const humanPlayers = computed(() =>
   channelStore.playersOnline.filter((p) => p.isOnline && (!isParty.value || !p.isHost)),
 );
 const players = computed(() => isParty.value
-  ? [...humanPlayers.value, ...partyStore.bots]
+  ? [...humanPlayers.value, ...partyStore.lobbyBots]
   : humanPlayers.value,
 );
-const isBot = (id) => partyStore.bots.some(bot => bot.playerId === id);
-const canAddBot = computed(() => Math.max(1, humanPlayers.value.length) + partyStore.bots.length < 10);
+const isBot = (id) => partyStore.lobbyBots.some(bot => bot.playerId === id);
+const canAddBot = computed(() => Math.max(1, humanPlayers.value.length) + partyStore.lobbyBots.length < 10);
 const canStart = computed(() => players.value.length >= 2 && players.value.length <= 10 &&
   (!isParty.value || humanPlayers.value.length >= 1));
 const lobbyStatus = computed(() => {
   if (!channelStore.isHost) return "WAITING FOR HOST";
   if (canStart.value) return "READY TO START";
-  if (isParty.value && partyStore.bots.length && !humanPlayers.value.length) return "JOIN ON YOUR PHONE TO PLAY";
+  if (isParty.value && partyStore.lobbyBots.length && !humanPlayers.value.length) return "JOIN ON YOUR PHONE TO PLAY";
   return players.value.length === 1
     ? "INVITE ONE MORE PLAYER TO START"
     : "INVITE AT LEAST 2 PLAYERS TO START";
@@ -374,7 +374,7 @@ const shareNative = async () => {
 .players-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: 0;
   width: 100%;
   margin-top: 16px;
 }
@@ -384,10 +384,6 @@ const shareNative = async () => {
   align-items: center;
   gap: 8px;
   min-width: 0;
-}
-
-.players-grid.compact-players {
-  gap: 6px;
 }
 
 .lobby-player-row :deep(.player-hud) {
@@ -546,11 +542,6 @@ h2 {
 
 .lobby-card .players-grid {
   margin-top: 0;
-}
-
-.lobby-card :deep(.player-hud.is-you) {
-  background: rgba(10, 4, 20, 0.92);
-  box-shadow: inset 0 0 0 1px var(--primary);
 }
 
 .lobby-room-id {

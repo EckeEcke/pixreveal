@@ -51,7 +51,10 @@
                 />
               </div>
 
-              <div class="setup-section">
+              <div
+                v-if="selectedRole === 'join'"
+                class="setup-section"
+              >
                 <h3>YOUR PLAYER</h3>
                 <div class="player-info-wrapper">
                   <div
@@ -617,6 +620,7 @@ const joinGame = () => {
 .back-btn-wrapper {
   width: 100%;
   max-width: 1000px;
+  margin: 0 auto;
 }
 
 @media (min-width: 1024px) {

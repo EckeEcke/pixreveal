@@ -86,6 +86,12 @@ export const useChannelStore = defineStore("channel", () => {
     }
     activeChannel.value.trigger("client-party-state-request", { requestedBy: playerId.value });
   };
+  const requestPartyLobbyBotSync = () => {
+    if (mode.value !== "party" || isHost.value || onlineGameRunning.value || !activeChannel.value) return;
+    activeChannel.value.trigger("client-party-lobby-bots-request", {
+      requestedBy: playerId.value,
+    });
+  };
 
   const setMode = (value: "regular" | "party") => {
     mode.value = value;
@@ -290,6 +296,7 @@ export const useChannelStore = defineStore("channel", () => {
       router,
       reset,
       setGameRunning,
+      onPartyLobbySyncRequired: requestPartyLobbyBotSync,
       onPartySyncRequired: requestPartySync,
       onResubscribed: () => {
         if (isHost.value && mode.value === "party" && onlineGameRunning.value) {

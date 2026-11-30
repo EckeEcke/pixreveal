@@ -74,8 +74,8 @@ test('party disconnect timeout preserves the session', () => {
   assert.equal(h.lost(), 0);
 });
 function party(host = false) {
-  const events = {}, routes = []; let completed = 0;
-  const channel = { bind: (name, fn) => { events[name] = fn; }, unbind() {}, trigger() {} };
+  const events = {}, routes = [], triggered = []; let completed = 0;
+  const channel = { bind: (name, fn) => { events[name] = fn; }, unbind() {}, trigger: (...args) => triggered.push(args) };
   const channelStore = { isHost: host, activeChannel: channel, mode: 'party', playerId: 'a', onlineGameRunning: true,
     playersOnline: [], completePartySync() { completed++; }, setGameRunning(value) { this.onlineGameRunning = value; }, removePlayer() {} };
   const gameStore = { currentRoundIndex: 0, isGameOver: false, setRoundIndex(value) { this.currentRoundIndex = value; } };
@@ -88,12 +88,27 @@ function party(host = false) {
     usePartyHeartbeat: () => heartbeat, usePowerups: () => ({}), useBuzzerRetry: () => retry,
     useAnswerRetry: () => retry, useSuddenDeath: () => ({}), workerSetInterval: () => 1,
     usePartyBots: () => ({ bots: ref([]), clear() {}, resetMatch() {}, resetActions() {} }),
+    MAX_PLAYERS_PARTY_NON_HOST: 10,
     workerClearInterval() {}, workerSetTimeout: () => 1, workerClearTimeout() {},
   }).usePartyStore();
   store.setupEvents();
-  return { store, events, routes, channelStore, gameStore, completed: () => completed };
+  return { store, events, routes, triggered, channelStore, gameStore, completed: () => completed };
 }
 const snapshot = { sentAt: 1, isGameOver: false, roundIndex: 2, buzzerState: 'open', players: [{ playerId: 'a', points: 42 }] };
+test('party host sends the lobby bot roster when a new player requests it', () => {
+  const h = party(true);
+  const bot = { playerId: 'bot-1', username: 'Bot', avatarIndex: 2, avatarSpriteSheet: 'classic' };
+  h.store.bots.value = [bot];
+  h.events['client-party-lobby-bots-request']({ requestedBy: 'a' });
+  assert.equal(h.triggered[0][0], 'client-party-lobby-bots');
+  assert.deepEqual(h.triggered[0][1].bots, [{ ...bot, nameEffect: undefined, avatarEffect: undefined }]);
+});
+test('party lobby clients use the host bot roster', () => {
+  const h = party();
+  const bot = { playerId: 'bot-1', username: 'Bot', avatarIndex: 2, avatarSpriteSheet: 'classic' };
+  h.events['client-party-lobby-bots']({ bots: [bot] });
+  assert.deepEqual(h.store.lobbyBots.value, [bot]);
+});
 test('valid host snapshot restores scores and completes synchronization', () => {
   const h = party(); h.events['client-party-state']({ state: snapshot });
   assert.equal(h.store.players.value[0].points, 42); assert.equal(h.gameStore.currentRoundIndex, 2);
@@ -166,23 +181,30 @@ test('party subscription timeout retains the session and offers retry', () => {
   assert.notEqual(h.saved(), null); assert.notEqual(h.store.activeChannel.value, null);
   assert.equal(h.store.canRetryPartySync.value, true);
 });
-function subscription() {
-  clock(); const events = {}; let clears = 0, resets = 0, syncs = 0;
+function subscription({ gameRunning = true } = {}) {
+  clock(); const events = {}; let clears = 0, resets = 0, syncs = 0, lobbySyncs = 0;
   load('src/composables/useSubscriptionLifecycle.ts', {
     ref, isHostFlag: value => value === true, MAX_PLAYERS_REGULAR: 10, MAX_PLAYERS_PARTY_NON_HOST: 10,
     NO_HOST_GRACE_MS: 8000, toast: { error() {} },
   }).useSubscriptionLifecycle({
     channel: { bind: (name, fn) => { events[name] = fn; }, trigger() {} },
-    isHost: ref(false), mode: ref('party'), playerId: ref('a'), onlineGameRunning: ref(true),
+    isHost: ref(false), mode: ref('party'), playerId: ref('a'), onlineGameRunning: ref(gameRunning),
     subscribeTimeoutId: ref(null), noHostGraceTimeoutId: ref(null), configStore: {},
     playerMgmt: { playersOnline: ref([]), rehydrateAllowedIds() {}, lockAllowedIdsForRunningGame() {} },
     sessionPersistence: { readSession: () => null },
     loading: { isReconnecting: true, clear() { clears++; }, setReconnecting() {} },
     router: { currentRoute: { value: { path: '/party-player' } }, push() {} },
     reset() { resets++; }, setGameRunning() {}, onPartySyncRequired() { syncs++; },
+    onPartyLobbySyncRequired() { lobbySyncs++; },
   });
-  return { events, clears: () => clears, resets: () => resets, syncs: () => syncs };
+  return { events, clears: () => clears, resets: () => resets, syncs: () => syncs, lobbySyncs: () => lobbySyncs };
 }
+test('new party lobby subscriptions request the bot roster without game sync', () => {
+  const h = subscription({ gameRunning: false });
+  h.events['realtime:subscription_succeeded']({ presence: { hash: { host: { host: true }, a: { host: false } } } });
+  assert.equal(h.lobbySyncs(), 1);
+  assert.equal(h.syncs(), 0);
+});
 test('party resubscription requests a snapshot instead of clearing the reconnect state', () => {
   const h = subscription();
   h.events['realtime:subscription_succeeded']({ presence: { hash: { host: { host: true }, a: { host: false } } } });

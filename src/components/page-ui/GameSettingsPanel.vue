@@ -1,143 +1,118 @@
 <template>
   <div class="game-settings-panel">
-    <section v-if="props.onlineGameMode" class="setting-group game-mode-setting">
-      <div class="setting-heading">
-        <span class="selection-label">GAME MODE</span>
+    <div class="settings-inner">
+      <!-- GAME MODE -->
+      <section v-if="props.onlineGameMode" class="setting-group">
+        <div class="setting-heading">
+          <span class="selection-label">GAME MODE</span>
+        </div>
+        <div class="segment segment-3">
+          <label
+            v-for="option in onlineGameModes"
+            :key="option.value"
+            class="segment-item"
+            :class="{ 'is-selected': props.onlineGameMode === option.value }"
+          >
+            <input
+              type="radio"
+              name="onlineGameMode"
+              :value="option.value"
+              :checked="props.onlineGameMode === option.value"
+              @change="setOnlineGameMode(option.value)"
+            />
+            <span class="segment-label">{{ option.label }}</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- DRAWING MIX -->
+      <section class="setting-group">
+        <div class="setting-heading">
+          <span class="selection-label">DRAWING MIX</span>
+          <span class="setting-hint hint-optional">CHOOSE YOUR VIBE</span>
+        </div>
+        <div class="segment segment-3">
+          <label
+            v-for="preset in presets"
+            :key="preset.value"
+            class="segment-item"
+            :class="{
+              'is-selected': configStore.activePreset === preset.value,
+              'is-disabled': isPresetDisabled(preset.value)
+            }"
+          >
+            <input
+              type="radio"
+              name="preset"
+              :value="preset.value"
+              :checked="configStore.activePreset === preset.value"
+              :disabled="isPresetDisabled(preset.value)"
+              @change="setPreset(preset.value)"
+            />
+            <span class="segment-label">{{ preset.label }}</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- ROUNDS + ROUND TIME in einer Zeile -->
+      <div class="pair">
+        <section class="setting-group">
+          <div class="setting-heading">
+            <span class="selection-label">ROUNDS</span>
+          </div>
+          <SettingsSelect
+            :model-value="configStore.maxRounds"
+            :options="roundOptions"
+            aria-label="Rounds"
+            @update:model-value="setRounds"
+          />
+        </section>
+
+        <section class="setting-group">
+          <div class="setting-heading">
+            <span class="selection-label">ROUND TIME</span>
+          </div>
+          <SettingsSelect
+            :model-value="configStore.revealTime"
+            :options="timeOptions"
+            aria-label="Round time"
+            @update:model-value="setRevealTime"
+          />
+        </section>
       </div>
-      <div class="value-grid online-mode-grid">
+
+      <!-- USER ART -->
+      <div class="user-art-row">
         <label
-          v-for="option in onlineGameModes"
-          :key="option.value"
-          class="value-item"
-          :class="{ 'is-selected': props.onlineGameMode === option.value }"
+          class="check"
+          :class="{ 'is-disabled': configStore.ugcLoading && configStore.includeUgc }"
         >
           <input
-            type="radio"
-            name="onlineGameMode"
-            :value="option.value"
-            :checked="props.onlineGameMode === option.value"
-            @change="setOnlineGameMode(option.value)"
+            type="checkbox"
+            :checked="configStore.includeUgc"
+            :disabled="configStore.ugcLoading && configStore.includeUgc"
+            @change="setUserArt($event.target.checked)"
           />
-          <span class="value-button">{{ option.label }}</span>
+          <span class="check-box" aria-hidden="true"></span>
+          <span class="check-text">INCLUDE USER ART</span>
         </label>
+        <LoadingAnimation
+          v-if="configStore.ugcLoading && configStore.includeUgc"
+          size="small"
+          aria-label="Loading user art"
+        />
       </div>
-    </section>
-
-    <!-- DRAWING MIX -->
-    <section class="setting-group preset-group">
-      <div class="setting-heading">
-        <span class="selection-label">DRAWING MIX</span>
-        <span class="setting-hint">CHOOSE YOUR VIBE</span>
-      </div>
-
-      <div class="preset-grid">
-        <label
-          v-for="preset in presets"
-          :key="preset.value"
-          class="preset-item"
-          :class="{
-            'is-selected': configStore.activePreset === preset.value,
-            'is-disabled': isPresetDisabled(preset.value)
-          }"
-          :style="{ '--preset-color': preset.color }"
-        >
-          <input
-            type="radio"
-            name="preset"
-            :value="preset.value"
-            :checked="configStore.activePreset === preset.value"
-            :disabled="isPresetDisabled(preset.value)"
-            @change="setPreset(preset.value)"
-          />
-
-          <span class="preset-content">
-            <span class="preset-indicator"></span>
-            <span class="preset-label">{{ preset.label }}</span>
-          </span>
-        </label>
-      </div>
-      <div class="setting-heading user-art-heading">
-        <span class="selection-label">USER ART</span>
-        <LoadingAnimation v-if="configStore.ugcLoading && configStore.includeUgc" size="small" aria-label="Loading user art" />
-      </div>
-      <div class="value-grid user-art-options">
-        <label v-for="option in [{ value: false, label: 'Original only' }, { value: true, label: 'Include user art' }]" :key="String(option.value)" class="value-item" :class="{ 'is-selected': configStore.includeUgc === option.value }">
-          <input type="radio" name="includeUgc" :value="String(option.value)" :checked="configStore.includeUgc === option.value" :disabled="configStore.ugcLoading && configStore.includeUgc" @change="setUserArt(option.value)" />
-          <span class="value-button">{{ option.label }}</span>
-        </label>
-      </div>
-    </section>
-
-    <!-- ROUNDS -->
-    <section class="setting-group">
-      <div class="setting-heading">
-        <span class="selection-label">ROUNDS</span>
-      </div>
-      <div class="value-grid">
-        <label
-          v-for="amount in [5, 10, 15, 20]"
-          :key="amount"
-          class="value-item"
-          :class="{
-            'is-selected': configStore.maxRounds == amount,
-            'is-disabled':
-              configStore.filteredDrawings.length < amount * 4
-          }"
-        >
-          <input
-            type="radio"
-            name="maxRounds"
-            :value="amount"
-            :checked="configStore.maxRounds == amount"
-            :disabled="configStore.filteredDrawings.length < amount * 4"
-            @change="setRounds(amount)"
-          />
-
-          <span class="value-button">
-            <strong>{{ amount }}</strong>
-          </span>
-        </label>
-      </div>
-    </section>
-
-    <!-- ROUND TIME -->
-    <section class="setting-group">
-      <div class="setting-heading">
-        <span class="selection-label">ROUND TIME</span>
-      </div>
-
-      <div class="value-grid">
-        <label
-          v-for="duration in [5, 10, 15, 20]"
-          :key="duration"
-          class="value-item"
-          :class="{
-            'is-selected': configStore.revealTime === duration
-          }"
-        >
-          <input
-            type="radio"
-            name="revealTime"
-            :value="duration"
-            :checked="configStore.revealTime === duration"
-            @change="setRevealTime(duration)"
-          />
-
-          <span class="value-button">
-            <strong>{{ duration }}</strong>
-            <small>SEC</small>
-          </span>
-        </label>
-      </div>
-    </section>
+    </div>
   </div>
 </template>
 
 <script setup>
+import { computed } from "vue"
 import { useConfigStore, PRESETS } from "@/stores/config"
 import { useSoundStore } from "@/stores/sound"
 import drawings from "@/data/drawings.json"
 import LoadingAnimation from "@/components/page-layout/LoadingAnimation.vue"
+import SettingsSelect from "./SettingsSelect.vue"
 
 const props = defineProps({
   onlineGameMode: { type: String, default: null },
@@ -152,28 +127,26 @@ const onlineGameModes = [
   { value: "inspect", label: "INSPECT" },
 ]
 
+const presets = [
+  { label: "GENERAL", value: "general" },
+  { label: "MIXED", value: "all" },
+  { label: "NERDY", value: "nerdy" }
+]
+
+const roundOptions = computed(() =>
+  [5, 10, 15, 20].map((amount) => ({
+    value: amount,
+    label: String(amount),
+    disabled: configStore.filteredDrawings.length < amount * 4,
+  }))
+)
+
+const timeOptions = [5, 10, 15, 20].map((d) => ({ value: d, label: `${d} SEC` }))
+
 const setOnlineGameMode = (mode) => {
   soundStore.playSound("click")
   emit("online-game-mode-change", mode)
 }
-
-const presets = [
-  {
-    label: "GENERAL",
-    value: "general",
-    color: "var(--neon-success)"
-  },
-  {
-    label: "MIXED",
-    value: "all",
-    color: "var(--neon-mint)"
-  },
-  {
-    label: "NERDY",
-    value: "nerdy",
-    color: "var(--neon-cyan)"
-  }
-]
 
 const isPresetDisabled = (presetKey) => {
   const categories = PRESETS[presetKey.toUpperCase()]
@@ -213,44 +186,21 @@ const setRevealTime = (duration) => {
 </script>
 
 <style scoped>
-.game-settings-panel {
+/* Ein einziges Kind: egal was der Parent auf .game-settings-panel
+   (Grid, Spalten, Gap) macht, der Inhalt läuft über die volle Breite. */
+.settings-inner {
+  grid-column: 1 / -1;
+  width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
 }
-
-.user-art-heading { margin-top: 8px; min-height: 20px; }
-.value-grid.user-art-options {
-  display: flex;
-  flex-wrap: wrap;
-}
-
-.user-art-options .value-item {
-  flex: 1 1 max-content;
-}
-
-.user-art-options .value-button {
-  padding-inline: 12px;
-  text-align: center;
-  white-space: nowrap;
-}
-.value-grid.online-mode-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.value-item input:focus-visible + .value-button,
-.preset-item input:focus-visible + .preset-content {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-/* --------------------------------
-   GROUP
--------------------------------- */
 
 .setting-group {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .setting-heading {
@@ -258,6 +208,7 @@ const setRevealTime = (duration) => {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
+  min-height: 20px;
 }
 
 .selection-label {
@@ -266,6 +217,7 @@ const setRevealTime = (duration) => {
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .setting-hint {
@@ -277,22 +229,30 @@ const setRevealTime = (duration) => {
 }
 
 /* --------------------------------
-   DRAWING MIX
+   LEISTE (Game Mode, Drawing Mix)
 -------------------------------- */
 
-.preset-grid {
+.segment {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.25);
 }
 
-.preset-item {
+.segment-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.segment-item {
   position: relative;
   min-width: 0;
   cursor: pointer;
 }
 
-.preset-item input {
+.segment-item + .segment-item {
+  border-left: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.segment-item input {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -300,189 +260,138 @@ const setRevealTime = (duration) => {
   pointer-events: none;
 }
 
-.preset-content {
-  position: relative;
+.segment-label {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  overflow: hidden;
-  border: 2px solid var(--border-color);
-  border-radius: 4px;
-  background-color: rgba(255, 255, 255, 0.015);
-  color: rgba(255, 255, 255, 0.75);
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease,
-    transform 0.15s ease;
-}
-
-.preset-indicator {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--preset-color);
-  opacity: 0.45;
-  transition: opacity 0.15s ease;
-}
-
-.preset-label {
-  position: relative;
-  z-index: 1;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.preset-item:hover .preset-content {
-  border-color: var(--preset-color);
-  color: #fff;
-  transform: translateY(-1px);
-}
-
-.preset-item:hover .preset-indicator {
-  opacity: 0.9;
-}
-
-.preset-item.is-selected .preset-content {
-  background-color: var(--preset-color);
-  border-color: #fff;
-  color: #000;
-  box-shadow: 0 0 14px color-mix(
-    in srgb,
-    var(--preset-color) 30%,
-    transparent
-  );
-}
-
-.preset-item.is-selected .preset-indicator {
-  opacity: 0;
-}
-
-.preset-item.is-disabled {
-  cursor: not-allowed;
-}
-
-.preset-item.is-disabled .preset-content {
-  opacity: 0.2;
-  filter: grayscale(1);
-  border-style: dotted;
-}
-
-.preset-item.is-disabled:hover .preset-content {
-  border-color: var(--border-color);
-  transform: none;
-}
-
-/* --------------------------------
-   NUMERIC SETTINGS
--------------------------------- */
-
-.value-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-.value-item {
-  min-width: 0;
-  cursor: pointer;
-}
-
-.value-item input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.value-button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 42px;
-  border: 2px solid var(--border-color);
-  border-radius: 4px;
-  background: rgba(255, 255, 255, 0.01);
-  color: rgba(255, 255, 255, 0.8);
+  min-height: 36px;
+  color: rgba(255, 255, 255, 0.6);
   font-size: 12px;
-  transition:
-    background 0.15s ease,
-    border-color 0.15s ease,
-    color 0.15s ease,
-    transform 0.15s ease;
-}
-
-.value-item:hover .value-button {
-  border-color: #aaa;
-  color: #fff;
-  transform: translateY(-1px);
-}
-
-.value-item.is-selected .value-button {
-  background: #29282d;
-  border-color: #fff;
-  color: #fff;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-.value-button strong {
-  font-size: 13px;
   font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
 }
 
-.value-button small {
-  margin-left: 2px;
-  font-size: 8px;
-  font-weight: 700;
-  opacity: 0.55;
+@media (hover: hover) {
+  .segment-item:not(.is-disabled):not(.is-selected):hover .segment-label {
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+  }
 }
 
-/* Disabled round counts */
+.segment-item.is-selected .segment-label {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
 
-.value-item.is-disabled {
+.segment-item.is-disabled {
   cursor: not-allowed;
 }
 
-.value-item.is-disabled .value-button {
-  opacity: 0.2;
-  filter: grayscale(1);
-  border-style: dotted;
+.segment-item.is-disabled .segment-label {
+  opacity: 0.25;
+  text-decoration: line-through;
 }
 
-.value-item.is-disabled:hover .value-button {
-  border-color: var(--border-color);
-  color: inherit;
-  transform: none;
+.segment-item input:focus-visible + .segment-label {
+  outline: 2px solid var(--primary);
+  outline-offset: -4px;
 }
 
 /* --------------------------------
-   MOBILE
+   ROUNDS + ROUND TIME
 -------------------------------- */
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* --------------------------------
+   USER ART / CHECKBOX
+-------------------------------- */
+
+.user-art-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.check input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.check-box {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.check-box::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: #fff;
+  transform: scale(0);
+}
+
+.check input:checked + .check-box {
+  border-color: #fff;
+}
+
+.check input:checked + .check-box::after {
+  transform: scale(1);
+}
+
+.check input:focus-visible + .check-box {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.check-text {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .check:not(.is-disabled):hover .check-box {
+    border-color: #fff;
+  }
+  .check:not(.is-disabled):hover .check-text {
+    color: #fff;
+  }
+}
+
+.check.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
 
 @media (max-width: 480px) {
-  .game-settings-panel {
-    gap: 18px;
+  .settings-inner {
+    gap: 16px;
   }
 
-  .preset-grid,
-  .value-grid {
-    gap: 6px;
-  }
-
-  .preset-content {
-    min-height: 44px;
-  }
-
-  .value-button {
-    min-height: 40px;
-  }
-
-  .setting-hint {
+  .hint-optional {
     display: none;
   }
 }

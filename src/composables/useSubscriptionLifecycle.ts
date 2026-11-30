@@ -76,6 +76,7 @@ export interface UseSubscriptionLifecycleOptions {
   reset(): void;
   setGameRunning(value: boolean): void;
   onResubscribed?(): void;
+  onPartyLobbySyncRequired?(): void;
   onPartySyncRequired?(): void;
 }
 
@@ -152,6 +153,7 @@ export function useSubscriptionLifecycle({
   reset,
   setGameRunning,
   onResubscribed,
+  onPartyLobbySyncRequired,
   onPartySyncRequired,
 }: UseSubscriptionLifecycleOptions): void {
   channel.bind("realtime:subscription_succeeded", (members: any) => {
@@ -204,7 +206,11 @@ export function useSubscriptionLifecycle({
     if (persisted?.wasInGame && persisted.mode === mode.value) setGameRunning(true);
     const needsPartySync = mode.value === "party" && !isHost.value && onlineGameRunning.value;
     if (needsPartySync) onPartySyncRequired?.();
-    else if (loading.isReconnecting) loading.clear();
+    else {
+      const needsPartyLobbySync = mode.value === "party" && !isHost.value;
+      if (needsPartyLobbySync) onPartyLobbySyncRequired?.();
+      if (loading.isReconnecting) loading.clear();
+    }
 
     if (isHost.value && onlineGameRunning.value) {
       onResubscribed?.();

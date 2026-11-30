@@ -307,7 +307,6 @@ main { width: 600px; max-width: 100%; transition: width 400ms ease; }
 .all-guesses summary span { color: rgba(255, 255, 255, 0.6); margin-left: 8px; font-size: 12px; }
 .all-guesses summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
 .results-card :deep(.player-hud) { min-width: 0; }
-.results-card :deep(.player-hud.is-you) { background: rgba(10, 4, 20, 0.92); box-shadow: inset 0 0 0 1px var(--primary); }
 .gameover-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 32px; }
 .gameover-actions :is(.btn-primary, .btn-secondary) { width: 100%; min-width: 0; min-height: 56px; padding: 14px 12px; box-sizing: border-box; font-size: 16px; }
 .waiting-results { display: flex; flex-direction: column; gap: 24px; }

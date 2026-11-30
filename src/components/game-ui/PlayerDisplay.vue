@@ -347,9 +347,16 @@ const avatarStyle = computed<CSSProperties>(() => {
   background: rgba(10, 4, 20, 0.92);
   box-sizing: border-box;
 }
-.player-hud.is-you {
-  background: rgba(60, 20, 60, 0.95);
-  box-shadow: inset 0 0 4px var(--purple-glow), 0 0 2px rgba(0, 243, 255, 0.3);
+.player-hud.is-you::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  width: 4px;
+  background: var(--primary);
+  pointer-events: none;
 }
 .rounded {
   border-radius: 8px;

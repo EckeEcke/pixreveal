@@ -27,7 +27,12 @@ import { useSuddenDeath } from "@/composables/useSuddenDeath"
 import { usePartyBots } from "@/composables/usePartyBots"
 import type { PowerupType } from "@/composables/usePowerups"
 import { MAX_PLAYERS_PARTY_NON_HOST } from "@/stores/channel.constants"
-import { getPartyBotCorrectChance } from "@/data/partyBots"
+import { getPartyBotCorrectChance, type PartyBot } from "@/data/partyBots"
+
+type PartyLobbyBot = Pick<
+  PartyBot,
+  "playerId" | "username" | "avatarIndex" | "avatarSpriteSheet" | "nameEffect" | "avatarEffect"
+>
 
 export const usePartyStore = defineStore("party", () => {
   const channelStore = useChannelStore()
@@ -57,6 +62,7 @@ export const usePartyStore = defineStore("party", () => {
   const lastAnswerIsCorrect = ref(false)
   const lastAnswerElapsedMs = ref<number | null>(null)
   const replayNavAllowedUntilAt = ref<number>(0)
+  const remoteLobbyBots = ref<PartyLobbyBot[]>([])
 
   let buzzerTimer: number | null = null
   let answerTimer: number | null = null
@@ -191,9 +197,42 @@ export const usePartyStore = defineStore("party", () => {
     usePowerup: useBotPowerup,
   })
 
+  const lobbyBots = computed(() =>
+    isHost.value ? botController.bots.value : remoteLobbyBots.value,
+  )
+
+  const broadcastLobbyBots = () => {
+    if (!isHost.value || channelStore.mode !== "party" || !channel.value) return
+    channel.value.trigger("client-party-lobby-bots", {
+      bots: botController.bots.value.map((bot) => ({
+        playerId: bot.playerId,
+        username: bot.username,
+        avatarIndex: bot.avatarIndex,
+        avatarSpriteSheet: bot.avatarSpriteSheet,
+        nameEffect: bot.nameEffect,
+        avatarEffect: bot.avatarEffect,
+      })),
+    })
+  }
+
+  const addBot = () => {
+    const previousCount = botController.bots.value.length
+    botController.addBot()
+    if (botController.bots.value.length !== previousCount) broadcastLobbyBots()
+  }
+
+  const removeBot = (playerId: string) => {
+    const previousCount = botController.bots.value.length
+    botController.removeBot(playerId)
+    if (botController.bots.value.length !== previousCount) broadcastLobbyBots()
+  }
+
   watch(
     () => [channelStore.currentRoomId, channelStore.mode, channelStore.isHost] as const,
     ([roomId, mode, host], previous) => {
+      if (previous && (roomId !== previous[0] || mode !== previous[1])) {
+        remoteLobbyBots.value = []
+      }
       if (!host || mode !== "party" || !roomId || (previous?.[0] && previous[0] !== roomId)) botController.clear()
     },
   )
@@ -1130,6 +1169,22 @@ export const usePartyStore = defineStore("party", () => {
       "client-party-state-request",
       (data: { requestedBy?: string }) => {
         broadcastPartyState(`state-request:${data?.requestedBy || "unknown"}`)
+        broadcastLobbyBots()
+      }
+    )
+
+    bindEvent(
+      "client-party-lobby-bots-request",
+      () => {
+        broadcastLobbyBots()
+      }
+    )
+
+    bindEvent(
+      "client-party-lobby-bots",
+      (data: { bots?: PartyLobbyBot[] }) => {
+        if (isHost.value || !Array.isArray(data?.bots)) return
+        remoteLobbyBots.value = data.bots.slice(0, MAX_PLAYERS_PARTY_NON_HOST)
       }
     )
 
@@ -1282,6 +1337,7 @@ export const usePartyStore = defineStore("party", () => {
     if (keepEvents) botController.resetMatch()
     else botController.clear()
 
+    remoteLobbyBots.value = []
     players.value = []
     buzzerState.value = "locked"
     activePlayerId.value = null
@@ -1309,8 +1365,9 @@ export const usePartyStore = defineStore("party", () => {
     // State
     players,
     bots: botController.bots,
-    addBot: botController.addBot,
-    removeBot: botController.removeBot,
+    lobbyBots,
+    addBot,
+    removeBot,
     tickBots: botController.tick,
     stopBotActions: botController.resetActions,
     buzzerState,
