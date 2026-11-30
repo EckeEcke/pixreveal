@@ -240,6 +240,10 @@
           <p class="submit-note">
             Once approved, your art is available for all players to guess.
           </p>
+
+          <router-link class="gallery-link" to="/user-gallery">
+            <Icon icon="pixel:image-solid" /> User Art Gallery
+          </router-link>
         </div>
 
         <div v-else class="submit-form">
@@ -286,10 +290,6 @@
         </div>
       </section>
     </main>
-
-    <router-link class="gallery-link" to="/user-gallery">
-      <Icon icon="pixel:image-solid" /> User Art Gallery
-    </router-link>
   </div>
 </template>
 
@@ -1213,9 +1213,10 @@ h3 {
 
 .gallery-link {
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 8px;
-  margin: 24px 0 32px;
+  margin: 24px 0 12px;
   color: var(--white);
   text-decoration: underline;
   opacity: 0.75;
