@@ -14,6 +14,23 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    "id": "2026-11-30-gravity-and-inspect-online-multiplayer",
+    "date": "2026-11-30",
+    "title": "Gravity and Inspect arrive in Online Multiplayer!",
+    "content": [
+      {
+        "text": "Online Multiplayer now lets you choose the game mode to play: Classic, Gravity and Inspect. The host picks the mode when setting up a room. Classic keeps the familiar pixel reveal. In Gravity, pixels fall into place from the bottom up. Inspect turns each round into a focused search: move the magnifying lens across the drawing to spot the revealed pixels. Inspect matches don't include reveal snapshots in the post-game highlights."
+      },
+      {
+        "text": "Create an online room",
+        "to": "/play-online"
+      },
+      {
+        "text": " and try the new modes with your friends!"
+      }
+    ]
+  },
+  {
     "id": "2026-11-29-bots-in-party-mode",
     "date": "2026-11-29",
     "title": "Bots are here for Party Mode",
