@@ -16,7 +16,13 @@ function execute(file, bindings = {}) {
 }
 const revealUtils = execute('src/utils/pixelReveal.ts');
 const utils = execute('src/utils/onlineHighlights.ts', revealUtils);
-const { buildOnlineHighlights, compactOnlineHighlightData, summarizeOnlineAnswers } = utils;
+const {
+  buildOnlineGuesses,
+  buildOnlineHighlights,
+  compactOnlineHighlightData,
+  replayGravityPixelGrid,
+  summarizeOnlineAnswers,
+} = utils;
 const pixels = Array.from({ length: 16 }, () => Array(16).fill(5));
 const answer = (roundIndex, isCorrect = true, elapsedMs = 3000, visiblePixelCount = 20, extra = {}) =>
   ({ roundIndex, isCorrect, elapsedMs, visiblePixelCount, givenAnswer: isCorrect ? 'Mario' : 'Link', pixels, ...extra });
@@ -135,8 +141,8 @@ test('old payloads are compacted while retaining every round summary and legacy 
   assert.equal(legacy.onlineAnswerSummaries.length, 2);
 });
 
-function onlineHarness(ownData, profiles, isHost = true) {
-  const handlers = {}, sent = [];
+function onlineHarness(ownData, profiles, isHost = true, rounds = []) {
+  const handlers = {}, sent = [], routed = [];
   const channel = { bind: (name, fn) => { handlers[name] = fn; },
     trigger: (name, data) => { sent.push([name, JSON.parse(JSON.stringify(data))]); } };
   const state = { activeChannel: channel, mode: 'regular', playerId: ownData.playerId, isHost,
@@ -146,13 +152,64 @@ function onlineHarness(ownData, profiles, isHost = true) {
   const store = execute('src/stores/online.ts', {
     defineStore: (_, factory) => factory, ref: vue.ref, watch() {},
     useChannelStore: () => state, usePlayerStore: () => own,
-    useGameStore: () => ({ rounds: [], prepareGame() {} }),
+    useGameStore: () => ({ rounds, prepareGame() {} }),
     useConfigStore: () => ({ revealTime: 10, maxRounds: 20 }),
-    useRouter: () => ({ push() {} }), createRevealSeed: () => 'seed', ...utils,
+    useRouter: () => ({ push(path) { routed.push(path); } }), createRevealSeed: () => 'seed', ...utils,
   }).useOnlineStore();
   store.setupEvents();
-  return { store, state, own, handlers, sent };
+  return { store, state, own, handlers, sent, routed };
 }
+
+test('the selected online game mode is synchronized and opens the matching view for every player', () => {
+  const match = largeMatch();
+  const rounds = [{ answer: 'Mario', data: [[1]], options: [] }];
+  const host = onlineHarness(match[0], match, true, rounds);
+  host.store.gameMode.value = 'gravity';
+  host.store.triggerGameStart();
+  const start = host.sent.find(([event]) => event === 'client-game-started')[1];
+  assert.equal(start.gameMode, 'gravity');
+  assert.equal(rounds[0].revealSeed, undefined);
+  assert.deepEqual(host.routed, ['/gravity']);
+
+  const guest = onlineHarness(match[1], match, false);
+  guest.handlers['client-online-game-mode']({ gameMode: 'gravity', playerId: 'p0' });
+  assert.equal(guest.store.gameMode.value, 'gravity');
+  guest.handlers['client-game-started']({ ...start, gameMode: 'inspect' });
+  assert.equal(guest.store.gameMode.value, 'inspect');
+  assert.deepEqual(guest.routed, ['/inspect']);
+});
+
+test('gravity highlights and the all-guesses gallery replay the actual bottom-up reveal order', () => {
+  const drawing = [[1, 0], [2, 3]];
+  assert.deepEqual(replayGravityPixelGrid(drawing, 2), [[0, 0], [2, 3]]);
+  const guesses = buildOnlineGuesses([
+    player('gravity-player', [], {
+      onlineAnswerSummaries: summarizeOnlineAnswers([{
+        roundIndex: 0, givenAnswer: 'Mario', isCorrect: true, elapsedMs: 2000, visiblePixelCount: 2,
+      }]),
+    }),
+  ], [{ answer: 'Mario', data: drawing, options: [] }], 0, 'gravity');
+  assert.deepEqual(guesses[0].highlight.pixels, [[0, 0], [2, 3]]);
+});
+
+test('inspect online matches never transmit or accept highlight snapshots', () => {
+  const match = largeMatch();
+  const host = onlineHarness(match[0], match);
+  host.store.gameMode.value = 'inspect';
+  host.store.broadcastScore();
+  const finished = host.sent.find(([event]) => event === 'client-player-finished')[1];
+  assert.deepEqual(finished.onlineHighlights, []);
+  assert.deepEqual(finished.onlineAnswerSummaries, []);
+  assert.equal(host.sent.some(([event]) => event === 'client-online-highlights'), false);
+
+  const guest = onlineHarness(match[1], match, false);
+  guest.store.gameMode.value = 'inspect';
+  guest.handlers['client-online-highlights']({ players: [{
+    playerId: match[0].playerId,
+    onlineHighlights: match[0].onlineHighlights,
+  }] });
+  assert.deepEqual(guest.state.playersOnline[0].onlineHighlights, []);
+});
 
 test('host finishing first or last respects the final limits and synchronizes the same cards to guests', () => {
   for (const hostLast of [true, false]) {

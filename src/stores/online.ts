@@ -10,6 +10,14 @@ import type { Round } from "@/types/game";
 import { buildOnlineHighlights, compactOnlineHighlightData, type OnlineHighlightData } from "@/utils/onlineHighlights";
 import { createRevealSeed } from "@/utils/pixelReveal";
 
+export type OnlineGameMode = "classic" | "gravity" | "inspect";
+
+export const getOnlineGamePath = (mode: OnlineGameMode) => {
+  if (mode === "gravity") return "/gravity";
+  if (mode === "inspect") return "/inspect";
+  return "/online";
+};
+
 export const useOnlineStore = defineStore("online", () => {
   const channelStore = useChannelStore();
   const gameStore = useGameStore();
@@ -17,6 +25,7 @@ export const useOnlineStore = defineStore("online", () => {
   const configStore = useConfigStore();
   const router = useRouter();
   const onlineGameRunning = ref(false);
+  const gameMode = ref<OnlineGameMode>("classic");
   const replayRounds = ref<Round[]>([]);
   const replayNavAllowedUntilAt = ref(0);
 
@@ -58,7 +67,7 @@ export const useOnlineStore = defineStore("online", () => {
     player.worstIncorrectHighlight = undefined;
   };
   const broadcastFinalHighlights = () => {
-    if (!channelStore.isHost || !channelStore.activeChannel ||
+    if (gameMode.value === "inspect" || !channelStore.isHost || !channelStore.activeChannel ||
       !channelStore.playersOnline.filter(player => player.isOnline).every(player => player.hasFinished)) return;
     const selected = new Set(buildOnlineHighlights(channelStore.playersOnline, replayRounds.value).map(slide => slide.key));
     const players = channelStore.playersOnline.map(player => {
@@ -83,12 +92,27 @@ export const useOnlineStore = defineStore("online", () => {
     channel.bind("client-game-started", (data: any) => {
       channelStore.setGameRunning(true);
       onlineGameRunning.value = true;
+      gameMode.value = data.gameMode === "gravity" || data.gameMode === "inspect"
+        ? data.gameMode
+        : "classic";
       resetScoresForNextMatch();
       gameStore.prepareGame(data.revealTime, data.rounds);
       replayRounds.value = [...gameStore.rounds];
       allowReplayNavigationWindow();
-      router.push("/online");
+      router.push(getOnlineGamePath(gameMode.value));
     });
+
+    channel.bind(
+      "client-online-game-mode",
+      (data: { gameMode?: unknown; playerId?: string }) => {
+        if (channelStore.isHost || onlineGameRunning.value) return;
+        const hostId = channelStore.playersOnline.find((player: Player) => player.isHost)?.playerId;
+        if (data.playerId !== hostId) return;
+        if (data.gameMode === "classic" || data.gameMode === "gravity" || data.gameMode === "inspect") {
+          gameMode.value = data.gameMode;
+        }
+      },
+    );
 
     channel.bind(
       "client-player-inactive",
@@ -125,7 +149,9 @@ export const useOnlineStore = defineStore("online", () => {
           player.hasFinished = true;
           player.correctAnswers = data.correctAnswers;
           player.answerHistory = data.answerHistory;
-          applyHighlightData(player, data);
+          applyHighlightData(player, gameMode.value === "inspect"
+            ? { onlineHighlights: [], onlineAnswerSummaries: [] }
+            : data);
           broadcastFinalHighlights();
         }
       },
@@ -138,6 +164,7 @@ export const useOnlineStore = defineStore("online", () => {
           playerId: string;
         }>;
       }) => {
+        if (gameMode.value === "inspect") return;
         for (const highlightPlayer of data.players ?? []) {
           const player = channelStore.playersOnline.find(
             (candidate) => candidate.playerId === highlightPlayer.playerId,
@@ -160,19 +187,22 @@ export const useOnlineStore = defineStore("online", () => {
     // This also ensures lobby setting changes are reflected in the next match.
     resetScoresForNextMatch();
     gameStore.prepareGame(configStore.revealTime);
-    gameStore.rounds.forEach((round) => {
-      round.revealSeed = createRevealSeed();
-    });
+    if (gameMode.value === "classic") {
+      gameStore.rounds.forEach((round) => {
+        round.revealSeed = createRevealSeed();
+      });
+    }
     replayRounds.value = [...gameStore.rounds];
 
     channel.trigger("client-game-started", {
       startedAt: new Date().toISOString(),
+      gameMode: gameMode.value,
       rounds: gameStore.rounds,
       maxRounds: configStore.maxRounds,
       revealTime: configStore.revealTime,
     });
 
-    router.push("/online");
+    router.push(getOnlineGamePath(gameMode.value));
   };
 
   const broadcastScore = () => {
@@ -182,7 +212,9 @@ export const useOnlineStore = defineStore("online", () => {
     const points = playerStore.points;
     const correctAnswers = playerStore.correctAnswers;
     const answerHistory = playerStore.answerHistory;
-    const highlightData = compactOnlineHighlightData(playerStore);
+    const highlightData = gameMode.value === "inspect"
+      ? { onlineHighlights: [], onlineAnswerSummaries: [] }
+      : compactOnlineHighlightData(playerStore);
     if (replayRounds.value.length > 0 && replayRounds.value.every(round => round.revealSeed !== undefined)) {
       highlightData.onlineHighlights = [];
     }
@@ -229,6 +261,7 @@ export const useOnlineStore = defineStore("online", () => {
 
   return {
     replayRounds,
+    gameMode,
     setupEvents,
     triggerGameStart,
     broadcastScore,

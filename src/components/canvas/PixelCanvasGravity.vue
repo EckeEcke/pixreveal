@@ -148,6 +148,25 @@ const preparePhysicsPixels = () => {
   activePixels.value = [];
 };
 
+const getDisplayedPixelArray = () => {
+  const resolution = props.pixelArray?.length || 16;
+  const pixels = Array.from({ length: resolution }, () => Array(resolution).fill(0));
+  const { cellSize, gap, baseSize } = calculateGrid(resolution);
+
+  activePixels.value.forEach((pixel) => {
+    if (props.isRevealing && !props.isStatusIcon && pixel.delay > 0) return;
+
+    const drawY = props.isStatusIcon || !props.isRevealing ? pixel.targetY : pixel.currentY;
+    if (drawY + gap + baseSize <= 0 || drawY + gap >= internalSize) return;
+
+    const x = Math.floor(pixel.x / cellSize);
+    const y = Math.floor(pixel.targetY / cellSize);
+    if (pixels[y]?.[x] !== undefined) pixels[y][x] = pixel.val;
+  });
+
+  return pixels;
+};
+
 const triggerCorrectAnswer = () => {
   // Alle Pixel sofort an ihre Ziel-Position setzen
   activePixels.value.forEach((p) => {
@@ -376,6 +395,7 @@ const playPop = () => {
 };
 
 defineExpose({
+  getDisplayedPixelArray,
   getImageUrl: () => canvasRef.value?.toDataURL("image/png") || null,
   playShine,
   playShake,

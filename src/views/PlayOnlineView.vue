@@ -2,7 +2,7 @@
   <div>
     <LoadingOverlay :show="channelStore.isLoading" />
 
-    <div ref="wrapperRef" class="scale-wrapper">
+    <div class="online-wrapper">
       <div class="back-btn-wrapper">
         <button class="back-btn" @click="$router.push('/')" data-sfx="back">
           <Icon icon="pixel:angle-left-solid" />
@@ -45,7 +45,10 @@
                 v-if="selectedRole === 'host'"
                 class="host-settings"
               >
-                <GameSettingsPanel />
+                <GameSettingsPanel
+                  :online-game-mode="onlineStore.gameMode"
+                  @online-game-mode-change="setGameMode"
+                />
               </div>
 
               <div class="setup-section">
@@ -123,8 +126,7 @@
       </main>
     </div>
 
-    <!-- Außerhalb des transformierten .scale-wrapper, damit position: fixed
-         wieder auf den Viewport bezogen ist und das Modal nicht mitskaliert wird -->
+    <!-- Teleportiert, damit position: fixed auf den Viewport bezogen bleibt. -->
     <Teleport to="body">
       <PlayerEditModal
         v-if="showAvatarModal"
@@ -139,7 +141,6 @@
 import {
   computed,
   onMounted,
-  onUnmounted,
   ref,
   watch,
 } from "vue";
@@ -149,6 +150,7 @@ import { useSoundStore } from "@/stores/sound";
 import { useGameStore } from "@/stores/game";
 import { useConfigStore } from "@/stores/config";
 import { useChannelStore } from "@/stores/channel";
+import { useOnlineStore } from "@/stores/online";
 import LoadingOverlay from "@/components/page-layout/LoadingOverlay.vue";
 import { getAvatarStyle } from "@/utils/avatar";
 import PlayerEditModal from "@/components/modals/PlayerEditModal.vue";
@@ -160,40 +162,21 @@ import GameSettingsPanel from "@/components/page-ui/GameSettingsPanel.vue";
 import MinimalSettings from "@/components/page-ui/MinimalSettings.vue";
 import ButtonPrimary from "@/components/page-ui/ButtonPrimary.vue";
 
-const wrapperRef = ref(null);
-
-const resizeGame = () => {
-  if (!wrapperRef.value) return;
-
-  const baseWidth = 1100;
-  const baseHeight = 850;
-
-  if (
-    window.innerWidth < baseWidth ||
-    window.innerHeight < baseHeight
-  ) {
-    wrapperRef.value.style.transform = "none";
-    return;
-  }
-
-  const scaleX = window.innerWidth / baseWidth;
-  const scaleY = window.innerHeight / baseHeight;
-  const scale = Math.min(scaleX, scaleY);
-
-  wrapperRef.value.style.transform = `scale(${scale})`;
-};
-
 const showAvatarModal = ref(false);
 
 const playerStore = usePlayerStore();
 const configStore = useConfigStore();
 const soundStore = useSoundStore();
 const channelStore = useChannelStore();
+const onlineStore = useOnlineStore();
 const { prepareGame } = useGameStore();
 const route = useRoute();
 
 const joinRoomId = ref("");
 const selectedRole = ref("host");
+const setGameMode = (mode) => {
+  onlineStore.gameMode = mode;
+};
 
 const setRole = (role) => {
   selectedRole.value = role;
@@ -202,14 +185,6 @@ const setRole = (role) => {
 
 onMounted(() => {
   channelStore.setMode("regular");
-
-  window.addEventListener("resize", resizeGame);
-
-  resizeGame();
-});
-
-onUnmounted(() => {
-  window.removeEventListener("resize", resizeGame);
 });
 
 watch(
@@ -296,8 +271,7 @@ const joinGame = () => {
 </script>
 
 <style scoped>
-.scale-wrapper {
-  transform-origin: center center;
+.online-wrapper {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
@@ -662,6 +636,7 @@ const joinGame = () => {
     column-gap: 32px;
   }
 
+  .host-settings :deep(.game-mode-setting),
   .host-settings :deep(.preset-group) {
     grid-column: 1 / -1;
   }

@@ -1,5 +1,28 @@
 <template>
   <div class="game-settings-panel">
+    <section v-if="props.onlineGameMode" class="setting-group game-mode-setting">
+      <div class="setting-heading">
+        <span class="selection-label">GAME MODE</span>
+      </div>
+      <div class="value-grid online-mode-grid">
+        <label
+          v-for="option in onlineGameModes"
+          :key="option.value"
+          class="value-item"
+          :class="{ 'is-selected': props.onlineGameMode === option.value }"
+        >
+          <input
+            type="radio"
+            name="onlineGameMode"
+            :value="option.value"
+            :checked="props.onlineGameMode === option.value"
+            @change="setOnlineGameMode(option.value)"
+          />
+          <span class="value-button">{{ option.label }}</span>
+        </label>
+      </div>
+    </section>
+
     <!-- DRAWING MIX -->
     <section class="setting-group preset-group">
       <div class="setting-heading">
@@ -116,8 +139,23 @@ import { useSoundStore } from "@/stores/sound"
 import drawings from "@/data/drawings.json"
 import LoadingAnimation from "@/components/page-layout/LoadingAnimation.vue"
 
+const props = defineProps({
+  onlineGameMode: { type: String, default: null },
+})
+const emit = defineEmits(["online-game-mode-change"])
 const configStore = useConfigStore()
 const soundStore = useSoundStore()
+
+const onlineGameModes = [
+  { value: "classic", label: "CLASSIC" },
+  { value: "gravity", label: "GRAVITY" },
+  { value: "inspect", label: "INSPECT" },
+]
+
+const setOnlineGameMode = (mode) => {
+  soundStore.playSound("click")
+  emit("online-game-mode-change", mode)
+}
 
 const presets = [
   {
@@ -195,6 +233,9 @@ const setRevealTime = (duration) => {
   padding-inline: 12px;
   text-align: center;
   white-space: nowrap;
+}
+.value-grid.online-mode-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .value-item input:focus-visible + .value-button,
 .preset-item input:focus-visible + .preset-content {

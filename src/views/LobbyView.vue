@@ -8,7 +8,10 @@
     </div>   
    <div class="lobby-card" :class="{ 'party-lobby': isParty }">
       <h1>{{ isParty ? "PARTY LOBBY" : "ONLINE LOBBY" }}</h1>
-      <span class="pre-headline">{{ configStore.maxRounds }} Rounds · {{ configStore.revealTime }}s per round</span>
+      <span class="pre-headline">
+        <template v-if="!isParty">{{ onlineGameModeLabel }} · </template>
+        {{ configStore.maxRounds }} Rounds · {{ configStore.revealTime }}s per round
+      </span>
       <div class="lobby-layout">
         <section class="lobby-left-column lobby-invite" aria-labelledby="lobby-invite-heading">
           <h2 id="lobby-invite-heading">INVITE PLAYERS</h2>
@@ -145,6 +148,28 @@ const soundStore = useSoundStore();
 const partyStore = usePartyStore();
 
 const isParty = computed(() => channelStore.mode === "party");
+const onlineGameModeLabel = computed(() => ({
+  classic: "CLASSIC",
+  gravity: "GRAVITY",
+  inspect: "INSPECT",
+}[onlineStore.gameMode] || "CLASSIC"));
+
+const syncLobbyGameMode = () => {
+  if (isParty.value || !channelStore.isHost || !channelStore.activeChannel || channelStore.onlineGameRunning) return;
+  channelStore.activeChannel.trigger("client-online-game-mode", {
+    gameMode: onlineStore.gameMode,
+    playerId: channelStore.playerId,
+  });
+};
+
+watch(
+  [
+    () => channelStore.playersOnline.map((player) => player.playerId).join(","),
+    () => onlineStore.gameMode,
+  ],
+  syncLobbyGameMode,
+  { immediate: true },
+);
 
 const canNativeShare = ref(false);
 const shareModeParam = computed(() => (isParty.value ? "party" : "online"));

@@ -74,8 +74,10 @@ import { usePlayerStore } from "@/stores/player"
 import { useConfigStore } from "@/stores/config"
 import { useSoundStore } from "@/stores/sound"
 import { useOnlineStore } from "@/stores/online"
+import { useChannelStore } from "@/stores/channel"
 import GameTransition from "@/components/game-ui/GameTransition.vue"
 import { useBonusRounds } from "@/composables/useBonusRounds"
+import type { OnlineHighlight } from "@/types/player"
 import {
   workerClearInterval,
   workerClearTimeout,
@@ -105,6 +107,7 @@ const resizeGame = () => {
 const router = useRouter()
 const playerStore = usePlayerStore()
 const onlineStore = useOnlineStore()
+const channelStore = useChannelStore()
 const configStore = useConfigStore()
 const gameStore = useGameStore()
 const soundStore = useSoundStore()
@@ -114,6 +117,7 @@ const pixelCanvasRef = ref<{
   playShake: () => void
   triggerCorrectAnswer: () => void
   triggerIncorrectAnswer: () => void
+  getDisplayedPixelArray: () => number[][]
 } | null>(null)
 
 const pixelData = ref<number[][]>([])
@@ -209,10 +213,8 @@ const goToNextRound = () => {
 
   if (gameStore.isGameOver) {
     onlineStore.broadcastScore()
-    const isOnlineRoute =
-      router.currentRoute.value.name === "online" ||
-      router.currentRoute.value.path === "/online"
-    router.push(isOnlineRoute ? "/gameover-online" : "/gameover")
+    const isOnlineGame = channelStore.mode === "regular" && onlineStore.onlineGameRunning
+    router.push(isOnlineGame ? "/gameover-online" : "/gameover")
   }
 }
 
@@ -222,6 +224,22 @@ const handleAnswer = (selectedAnswer: any) => {
   hasAnswered.value = true
   gameStore.setGameState("feedback")
   clearAllLocalTimers()
+
+  if (!playerStore.isCreatorMode) {
+    const pixels = pixelCanvasRef.value?.getDisplayedPixelArray() ?? []
+    const highlight: OnlineHighlight = {
+      roundIndex: gameStore.currentRoundIndex,
+      pixels: selectedAnswer ? pixels.map((row) => [...row]) : [],
+      givenAnswer: selectedAnswer?.title || selectedAnswer?.name || "",
+      isCorrect: Boolean(selectedAnswer?.isCorrect),
+      elapsedMs: Math.max(0, (timerDuration.value - timer.value) * 1000),
+      visiblePixelCount: pixels.reduce(
+        (total, row) => total + row.filter((pixel) => pixel !== 0).length,
+        0,
+      ),
+    }
+    playerStore.recordHighlight(highlight)
+  }
 
   if (selectedAnswer?.isCorrect) {
     hasAnsweredCorrectly.value = true

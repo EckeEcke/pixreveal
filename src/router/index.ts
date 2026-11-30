@@ -10,7 +10,7 @@ import { useGameStore } from "@/stores/game";
 import { useDailyStore } from "@/stores/daily";
 import { useChannelStore } from "@/stores/channel";
 import { usePartyStore } from "@/stores/party";
-import { useOnlineStore } from "@/stores/online";
+import { getOnlineGamePath, useOnlineStore } from "@/stores/online";
 
 const router = createRouter({
   scrollBehavior(to, from, savedPosition) {
@@ -379,7 +379,14 @@ router.beforeEach((to, from) => {
     return "/";
   }
 
-  if (to.path === "/gameover-online" && from.path !== "/online") {
+  const onlineGamePaths = ["/online", "/gravity", "/inspect"];
+
+  if (
+    to.path === "/gameover-online" &&
+    (!onlineGamePaths.includes(from.path) ||
+      channelStore.mode !== "regular" ||
+      !channelStore.onlineGameRunning)
+  ) {
     return "/";
   }
 
@@ -421,7 +428,7 @@ router.beforeEach((to, from) => {
 
     const isOnlineReplayNavigation =
       from.path === "/gameover-online" &&
-      to.path === "/online" &&
+      to.path === getOnlineGamePath(onlineStore.gameMode) &&
       channelStore.mode === "regular" &&
       channelStore.onlineGameRunning &&
       onlineStore.consumeReplayNavigationWindow?.();

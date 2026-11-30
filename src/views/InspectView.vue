@@ -60,6 +60,7 @@ import { useGameStore } from "@/stores/game"
 import { usePlayerStore } from "@/stores/player"
 import { useConfigStore } from "@/stores/config"
 import { useOnlineStore } from "@/stores/online"
+import { useChannelStore } from "@/stores/channel"
 import { useSoundStore } from "@/stores/sound"
 import {
   workerClearInterval,
@@ -90,6 +91,7 @@ const resizeGame = () => {
 const router = useRouter()
 const playerStore = usePlayerStore()
 const onlineStore = useOnlineStore()
+const channelStore = useChannelStore()
 const configStore = useConfigStore()
 const gameStore = useGameStore()
 const soundStore = useSoundStore()
@@ -180,10 +182,8 @@ const handleAnswer = (selectedOption) => {
 
       if (gameStore.isGameOver) {
         onlineStore.broadcastScore()
-        const isOnlineRoute =
-          router.currentRoute.value.name === "online" ||
-          router.currentRoute.value.path === "/online"
-        router.push(isOnlineRoute ? "/gameover-online" : "/gameover")
+        const isOnlineGame = channelStore.mode === "regular" && onlineStore.onlineGameRunning
+        router.push(isOnlineGame ? "/gameover-online" : "/gameover")
       }
     }, 600)
   }, 1000)

@@ -21,6 +21,20 @@ export function summarizeOnlineAnswers(answers: readonly OnlineAnswerSummary[]):
   return [...byRound.values()].sort((a, b) => a.roundIndex - b.roundIndex);
 }
 
+export function replayGravityPixelGrid(data: readonly (readonly number[])[], visiblePixelCount: number): number[][] {
+  const grid = data.map(row => row.map(() => 0));
+  const revealOrder: Array<{ x: number; y: number; value: number }> = [];
+  for (let y = data.length - 1; y >= 0; y--) {
+    data[y]?.forEach((value, x) => {
+      if (value !== 0) revealOrder.push({ x, y, value });
+    });
+  }
+  for (const { x, y, value } of revealOrder.slice(0, Math.max(0, Math.floor(visiblePixelCount)))) {
+    grid[y]![x] = value;
+  }
+  return grid;
+}
+
 // Keep the fastest and sparsest correct guess, plus an early and a late miss.
 export function selectOnlineHighlightCandidates(highlights: readonly OnlineHighlight[]): OnlineHighlight[] {
   const byRound = new Map<number, OnlineHighlight>();
@@ -83,11 +97,19 @@ export function getOnlineGuessSummaries(players: readonly Player[]) {
   });
 }
 
-export function buildOnlineGuesses(players: readonly Player[], rounds: readonly Round[], roundIndex: number): OnlineGuess[] {
+export function buildOnlineGuesses(
+  players: readonly Player[],
+  rounds: readonly Round[],
+  roundIndex: number,
+  gameMode: "classic" | "gravity" | "inspect" = "classic",
+): OnlineGuess[] {
   return getOnlineGuessSummaries(players).filter(entry => entry.answer.roundIndex === roundIndex).map(({ player, answer, fallback }) => {
     const round = rounds[roundIndex];
     const pixels = round?.revealSeed !== undefined
-      ? replayPixelGrid(round.data, answer.visiblePixelCount, round.revealSeed) : fallback?.pixels ?? [];
+      ? replayPixelGrid(round.data, answer.visiblePixelCount, round.revealSeed)
+      : gameMode === "gravity" && round
+        ? replayGravityPixelGrid(round.data, answer.visiblePixelCount)
+        : fallback?.pixels ?? [];
     return {
       key: `${player.playerId}-${roundIndex}`, title: "", message: "", username: player.username || "Player",
       avatarIndex: player.avatarIndex, avatarSpriteSheet: player.avatarSpriteSheet,

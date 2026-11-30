@@ -75,7 +75,7 @@
       </div>
       <details v-if="resultsReady && guessCount > 0" class="all-guesses" @toggle="galleryOpen = ($event.target as HTMLDetailsElement).open">
         <summary>All guesses <span>{{ guessCount }}</span></summary>
-        <OnlineGuessesGallery v-if="galleryOpen" :players="playersOnline" :rounds="onlineStore.replayRounds" />
+        <OnlineGuessesGallery v-if="galleryOpen" :players="playersOnline" :rounds="onlineStore.replayRounds" :game-mode="onlineStore.gameMode" />
       </details>
     </div>
 

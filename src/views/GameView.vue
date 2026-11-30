@@ -71,6 +71,7 @@ import PixelCanvas from "@/components/canvas/PixelCanvas.vue";
 import { useGameStore } from "@/stores/game";
 import { usePlayerStore } from "@/stores/player";
 import { useSoundStore } from "@/stores/sound";
+import { useChannelStore } from "@/stores/channel";
 import CountdownTransition from "@/components/page-layout/CountdownTransition.vue";
 import { useOnlineStore } from "@/stores/online";
 import { statusIcons } from "@/data/statusIcons";
@@ -110,6 +111,7 @@ const resizeGame = () => {
 const router = useRouter();
 const playerStore = usePlayerStore();
 const onlineStore = useOnlineStore();
+const channelStore = useChannelStore();
 const configStore = useConfigStore();
 const gameStore = useGameStore();
 const soundStore = useSoundStore();
@@ -220,10 +222,8 @@ const goToNextRound = () => {
 
   if (gameStore.isGameOver) {
     onlineStore.broadcastScore();
-    const isOnlineRoute =
-      router.currentRoute.value.name === "online" ||
-      router.currentRoute.value.path === "/online";
-    router.push(isOnlineRoute ? "/gameover-online" : "/gameover");
+    const isOnlineGame = channelStore.mode === "regular" && onlineStore.onlineGameRunning;
+    router.push(isOnlineGame ? "/gameover-online" : "/gameover");
   }
 };
 

@@ -51,11 +51,15 @@ import colorPalette from "@/data/colorPalette";
 import { getAvatarStyle } from "@/utils/avatar";
 import { buildOnlineGuesses, getOnlineGuessSummaries } from "@/utils/onlineHighlights";
 
-const props = defineProps<{ players: Player[]; rounds: Round[] }>();
+const props = defineProps<{
+  players: Player[];
+  rounds: Round[];
+  gameMode?: "classic" | "gravity" | "inspect";
+}>();
 const roundIndices = computed(() => [...new Set(getOnlineGuessSummaries(props.players).map(entry => entry.answer.roundIndex))].sort((a, b) => a - b));
 const activeRound = ref(roundIndices.value[0] ?? 0);
 const activeIndex = computed(() => roundIndices.value.indexOf(activeRound.value));
-const guesses = computed(() => buildOnlineGuesses(props.players, props.rounds, activeRound.value));
+const guesses = computed(() => buildOnlineGuesses(props.players, props.rounds, activeRound.value, props.gameMode));
 const correctCount = computed(() => guesses.value.filter(guess => guess.highlight.isCorrect).length);
 const formatTime = (ms: number) => (ms / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 });
 watch(roundIndices, indices => {
