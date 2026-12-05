@@ -149,9 +149,11 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointerDown)
   width: 100%;
   min-height: 40px;
   padding: 0 12px;
-  border: 2px solid rgba(255, 255, 255, 0.18);
-  border-radius: 0;
-  background: rgba(0, 0, 0, 0.25);
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent),
+    rgba(0, 0, 0, 0.35);
   color: #fff;
   font: inherit;
   font-size: 13px;
@@ -159,21 +161,27 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointerDown)
   letter-spacing: 0.04em;
   text-align: left;
   cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 @media (hover: hover) {
   .select-trigger:hover {
-    border-color: rgba(255, 255, 255, 0.45);
+    border-color: rgba(255, 255, 255, 0.42);
   }
 }
 
 .select.is-open .select-trigger {
-  border-color: #fff;
+  border-color: var(--primary);
+  background: rgba(0, 0, 0, 0.48);
+  box-shadow: 0 0 0 1px rgba(255, 77, 0, 0.16);
 }
 
 .select-trigger:focus-visible {
   outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 /* Pixel-Pfeil nach unten */
@@ -181,11 +189,12 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointerDown)
   flex: none;
   width: 10px;
   height: 6px;
-  background: currentColor;
+  background: var(--primary);
   clip-path: polygon(
     0 0, 100% 0, 100% 33%, 80% 33%, 80% 66%, 60% 66%, 60% 100%,
     40% 100%, 40% 66%, 20% 66%, 20% 33%, 0 33%
   );
+  transition: transform 0.15s ease;
 }
 
 .select.is-open .select-caret {
@@ -199,29 +208,41 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onPointerDown)
   right: 0;
   z-index: 20;
   margin: 0;
-  padding: 0;
+  padding: 4px;
   list-style: none;
-  border: 2px solid #fff;
-  background: #17131f;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 5px;
+  background: linear-gradient(180deg, #1d1e22, #151619);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.55),
+    inset 0 1px rgba(255, 255, 255, 0.06);
 }
 
 .select-option {
-  padding: 10px 12px;
+  padding: 10px 11px;
+  border-radius: 3px;
   color: rgba(255, 255, 255, 0.6);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
   cursor: pointer;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease,
+    box-shadow 0.12s ease;
 }
 
-.select-option.is-active {
+.select-option.is-active:not(.is-disabled):not(.is-selected),
+.select-option:not(.is-disabled):not(.is-selected):hover {
   background: rgba(255, 255, 255, 0.08);
   color: #fff;
 }
 
 .select-option.is-selected {
+  border-radius: 0 3px 3px 0;
   color: #fff;
-  box-shadow: inset 3px 0 0 #fff;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 3px 0 0 var(--primary);
 }
 
 .select-option.is-disabled {
