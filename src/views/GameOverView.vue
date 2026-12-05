@@ -282,6 +282,23 @@ main {
   }
 }
 
+@media (max-width: 499px) {
+  .gameover-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gameover-actions :is(.btn-primary, .btn-secondary) {
+    width: 100%;
+    min-width: 0;
+    min-height: 56px;
+    margin: 0;
+    padding: 14px 12px;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+}
+
 .results-card {
   position: relative;
   overflow: hidden;

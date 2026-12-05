@@ -1,115 +1,161 @@
 <template>
   <ModalWrapper @close="closeEdit">
-    <button @click="closeEdit" data-sfx="back" class="close-btn">
+    <button
+      type="button"
+      aria-label="Close player editor"
+      @click="closeEdit"
+      data-sfx="back"
+      class="close-btn"
+    >
       <Icon icon="pixel:window-close-solid" />
     </button>
     <h2>{{ title ? title : "EDIT PLAYER" }}</h2>
-    <div class="input-group" @keyup.enter="confirmEdit">
-      <h3>Set Your Name</h3>
-      <input
-        id="username"
-        :value="playerStore.playerName"
-        type="text"
-        placeholder="Enter Name..."
-        :maxlength="NAME_MAX_LENGTH"
-        autocapitalize="characters"
-        autocomplete="off"
-        spellcheck="false"
-        @input="onNameInput"
-      />
-    </div>
-    <div class="avatar-selection">
-      <div class="headline-wrapper">
-        <h3>Choose your Avatar</h3>
-      </div>
-      <div
-        v-if="achievementsStore.hasBonusAvatars"
-        class="role-toggle"
-        :class="`role-${selectedSheet}`"
-      >
-        <button
-          :class="{ active: selectedSheet === 'classic' }"
-          @click="setSheet('classic')"
-          data-sfx="click"
+    <div class="player-edit-layout">
+      <div class="player-identity-column">
+        <div class="input-group">
+          <label class="section-label" for="username">Set Your Name</label>
+          <div class="player-name-row">
+            <span
+              class="name-avatar"
+              :class="playerStore.playerAvatarEffect"
+              :style="getAvatarStyle(playerStore.avatarIndex)"
+              aria-hidden="true"
+            />
+            <input
+              id="username"
+              :value="playerStore.playerName"
+              type="text"
+              placeholder="Enter Name..."
+              :maxlength="NAME_MAX_LENGTH"
+              autocapitalize="characters"
+              autocomplete="off"
+              spellcheck="false"
+              @keyup.enter="confirmEdit"
+              @input="onNameInput"
+            />
+          </div>
+        </div>
+        <div
+          v-if="achievementsStore.hasNameEffects || achievementsStore.hasAvatarEffects"
+          class="cosmetic-selects"
         >
-          CLASSIC
-        </button>
-
-        <button
-          :class="{ active: selectedSheet === 'unlockables' }"
-          @click="setSheet('unlockables')"
-          data-sfx="click"
-        >
-          BONUS
-        </button>
-      </div>
-      <div class="avatar-grid-scroll-container">
-        <div class="avatar-grid">
-          <div
-            v-for="avatar in avatars"
-            :key="avatar.id"
-            class="avatar-slot"
-            :class="{ active: playerStore.avatarIndex === avatar.id }"
-            data-sfx="click"
-            @click="selectAvatar(avatar.id)"
-          >
-            <div class="avatar-image" :style="getAvatarStyle(avatar.id)" :class="avatar.id === playerStore.avatarIndex ? playerStore.playerAvatarEffect : undefined"></div>
+          <div v-if="achievementsStore.hasAvatarEffects" class="input-group">
+            <h3>Avatar Effect</h3>
+            <select
+              aria-label="Avatar effect"
+              :value="playerStore.playerAvatarEffect"
+              @change="setAvatarEffect"
+            >
+              <option value="none">None</option>
+              <option
+                v-for="effect in AVATAR_EFFECTS"
+                :key="effect.id"
+                :value="effect.id"
+                :disabled="achievementsStore.cosmeticProgress < effect.unlockAt"
+              >
+                {{ effect.title }}
+              </option>
+            </select>
+          </div>
+          <div v-if="achievementsStore.hasNameEffects" class="input-group">
+            <h3>Player Name Effect</h3>
+            <select
+              aria-label="Player name effect"
+              :value="playerStore.playerNameEffect"
+              @change="setPlayerNameEffect"
+            >
+              <option value="none">None</option>
+              <option
+                v-for="effect in availableNameEffects"
+                :key="effect.id"
+                :value="effect.id"
+                :disabled="achievementsStore.cosmeticProgress < effect.unlockAt"
+              >
+                {{ effect.title }}
+              </option>
+            </select>
           </div>
         </div>
       </div>
-    </div>
-    <div v-if="achievementsStore.hasNameEffects || achievementsStore.hasAvatarEffects" class="cosmetic-preview">
-      <span class="preview-avatar" :class="playerStore.playerAvatarEffect" :style="getAvatarStyle(playerStore.avatarIndex)" aria-hidden="true" />
-      <div>
-        <span class="preview-label">PREVIEW</span>
-        <strong :class="`name-effect-${playerStore.playerNameEffect}`">{{ playerStore.playerName || 'PLAYER' }}</strong>
-      </div>
-    </div>
-    <div v-if="achievementsStore.hasNameEffects || achievementsStore.hasAvatarEffects" class="cosmetic-selects">
-      <div v-if="achievementsStore.hasAvatarEffects" class="input-group">
-        <h3>Avatar Effect</h3>
-        <select
-          aria-label="Avatar effect"
-          :value="playerStore.playerAvatarEffect"
-          @change="setAvatarEffect"
+
+      <div class="avatar-selection">
+        <div class="headline-wrapper">
+          <h3>Choose your Avatar</h3>
+        </div>
+        <div
+          v-if="achievementsStore.hasBonusAvatars"
+          class="role-toggle"
+          :class="`role-${selectedSheet}`"
         >
-          <option value="none">None</option>
-          <option
-            v-for="effect in AVATAR_EFFECTS"
-            :key="effect.id"
-            :value="effect.id"
-            :disabled="achievementsStore.cosmeticProgress < effect.unlockAt"
+          <button
+            type="button"
+            :class="{ active: selectedSheet === 'classic' }"
+            @click="setSheet('classic')"
+            data-sfx="click"
           >
-            {{ effect.title }}
-          </option>
-        </select>
+            CLASSIC
+          </button>
+          <button
+            type="button"
+            :class="{ active: selectedSheet === 'unlockables' }"
+            @click="setSheet('unlockables')"
+            data-sfx="click"
+          >
+            BONUS
+          </button>
+        </div>
+        <div class="avatar-grid-scroll-container">
+          <div class="avatar-grid" role="group" aria-label="Choose an avatar">
+            <button
+              v-for="avatar in avatars"
+              :key="avatar.id"
+              class="avatar-slot"
+              :class="{ active: playerStore.avatarIndex === avatar.id }"
+              type="button"
+              :aria-label="`Avatar ${avatar.id + 1}`"
+              :aria-pressed="playerStore.avatarIndex === avatar.id"
+              data-sfx="click"
+              @click="selectAvatar(avatar.id)"
+            >
+              <div
+                class="avatar-image"
+                :style="getAvatarStyle(avatar.id)"
+                :class="
+                  avatar.id === playerStore.avatarIndex
+                    ? playerStore.playerAvatarEffect
+                    : undefined
+                "
+              ></div>
+              <Icon
+                v-if="playerStore.avatarIndex === avatar.id"
+                icon="pixel:check"
+                class="avatar-selected-indicator"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+        </div>
       </div>
-      <div v-if="achievementsStore.hasNameEffects" class="input-group">
-        <h3>Player Name Effect</h3>
-        <select
-          aria-label="Player name effect"
-          :value="playerStore.playerNameEffect"
-          @change="setPlayerNameEffect"
+      <div class="player-edit-actions">
+        <ButtonSecondary
+          data-sfx="click"
+          class="randomize-button"
+          aria-label="Randomize player name and avatar"
+          @mouseenter="soundStore.handleHoverSound"
+          @clicked="randomizePlayer"
         >
-          <option value="none">None</option>
-          <option
-            v-for="effect in availableNameEffects"
-            :key="effect.id"
-            :value="effect.id"
-            :disabled="achievementsStore.cosmeticProgress < effect.unlockAt"
-          >
-            {{ effect.title }}
-          </option>
-        </select>
+          <Icon icon="pixelarticons:dice" aria-hidden="true" />
+          Randomize
+        </ButtonSecondary>
+        <ButtonPrimary
+          data-sfx="click"
+          class="btn-primary"
+          @clicked="confirmEdit"
+        >
+          {{ btnText ? btnText : "DONE" }}
+        </ButtonPrimary>
       </div>
     </div>
-    <ButtonPrimary
-      data-sfx="click"
-      class="btn-primary"
-      @clicked="confirmEdit"
-    >
-      {{ btnText ? btnText : "CONFIRM" }}
-    </ButtonPrimary>
   </ModalWrapper>
 </template>
 
@@ -120,9 +166,11 @@ import { useSoundStore } from "@/stores/sound";
 import { useAchievementsStore } from "@/stores/achievements";
 import { NAME_EFFECTS, AVATAR_EFFECTS } from "@/data/unlockables";
 import { getAvatarStyle as resolveAvatarStyle } from "@/utils/avatar";
+import { getRandomUserName } from "@/utils/random";
 import { Icon } from "@iconify/vue";
 import ModalWrapper from "@/components/modals/ModalWrapper.vue";
 import ButtonPrimary from "../page-ui/ButtonPrimary.vue";
+import ButtonSecondary from "../page-ui/ButtonSecondary.vue";
 
 defineProps({
   title: String,
@@ -172,6 +220,19 @@ const selectAvatar = (id) => {
   playerStore.setAvatar(id);
 };
 
+const randomizePlayer = () => {
+  playerStore.playerName = getRandomUserName(NAME_MAX_LENGTH).toUpperCase();
+  playerStore.setPlayerNameEffect("none");
+  playerStore.setPlayerAvatarEffect("none");
+
+  const sheet =
+    achievementsStore.hasBonusAvatars && Math.random() < 0.5
+      ? "unlockables"
+      : "classic";
+  setSheet(sheet);
+  selectAvatar(Math.floor(Math.random() * avatars.length));
+};
+
 const setSheet = (sheet) => {
   if (sheet === "unlockables" && !achievementsStore.hasBonusAvatars) return;
   playerStore.setSheet(sheet);
@@ -210,42 +271,148 @@ const confirmEdit = () => {
 </script>
 
 <style scoped>
-h3 {
+h2 {
+  margin-bottom: calc(0.83em + 8px);
+}
+
+h3,
+.section-label {
+  display: block;
   color: var(--primary);
   margin-bottom: 8px;
   text-transform: uppercase;
 }
 
+.section-label {
+  font-size: 1.17em;
+  font-weight: 700;
+}
+
+.player-edit-actions :deep(.randomize-button) {
+  display: none;
+}
+
+.randomize-button :deep(svg) {
+  font-size: 16px;
+}
+
+:deep(.modal) {
+  max-width: 860px;
+}
+
+:deep(.modal-content) {
+  height: auto;
+  overflow: visible;
+}
+
+.player-edit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-areas:
+    "identity avatar"
+    "action avatar";
+  grid-template-rows: auto auto;
+  align-items: start;
+  gap: 24px;
+}
+
+.player-identity-column {
+  grid-area: identity;
+  min-width: 0;
+}
+
+.avatar-selection {
+  grid-area: avatar;
+  min-width: 0;
+}
+
 #username {
   text-transform: uppercase;
+  border-style: inset;
+  border-width: 3px;
+  border-radius: 4px;
 }
 
 #username::placeholder {
   text-transform: none;
 }
 
+.player-name-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.name-avatar {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background-color: #2d3748;
+  background-repeat: no-repeat;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+  image-rendering: pixelated;
+}
+
+.player-identity-column > .input-group {
+  margin-bottom: 0;
+}
+
+.player-name-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+.player-edit-actions {
+  grid-area: action;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: end;
+  min-width: 0;
+}
+
+.player-edit-actions :deep(.btn-primary),
+.player-edit-actions :deep(.btn-secondary) {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.headline-wrapper {
+  margin-bottom: 8px;
+}
+
+.headline-wrapper h3 {
+  margin: 0;
+}
+
 .avatar-grid-scroll-container {
   width: 100%;
-  padding: 0 12px;
-  margin: 0 -12px;
 }
 
 .avatar-grid {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 0;
   padding: 4px 5px 4px 4px;
 }
 
 .avatar-slot {
+  display: grid;
+  place-items: center;
   aspect-ratio: 1;
   background-color: rgba(255, 255, 255, 0.05);
   border: 2px solid rgba(255, 255, 255, 0.1);
   border-radius: 4px;
+  box-sizing: border-box;
+  padding: 0;
   position: relative;
   cursor: pointer;
-  transition: all 0.15s ease-in-out;
+  appearance: none;
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, opacity 0.15s ease-in-out;
   overflow: hidden;
   opacity: 0.7;
 }
@@ -261,23 +428,37 @@ h3 {
 
 .avatar-slot:hover {
   border-color: rgba(255, 77, 0, 0.5);
-  transform: scale(1.25);
-  z-index: 1;
   opacity: 1;
 }
 
 .avatar-slot.active {
   border-color: var(--primary);
   background-color: rgba(255, 77, 0, 0.1);
-  box-shadow: 0 0 15px rgba(255, 255, 0, 0.5);
-  transform: scale(1.3);
+  box-shadow: 0 0 0 2px rgba(255, 77, 0, 0.25), 0 0 12px rgba(255, 77, 0, 0.35);
   opacity: 1;
-  z-index: 2;
 }
 
-.btn-primary {
-  width: 100%;
-  margin-top: 36px;
+.avatar-slot:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.avatar-selected-indicator {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 12px;
+  height: 12px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #111;
+  font-size: 9px;
+}
+
+:deep(.modal-content) {
+  height: auto;
+  overflow: visible;
 }
 
 .cosmetic-selects {
@@ -303,41 +484,6 @@ h3 {
 .cosmetic-selects select:disabled {
   opacity: 0.55;
   cursor: not-allowed;
-}
-
-.cosmetic-preview {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin-top: 24px;
-  padding: 14px;
-  border: 1px solid rgba(0, 242, 255, 0.16);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.25);
-}
-
-.preview-avatar {
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
-  border-radius: 5px;
-}
-
-.cosmetic-preview > div {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-}
-
-.preview-label {
-  color: var(--color-secondary);
-  font-size: 10px;
-  letter-spacing: 1px;
-}
-
-.cosmetic-preview strong {
-  color: var(--white);
-  overflow-wrap: anywhere;
 }
 
 .locked-sheet-icon {
@@ -385,24 +531,45 @@ h3 {
 }
 
 @media (max-width: 575px) {
-  .avatar-grid-scroll-container {
-    max-height: 250px;
-    overflow-y: auto;
-    padding-right: 4px;
-  }
-
   .avatar-grid {
-    grid-template-columns: repeat(5, 1fr);
-    margin-top: 8px;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    padding: 4px 5px 4px 4px;
+  }
+}
+
+@media (max-width: 767px) {
+  :deep(.modal) {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 36px 20px 20px;
   }
 
-  .avatar-grid-scroll-container::-webkit-scrollbar {
-    width: 6px;
+  h3,
+  .section-label {
+    font-size: 14px;
   }
 
-  .avatar-grid-scroll-container::-webkit-scrollbar-thumb {
-    background-color: var(--primary);
-    border-radius: 3px;
+  .player-edit-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "identity"
+      "avatar"
+      "action";
+    grid-template-rows: auto auto auto;
+    gap: 24px;
+  }
+
+  .name-avatar {
+    flex-basis: 40px;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (min-width: 768px) {
+  .player-edit-actions :deep(.randomize-button) {
+    display: flex;
   }
 }
 
@@ -412,7 +579,7 @@ h3 {
   background: #111;
   border: 2px solid var(--border-color);
   border-radius: 4px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   padding: 3px;
   gap: 3px;
   overflow: hidden;

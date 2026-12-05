@@ -65,7 +65,7 @@
   <PlayerEditModal
     v-if="showPlayerEditModal"
     title="EDIT PLAYER"
-    btn-text="CONFIRM"
+    btn-text="DONE"
     @btn-click="showPlayerEditModal = false"
     @close="showPlayerEditModal = false"
   />
