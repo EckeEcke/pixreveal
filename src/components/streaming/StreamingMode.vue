@@ -115,7 +115,7 @@
               class="stream-clock"
               :class="{ critical: isStreamTimeCritical }"
             >
-              TIME LEFT
+              <span>TIME LEFT</span>
               <strong>{{ streamTimeDisplay }}</strong>
             </div>
             <div>
@@ -135,15 +135,34 @@
                 </div>
               </div>
             </div>
-            <div class="ticker">
-              <h3>Accepted Answers</h3>
-              <ul>
-                <li v-for="(a, i) in acceptedAnswers" :key="i">
-                  <strong>{{ a.username }}</strong>
-                  <span v-if="a.isCorrect"> — ⭐ {{ a.stars }}</span>
-                  <span v-else> — ❌</span>
-                </li>
-              </ul>
+            <div class="chat-feed">
+              <h3>LIVE CHAT</h3>
+              <div v-if="chatMessages.length" class="chat-message-list">
+                <div
+                  v-for="message in chatMessages"
+                  :key="message.id"
+                  class="chat-message"
+                  :class="{
+                    'chat-message--system': message.kind === 'system',
+                  }"
+                >
+                  <template v-if="message.kind === 'system'">
+                    <Icon
+                      icon="pixel:star-solid"
+                      class="chat-system-icon"
+                    />
+                    <strong>{{ message.username }}</strong>
+                    <span>earned +{{ message.points }} points</span>
+                  </template>
+                  <template v-else>
+                    <strong>{{ message.username }}</strong>
+                    <span>{{ message.text }}</span>
+                  </template>
+                </div>
+              </div>
+              <p v-else class="chat-feed-empty">
+                {{ running ? "Waiting for chat..." : "Start the stream to see chat." }}
+              </p>
             </div>
           </div>
         </div>
@@ -175,12 +194,12 @@
           <div class="info-text">
             <h3>💬 PLAY IN CHAT</h3>
             <p>
-              Make your guess! Type
+              <strong>WHAT IS IT?</strong> Type
               <span class="answer-key answer-key--pink">1</span>,
               <span class="answer-key answer-key--mint">2</span>,
               <span class="answer-key answer-key--yellow">3</span>,
               <span class="answer-key answer-key--cyan">4</span>
-              or the full word!
+              or the full word in chat.
             </p>
           </div>
           <div class="answers">
@@ -295,18 +314,48 @@ const isStreamTimeCritical = computed(
   () => streamTimeLeft.value > 0 && streamTimeLeft.value <= 60_000,
 );
 
-const acceptedAnswers = ref<
-  {
-    username: string;
-    stars: number;
-    createdAt?: number;
-    isCorrect?: boolean;
-  }[]
->([]);
+const MAX_VISIBLE_CHAT_MESSAGES = 5;
+type ChatFeedEntry =
+  | { kind: "chat"; username: string; text: string }
+  | { kind: "system"; username: string; points: number };
+type ChatFeedMessage = ChatFeedEntry & { id: number };
+const chatMessages = ref<ChatFeedMessage[]>([]);
+let nextChatMessageId = 0;
 const currentOptions = ref<any[]>([]);
 const pixelCanvas = ref<any | null>(null);
 
 const streamStore = useStreamStore();
+
+function addChatFeedEntry(entry: ChatFeedEntry) {
+  chatMessages.value.push({
+    id: ++nextChatMessageId,
+    ...entry,
+  });
+  if (chatMessages.value.length > MAX_VISIBLE_CHAT_MESSAGES) {
+    chatMessages.value.shift();
+  }
+}
+
+function addChatMessage(username: string, text: string) {
+  const trimmedText = text.trim();
+  if (!trimmedText) return;
+
+  addChatFeedEntry({
+    kind: "chat",
+    username,
+    text: trimmedText,
+  });
+}
+
+function addPointsSystemMessage(username: string, points: number) {
+  if (points <= 0) return;
+
+  addChatFeedEntry({
+    kind: "system",
+    username,
+    points,
+  });
+}
 const channelStore = useChannelStore();
 const { fireConfetti, fireSideCannons } = useConfetti();
 const route = useRoute();
@@ -468,8 +517,7 @@ function processChatAnswer(
   }
 
   // Not a recognizable answer at all (e.g. "ok", random chat banter) —
-  // ignore completely. Doesn't consume the user's one attempt and never
-  // shows up in the ticker.
+  // ignore completely. Doesn't consume the user's one attempt.
   if (!matchedOption) return;
 
   if (round.guessed.has(usernameKey)) return; // one attempt per user per round
@@ -495,25 +543,19 @@ function processChatAnswer(
   if (isCorrect) {
     streamStore.addStars(author, stars);
     streamStore.addPoint(author, stars);
-  }
-
-  // Only reflect in the visible ticker if this answer belongs to the round
-  // currently on screen — late answers attributed to a just-ended round
-  // still score correctly, they just won't visually appear in a ticker
-  // that has already moved on to the next drawing.
-  if (round.id === currentRoundRecordId.value) {
-    acceptedAnswers.value.push(entry);
+    addPointsSystemMessage(author, stars);
   }
 }
 
 function onYouTubeChatMessage(item: any) {
-  processChatAnswer(
-    item.authorDetails?.displayName || item.authorDetails?.channelId || "anon",
+  const username =
+    item.authorDetails?.displayName || item.authorDetails?.channelId || "anon";
+  const text =
     item.snippet?.displayMessage ||
-      item.snippet?.textMessageDetails?.messageText ||
-      "",
-    item.snippet?.publishedAt,
-  );
+    item.snippet?.textMessageDetails?.messageText ||
+    "";
+  addChatMessage(username, text);
+  processChatAnswer(username, text, item.snippet?.publishedAt);
 }
 
 function onTwitchChatMessage(message: {
@@ -521,6 +563,7 @@ function onTwitchChatMessage(message: {
   text: string;
   publishedAt: string;
 }) {
+  addChatMessage(message.author, message.text);
   processChatAnswer(message.author, message.text, message.publishedAt);
 }
 
@@ -554,11 +597,10 @@ function handleLocalAnswer(index: number) {
     isCorrect,
   };
   round.results.push(entry);
-  acceptedAnswers.value.push(entry);
-
   if (isCorrect) {
     streamStore.addStars("Streamer", stars);
     streamStore.addPoint("Streamer", stars);
+    addPointsSystemMessage("Streamer", stars);
     try {
       pixelCanvas.value?.triggerCorrectAnswer?.();
     } catch (e) {
@@ -604,7 +646,7 @@ async function startStreamMode() {
     nextRoundCountdownHandle.value = null;
   }
   streamStore.resetAll();
-  acceptedAnswers.value = [];
+  chatMessages.value = [];
   rounds.value = [];
   streamFinished.value = false;
   const streamDurationMs = selectedStreamDurationMinutes.value * 60 * 1000;
@@ -653,7 +695,6 @@ function nextRound() {
     return;
   }
   currentDrawing.value = allDrawings.value[currentIndex.value];
-  acceptedAnswers.value = [];
 
   currentRoundStart.value = Date.now();
   timeLeft.value = roundDuration.value;
@@ -687,9 +728,7 @@ function nextRound() {
         (Date.now() - (currentRoundStart.value || Date.now())),
     );
     if (timeLeft.value <= 0) {
-      // Mark this round's end time — it stays eligible to receive late
-      // chat answers for LATENCY_GRACE_MS after this point, it just stops
-      // being "current" for the ticker/UI.
+      // Keep this round available for delayed chat answers during the grace period.
       const activeRound = rounds.value.find(
         (r) => r.id === currentRoundRecordId.value,
       );
@@ -752,7 +791,6 @@ function resetStream() {
   const ok = window.confirm("Reset stream rankings and clear stored players?");
   if (!ok) return;
   streamStore.resetAll();
-  acceptedAnswers.value = [];
   rounds.value = [];
 }
 
@@ -904,9 +942,10 @@ onMounted(async () => {
 
 .stream-clock {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 20px 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0;
   color: var(--neon-yellow);
   font-size: 13px;
   font-weight: 800;
@@ -915,7 +954,7 @@ onMounted(async () => {
 
 .stream-clock strong {
   display: inline-block;
-  font-size: 32px;
+  font-size: 24px;
   letter-spacing: 1px;
 }
 
@@ -1003,8 +1042,62 @@ button {
   padding: 32px;
 }
 
-.ticker {
+.chat-feed {
+  flex: none;
+  height: 140px;
   margin-top: auto;
+}
+
+.chat-feed h3 {
+  margin: 0 0 12px;
+}
+
+.chat-message-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100px;
+  overflow: hidden;
+}
+
+.chat-message {
+  display: block;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 11px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-message strong {
+  margin-right: 6px;
+  color: var(--neon-yellow);
+  font-weight: 900;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.chat-message--system {
+  color: var(--neon-yellow);
+  font-weight: 900;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.chat-message--system strong {
+  color: #fff;
+}
+
+.chat-system-icon {
+  margin-right: 5px;
+  color: var(--neon-yellow);
+  vertical-align: middle;
+}
+
+.chat-feed-empty {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
 }
 
 .promo-link span {
@@ -1018,48 +1111,45 @@ button {
 }
 
 .info-text {
-  background: var(--primary);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.05), transparent),
+    rgba(0, 0, 0, 0.32);
   width: 100%;
   padding: 16px;
-  margin-bottom: 32px;
+  margin-bottom: 20px;
   box-sizing: border-box;
   border-radius: 8px;
-  border: 3px solid #fff;
-  border-top-color: rgba(255, 255, 255, 0.5);
-  border-left-color: rgba(255, 255, 255, 0.5);
-  border-right-color: rgba(0, 0, 0, 0.65);
-  border-bottom-color: rgba(0, 0, 0, 0.65);
-  box-shadow:
-    inset 2px 2px 0 rgba(255, 255, 255, 0.1),
-    inset -2px -2px 0 rgba(0, 0, 0, 0.2),
-    4px 5px 0 rgba(0, 0, 0, 0.5);
-  color: #fff;
-  text-shadow:
-    2px 2px 0 #000,
-    -1px -1px 0 #000,
-    1px -1px 0 #000,
-    -1px 1px 0 #000;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.82);
   h3 {
-    margin-top: 0;
-    margin-bottom: 0;
+    margin: 0;
+    color: var(--primary);
+    font-size: 12px;
+    letter-spacing: 0.1em;
   }
   p {
-    margin-top: 8px;
-    margin-bottom: 0;
-    text-shadow: 1px 1px 0 #000;
+    margin: 10px 0 0;
+    line-height: 1.6;
+    text-shadow: none;
   }
 }
 
 .answer-key {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
   margin: 0 2px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.32);
   font-weight: 900;
-  text-shadow:
-    -1px -1px 0 #000,
-    1px -1px 0 #000,
-    -1px 1px 0 #000,
-    1px 1px 0 #000,
-    2px 2px 0 #000;
+  text-shadow: none;
+  vertical-align: middle;
 }
 
 .answer-key--pink {
