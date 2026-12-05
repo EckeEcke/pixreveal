@@ -96,7 +96,11 @@
           ><Icon icon="pixel:plus" aria-hidden="true" /> ADD BOT</button>
           <LobbyChat v-if="false" />
         </div>
-        <div class="lobby-start-area" :aria-busy="isStarting">
+        <div
+          class="lobby-start-area"
+          :class="{ 'waiting-for-host': !channelStore.isHost }"
+          :aria-busy="isStarting"
+        >
           <div class="lobby-start-copy">
             <p v-if="!isStarting" class="lobby-status" :class="{ ready: channelStore.isHost && canStart }" role="status">
               {{ lobbyStatus }}
@@ -664,6 +668,20 @@ h2 {
 
   .lobby-start-copy {
     text-align: center;
+  }
+
+  .lobby-start-area.waiting-for-host {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-top: 0;
+    box-sizing: border-box;
+  }
+
+  .lobby-start-area.waiting-for-host .lobby-start-copy {
+    width: 100%;
+    transform: translateY(16px);
   }
 
   .lobby-status,
