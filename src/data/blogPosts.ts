@@ -14,6 +14,23 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    "id": "2026-12-05-party-mode-powerups-optional",
+    "date": "2026-12-05",
+    "title": "Choose your Party Mode power-up style!",
+    "content": [
+      {
+        "text": "Party Mode hosts can now choose whether power-ups are enabled for a match. They are on by default: after each round, a randomly selected player in last place receives a random power-up. If several players share last place, one of them is selected at random. Hosts can turn power-ups off in the game setup for a more straightforward match focused on recognizing the artwork and guessing answers. This lets each group choose between extra chaos and a calmer game. "
+      },
+      {
+        "text": "Set up a Party game",
+        "to": "/play-party"
+      },
+      {
+        "text": " and find your group's preferred style!"
+      }
+    ]
+  },
+  {
     "id": "2026-11-30-gravity-and-inspect-online-multiplayer",
     "date": "2026-11-30",
     "title": "Gravity and Inspect arrive in Online Multiplayer!",
