@@ -1,11 +1,14 @@
 <template>
-  <div v-if="topRanking" class="top-player-block">
+  <div
+    v-if="topRanking || (dailyStore.date && !dailyStore.isLoading && !dailyStore.error)"
+    class="top-player-block"
+  >
     <div class="block-heading">
       <Icon icon="pixel:star-solid" class="daily-icon" />
-      Daily Challenge leader
+      {{ topRanking ? "Daily Challenge leader" : "Daily Challenge" }}
     </div>
 
-    <div class="top-player-row">
+    <div v-if="topRanking" class="top-player-row">
       <router-link to="/rankings-daily" class="row-link">
         <div class="hud-avatar" :class="topRanking.avatarEffect" :style="avatarStyle"></div>
 
@@ -23,6 +26,29 @@
 
       <button v-if="!dailyStore.hasPlayedToday" class="row-cta" data-sfx="click" @click="startDaily">
         <span>Beat them</span>
+        <Icon icon="pixel:arrow-right-solid" />
+      </button>
+    </div>
+
+    <div v-else class="top-player-row empty-daily-row">
+      <div class="empty-daily-copy">
+        <span class="empty-daily-title">
+          {{
+            dailyStore.hasPlayedToday
+              ? "No score posted yet"
+              : "Today's first score could be yours."
+          }}
+        </span>
+        <span class="empty-daily-description">
+          {{
+            dailyStore.hasPlayedToday
+              ? "Check today's leaderboard for your result."
+              : "Play the Daily Challenge and put your name on the leaderboard."
+          }}
+        </span>
+      </div>
+      <button class="row-cta" data-sfx="click" @click="startDaily">
+        <span>{{ dailyStore.hasPlayedToday ? "View leaderboard" : "Play today's challenge" }}</span>
         <Icon icon="pixel:arrow-right-solid" />
       </button>
     </div>
@@ -115,6 +141,26 @@ const startDaily = () => {
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+}
+
+.empty-daily-copy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.empty-daily-title {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.empty-daily-description {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .row-link {

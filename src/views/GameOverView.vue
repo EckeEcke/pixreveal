@@ -260,7 +260,7 @@ main {
   justify-content: center;
   gap: 16px;
   flex-wrap: wrap;
-  margin-top: 16px;
+  margin-top: 32px;
 }
 
 .btn-primary {

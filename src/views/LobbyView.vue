@@ -1,6 +1,6 @@
 <template>
 <div class="lobby-page">
-  <div ref="lobbyWrapperRef" class="lobby-wrapper">
+  <div class="lobby-wrapper">
     <div class="back-btn-wrapper">
       <button class="back-btn" @click="$router.back()" data-sfx="back">
         <Icon icon="pixel:angle-left-solid" />
@@ -38,7 +38,7 @@
               SHARE
             </button>
           </div>
-          <details class="lobby-qr" :class="{ 'party-qr': isParty }" :open="isParty || isDesktopLobby">
+          <details class="lobby-qr" :class="{ 'party-qr': isParty }" :open="isDesktopLobby">
             <summary>
               QR CODE
               <Icon icon="pixel:angle-down-solid" />
@@ -51,7 +51,7 @@
 
         <!-- Players -->
         <div class="lobby-right-column">
-          <h2>PLAYERS IN LOBBY ({{ players.length }})</h2>
+          <h2>PLAYERS IN LOBBY ({{ players.length }}/{{ MAX_LOBBY_PLAYERS }})</h2>
           <div class="players-grid">
             <div
               v-for="player in players"
@@ -83,6 +83,9 @@
               ><Icon icon="pixel:window-close-solid" aria-hidden="true" /></button>
             </div>
           </div>
+          <p v-if="players.length === 0" class="lobby-empty-state">
+            {{ emptyRosterMessage }}
+          </p>
           <button
             v-if="isParty && channelStore.isHost"
             type="button"
@@ -94,23 +97,26 @@
           <LobbyChat v-if="false" />
         </div>
         <div class="lobby-start-area" :aria-busy="isStarting">
-          <p v-if="!isStarting" class="lobby-status" :class="{ ready: channelStore.isHost && canStart }" role="status">
-            {{ lobbyStatus }}
-          </p>
-          <p v-if="channelStore.isHost && !canStart && !isStarting" class="invite-hint">
-            Share the invite link or let players scan the QR code.
-          </p>
-          <ButtonPrimary
-            v-if="channelStore.isHost"
-            class="start-btn"
-            :class="{ 'pulse-btn': canStart && !isStarting }"
-            :disabled="!canStart || isStarting"
-            data-sfx="click"
-            @clicked="startGame"
-          >
-            {{ isParty ? "START PARTY" : "START GAME" }}
-          </ButtonPrimary>
-          <LoadingAnimation v-if="isStarting" text="STARTING GAME" class="loading-animation" />
+          <div class="lobby-start-copy">
+            <p v-if="!isStarting" class="lobby-status" :class="{ ready: channelStore.isHost && canStart }" role="status">
+              {{ lobbyStatus }}
+            </p>
+            <p v-if="channelStore.isHost && !canStart && !isStarting" class="invite-hint">
+              Share the invite link or let players scan the QR code.
+            </p>
+          </div>
+          <div v-if="channelStore.isHost" class="lobby-start-action">
+            <ButtonPrimary
+              class="start-btn"
+              :class="{ 'pulse-btn': canStart && !isStarting }"
+              :disabled="!canStart || isStarting"
+              data-sfx="click"
+              @clicked="startGame"
+            >
+              {{ isParty ? "START PARTY" : "START GAME" }}
+            </ButtonPrimary>
+            <LoadingAnimation v-if="isStarting" text="STARTING GAME" class="loading-animation" />
+          </div>
         </div>
       </div>
     </div>
@@ -185,10 +191,15 @@ const players = computed(() => isParty.value
   ? [...humanPlayers.value, ...partyStore.lobbyBots]
   : humanPlayers.value,
 );
+const MAX_LOBBY_PLAYERS = 10;
 const isBot = (id) => partyStore.lobbyBots.some(bot => bot.playerId === id);
-const canAddBot = computed(() => Math.max(1, humanPlayers.value.length) + partyStore.lobbyBots.length < 10);
-const canStart = computed(() => players.value.length >= 2 && players.value.length <= 10 &&
+const canAddBot = computed(() => Math.max(1, humanPlayers.value.length) + partyStore.lobbyBots.length < MAX_LOBBY_PLAYERS);
+const canStart = computed(() => players.value.length >= 2 && players.value.length <= MAX_LOBBY_PLAYERS &&
   (!isParty.value || humanPlayers.value.length >= 1));
+const emptyRosterMessage = computed(() => {
+  if (channelStore.isHost) return "No players have joined yet. Share the invite to get started.";
+  return "Players will appear here when they join.";
+});
 const lobbyStatus = computed(() => {
   if (!channelStore.isHost) return "WAITING FOR HOST";
   if (canStart.value) return "READY TO START";
@@ -209,47 +220,13 @@ const confirmPlayerEdit = () => {
 };
 
 const isStarting = ref(false);
-const lobbyWrapperRef = ref(null);
-
-const resizeGame = () => {
-  if (!lobbyWrapperRef.value) return;
-
-  // Nur im Party-Modus skalieren
-  if (!isParty.value) {
-    lobbyWrapperRef.value.style.transform = 'none';
-    return;
-  }
-
-  const baseWidth = 900;
-  const baseHeight = 900;
-
-  // Nicht skalieren, wenn der Screen kleiner ist als die Basis
-  if (window.innerWidth < baseWidth || window.innerHeight < baseHeight) {
-    lobbyWrapperRef.value.style.transform = 'none';
-    return;
-  }
-
-  const scaleX = window.innerWidth / baseWidth;
-  const scaleY = window.innerHeight / baseHeight;
-  const scale = Math.min(scaleX, scaleY);
-
-  lobbyWrapperRef.value.style.transform = `scale(${scale})`;
-};
-
-// Bei Modus-Wechsel oder Resize neu berechnen
-watch(isParty, () => {
-  resizeGame();
-});
 
 onMounted(() => {
   canNativeShare.value = !!navigator.share;
-  resizeGame();
-  window.addEventListener('resize', resizeGame);
   lobbyBreakpoint.addEventListener('change', updateLobbyBreakpoint);
 });
 
 onUnmounted(() => {
-  window.removeEventListener('resize', resizeGame);
   lobbyBreakpoint.removeEventListener('change', updateLobbyBreakpoint);
 });
 
@@ -291,7 +268,6 @@ const shareNative = async () => {
 
 <style scoped>
 .lobby-wrapper {
-  transform-origin: center center;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
@@ -314,7 +290,7 @@ const shareNative = async () => {
   padding: 2rem;
   border-radius: 8px;
   width: 100%;
-  max-width: 850px;
+  max-width: 960px;
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
   box-sizing: border-box;
   margin: 0 auto;
@@ -472,7 +448,7 @@ h2 {
 
 .back-btn-wrapper {
   width: 100%;
-  max-width: 850px;
+  max-width: 960px;
   margin: 0 auto 16px;
 }
 
@@ -502,7 +478,7 @@ h2 {
 }
 
 .lobby-page {
-  width: 850px;
+  width: 960px;
   max-width: 100%;
 }
 
@@ -512,14 +488,10 @@ h2 {
 
 .lobby-card .lobby-layout {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-areas: "invite players" "invite start";
-  grid-template-rows: auto 1fr;
-  gap: 16px 32px;
+  grid-template-areas: "invite players" "start start";
+  grid-template-rows: auto auto;
+  gap: 16px 64px;
   align-items: start;
-}
-
-.party-lobby .lobby-layout {
-  grid-template-areas: "invite players" "start players";
 }
 
 .lobby-left-column {
@@ -538,6 +510,14 @@ h2 {
   margin: 0;
   font-size: 16px;
   line-height: 1.4;
+}
+
+.lobby-empty-state {
+  margin: 0;
+  padding: 12px 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .lobby-card .players-grid {
@@ -601,11 +581,26 @@ h2 {
 
 .lobby-start-area {
   grid-area: start;
-  align-self: start;
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
+  align-items: center;
+  column-gap: 24px;
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  width: 100%;
+}
+
+.lobby-start-copy {
+  min-width: 0;
+}
+
+.lobby-start-action {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: 12px;
-  margin-top: 8px;
   width: 100%;
 }
 
@@ -615,7 +610,7 @@ h2 {
   font-size: 12px;
   line-height: 1.5;
   letter-spacing: 1px;
-  text-align: center;
+  text-align: left;
 }
 
 .lobby-status.ready {
@@ -627,11 +622,12 @@ h2 {
   color: rgba(255, 255, 255, 0.7);
   font-size: 13px;
   line-height: 1.5;
-  text-align: center;
+  text-align: left;
 }
 
 .lobby-card .start-btn {
   margin-top: 0;
+  width: 100%;
   height: 56px;
   font-size: 18px;
 }
@@ -661,6 +657,20 @@ h2 {
     gap: 32px;
   }
 
+  .lobby-start-area {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 12px;
+  }
+
+  .lobby-start-copy {
+    text-align: center;
+  }
+
+  .lobby-status,
+  .invite-hint {
+    text-align: center;
+  }
+
   .lobby-invite {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding-top: 24px;
@@ -670,7 +680,11 @@ h2 {
     order: 0;
   }
 
-  .lobby-qr:not(.party-qr) summary {
+  .lobby-qr[open] summary svg {
+    transform: rotate(180deg);
+  }
+
+  .lobby-qr summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -686,12 +700,9 @@ h2 {
     display: none;
   }
 
-  .lobby-qr[open] summary svg {
-    transform: rotate(180deg);
-  }
-
-  .lobby-qr:not(.party-qr) .qr-code {
+  .lobby-qr .qr-code {
     margin-top: 8px;
   }
+
 }
 </style>
