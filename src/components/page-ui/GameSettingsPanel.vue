@@ -1,8 +1,17 @@
 <template>
-  <div class="game-settings-panel">
+  <div
+    class="game-settings-panel"
+    :class="{
+      'has-online-game-mode': props.onlineGameMode,
+      'has-party-layout': props.partyLayout,
+    }"
+  >
     <div class="settings-inner">
       <!-- GAME MODE -->
-      <section v-if="props.onlineGameMode" class="setting-group">
+      <section
+        v-if="props.onlineGameMode"
+        class="setting-group online-game-mode-setting"
+      >
         <div class="setting-heading">
           <span class="selection-label">GAME MODE</span>
         </div>
@@ -26,7 +35,7 @@
       </section>
 
       <!-- DRAWING MIX -->
-      <section class="setting-group">
+      <section class="setting-group drawing-mix-setting">
         <div class="setting-heading">
           <span class="selection-label">DRAWING MIX</span>
           <span class="setting-hint hint-optional">CHOOSE YOUR VIBE</span>
@@ -56,7 +65,7 @@
 
       <!-- ROUNDS + ROUND TIME in einer Zeile -->
       <div class="pair">
-        <section class="setting-group">
+        <section class="setting-group rounds-setting">
           <div class="setting-heading">
             <span class="selection-label">ROUNDS</span>
           </div>
@@ -68,7 +77,7 @@
           />
         </section>
 
-        <section class="setting-group">
+        <section class="setting-group round-time-setting">
           <div class="setting-heading">
             <span class="selection-label">ROUND TIME</span>
           </div>
@@ -101,6 +110,15 @@
           size="small"
           aria-label="Loading user art"
         />
+        <label v-if="props.partyLayout" class="check">
+          <input
+            type="checkbox"
+            :checked="configStore.powerupAwardsEnabled"
+            @change="setPowerupAwardsEnabled($event.target.checked)"
+          />
+          <span class="check-box" aria-hidden="true"></span>
+          <span class="check-text">POWERUPS</span>
+        </label>
       </div>
     </div>
   </div>
@@ -116,6 +134,7 @@ import SettingsSelect from "./SettingsSelect.vue"
 
 const props = defineProps({
   onlineGameMode: { type: String, default: null },
+  partyLayout: { type: Boolean, default: false },
 })
 const emit = defineEmits(["online-game-mode-change"])
 const configStore = useConfigStore()
@@ -174,6 +193,11 @@ const setUserArt = (value) => {
   void configStore.setIncludeUgc(value)
 }
 
+const setPowerupAwardsEnabled = (value) => {
+  soundStore.playSound("click")
+  configStore.powerupAwardsEnabled = value
+}
+
 const setRounds = (amount) => {
   soundStore.playSound("click")
   configStore.maxRounds = amount
@@ -186,10 +210,7 @@ const setRevealTime = (duration) => {
 </script>
 
 <style scoped>
-/* Ein einziges Kind: egal was der Parent auf .game-settings-panel
-   (Grid, Spalten, Gap) macht, der Inhalt läuft über die volle Breite. */
 .settings-inner {
-  grid-column: 1 / -1;
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -284,6 +305,11 @@ const setRevealTime = (duration) => {
   color: #fff;
 }
 
+.drawing-mix-setting .segment-item.is-selected .segment-label {
+  background: var(--primary);
+  color: #fff;
+}
+
 .segment-item.is-disabled {
   cursor: not-allowed;
 }
@@ -319,6 +345,10 @@ const setRevealTime = (duration) => {
   min-height: 28px;
 }
 
+.has-party-layout .user-art-row {
+  gap: 24px;
+}
+
 .check {
   display: inline-flex;
   align-items: center;
@@ -339,20 +369,25 @@ const setRevealTime = (duration) => {
   flex: none;
   width: 20px;
   height: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.35);
-  background: rgba(0, 0, 0, 0.25);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .check-box::after {
   content: "";
   position: absolute;
   inset: 3px;
-  background: #fff;
+  background: var(--primary);
+  clip-path: polygon(14% 46%, 0 61%, 38% 100%, 100% 18%, 84% 4%, 37% 66%);
   transform: scale(0);
 }
 
 .check input:checked + .check-box {
-  border-color: #fff;
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 .check input:checked + .check-box::after {
@@ -384,6 +419,76 @@ const setRevealTime = (duration) => {
 .check.is-disabled {
   cursor: not-allowed;
   opacity: 0.4;
+}
+
+@media (min-width: 700px) {
+  .settings-inner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 24px;
+  }
+
+  .pair {
+    display: contents;
+  }
+
+  .user-art-row {
+    align-self: end;
+    height: 40px;
+    min-height: 40px;
+    box-sizing: border-box;
+  }
+
+  .has-online-game-mode .user-art-row {
+    grid-area: user-art;
+  }
+
+  .has-online-game-mode .settings-inner {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.5fr);
+    grid-template-areas:
+      "online-mode rounds"
+      "drawing-mix round-time"
+      "user-art user-art";
+  }
+
+  .has-party-layout .settings-inner {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.5fr);
+    grid-template-areas:
+      "drawing-mix rounds"
+      "user-art round-time";
+  }
+
+  .has-online-game-mode .online-game-mode-setting {
+    grid-area: online-mode;
+  }
+
+  .has-online-game-mode .drawing-mix-setting {
+    grid-area: drawing-mix;
+  }
+
+  .has-online-game-mode .rounds-setting {
+    grid-area: rounds;
+  }
+
+  .has-online-game-mode .round-time-setting {
+    grid-area: round-time;
+  }
+
+  .has-party-layout .drawing-mix-setting {
+    grid-area: drawing-mix;
+  }
+
+  .has-party-layout .rounds-setting {
+    grid-area: rounds;
+  }
+
+  .has-party-layout .round-time-setting {
+    grid-area: round-time;
+  }
+
+  .has-party-layout .user-art-row {
+    grid-area: user-art;
+  }
 }
 
 @media (max-width: 480px) {

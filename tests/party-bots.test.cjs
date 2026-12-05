@@ -175,18 +175,19 @@ function party() {
     nextRound() { this.currentRoundIndex++; }, addSuddenDeathRound() { this.rounds.push(round()); this.currentRoundIndex = this.rounds.length - 1; },
   });
   const sound = { playSound() {} }, router = { push() {} };
+  const config = vue.reactive({ revealTime: 15, maxRounds: 5, powerupAwardsEnabled: true });
   const { usePowerups } = load('src/composables/usePowerups.ts', { ref: vue.ref, computed: vue.computed, useSoundStore: () => sound, ...time });
   const { useSuddenDeath } = load('src/composables/useSuddenDeath.ts', { ref: vue.ref });
   const store = scope.run(() => load('src/stores/party.ts', {
     defineStore: (_, factory) => factory, ref: vue.ref, computed: vue.computed, watch: vue.watch,
-    useChannelStore: () => channel, useGameStore: () => game, useConfigStore: () => ({ revealTime: 15, maxRounds: 5 }),
+    useChannelStore: () => channel, useGameStore: () => game, useConfigStore: () => config,
     useSoundStore: () => sound, useRouter: () => router, MAX_PLAYERS_PARTY_NON_HOST: 10,
     usePartyBots, usePowerups, useSuddenDeath, getPartyBotCorrectChance: behavior.getPartyBotCorrectChance,
     useBuzzerRetry: () => ({ reset() {} }), useAnswerRetry: () => ({ reset() {} }),
     usePartyHeartbeat: () => ({ markHostActivity() {}, start() {}, stop() {}, reset() {}, playerLastSeen: vue.ref({}) }),
     ...time,
   }).usePartyStore());
-  return { store, channel, game, events, time, async flush() { await vue.nextTick(); },
+  return { store, channel, game, config, events, time, async flush() { await vue.nextTick(); },
     dispose() { store.reset(); scope.stop(); time.restore(); } };
 }
 
@@ -258,6 +259,16 @@ test('bots receive real last-place awards and apply powerups with their own iden
     assert.equal(player.powerupsUsed, 1);
     const state = h.events.filter(([name]) => name === 'client-party-state').at(-1)[1].state;
     assert.ok([state.darkenByPlayerId, state.freezeByPlayerId, state.xlzByPlayerId, state.devilByPlayerId, state.rotateByPlayerId, state.fartByPlayerId].includes(bot.playerId));
+  } finally { h.dispose(); }
+});
+
+test('host can disable last-place power-up awards', () => {
+  const h = party();
+  try {
+    h.config.powerupAwardsEnabled = false;
+    h.store.startGame();
+    h.store.skipRound();
+    assert.equal(h.events.some(([name]) => name === 'client-party-powerup-award'), false);
   } finally { h.dispose(); }
 });
 

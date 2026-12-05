@@ -634,17 +634,6 @@ const joinGame = () => {
     align-items: start;
   }
 
-  .host-settings :deep(.game-settings-panel) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
-  }
-
-  .host-settings :deep(.game-mode-setting),
-  .host-settings :deep(.preset-group) {
-    grid-column: 1 / -1;
-  }
-
   .setup-card h1 {
     text-align: center;
   }

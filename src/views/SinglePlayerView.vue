@@ -395,55 +395,11 @@ h2 {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.settings-options :deep(.check-box) {
-  border-color: rgba(255, 255, 255, 0.3);
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.45);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.settings-options :deep(.check-box::after) {
-  inset: 3px;
-  background: var(--primary);
-  clip-path: polygon(14% 46%, 0 61%, 38% 100%, 100% 18%, 84% 4%, 37% 66%);
-}
-
-.settings-options :deep(.check input:checked + .check-box) {
-  border-color: var(--primary);
-  background: rgba(255, 77, 0, 0.12);
-}
-
-.settings-options :deep(.check input:checked + .check-box::after) {
-  transform: scale(1);
-}
-
 @media (min-width: 700px) {
   .settings-summary {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: "heading values action";
     gap: 20px;
-  }
-
-  .settings-options :deep(.game-settings-panel) {
-    display: block;
-  }
-
-  .settings-options :deep(.settings-inner) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 24px;
-  }
-
-  .settings-options :deep(.pair) {
-    display: contents;
-  }
-
-  .settings-options :deep(.user-art-row) {
-    align-self: end;
-    height: 40px;
-    min-height: 40px;
-    box-sizing: border-box;
   }
 }
 

@@ -41,6 +41,7 @@ export const useConfigStore = defineStore("config", () => {
   const selectedCategories = ref([...allCategoryNames]);
   const minimumDrawings = computed(() => maxRounds.value * 4);
   const includeUgc = ref(false);
+  const powerupAwardsEnabled = ref(true);
   const ugcDrawings: Ref<Drawing[]> = ref([]);
   const isManualOpen = ref(false);
 
@@ -199,6 +200,7 @@ export const useConfigStore = defineStore("config", () => {
     categoriesWithCounts,
     revealTime,
     includeUgc,
+    powerupAwardsEnabled,
     ugcDrawings,
     ugcLoaded,
     ugcLoading,

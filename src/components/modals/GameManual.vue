@@ -48,7 +48,7 @@
           <section class="multiplayer-guide">
             <h3><Icon icon="pixel:users-solid" aria-hidden="true" />Party Mode</h3>
             <p>Gather around one host screen and join with your phones. Watch the drawing on the big screen, hit your buzzer and choose an answer on your phone.</p>
-            <p>After each round, one last-placed player receives a random powerup. A tie is decided randomly. Hold up to <strong>three powerups</strong>; a fourth replaces the oldest one.</p>
+            <p>By default, after each round, one last-placed player receives a random powerup. A tie is decided randomly. Hosts can disable these awards in Party setup. Hold up to <strong>three powerups</strong>; a fourth replaces the oldest one.</p>
             <p>Send emotes from your phone to react on the host screen. Bonus rounds and the final round double both points and penalties.</p>
           </section>
         </div>

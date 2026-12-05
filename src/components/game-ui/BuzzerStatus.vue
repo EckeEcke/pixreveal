@@ -219,6 +219,7 @@ import { computed, ref, watch, onUnmounted } from "vue"
 import InlineAvatar from "./InlineAvatar.vue"
 import { usePartyStore } from "@/stores/party"
 import { useGameStore } from "@/stores/game"
+import { useConfigStore } from "@/stores/config"
 import { useRobotModerator } from "@/composables/useRobotModerator"
 import { useLeaderboardEvents } from "@/composables/useLeaderboardEvents"
 import { usePowerupEvents } from "@/composables/usePowerupEvents"
@@ -236,6 +237,7 @@ const props = defineProps<{
 
 const gameStore = useGameStore()
 const partyStore = usePartyStore()
+const configStore = useConfigStore()
 
 const { robotIsTalking, triggerRobotTalk, playPop } = useRobotModerator()
 
@@ -421,6 +423,7 @@ const isBuzzerReopen = computed(
 // ─── Indirect tutorials (round 2 / round 3) ──────────────────────────────
 const showAwardTutorial = computed(
   () =>
+    configStore.powerupAwardsEnabled &&
     partyStore.buzzerState === "open" &&
     gameStore.currentRoundIndex === 1 &&
     !isBuzzerReopen.value

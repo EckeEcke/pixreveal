@@ -253,6 +253,7 @@ export const usePartyStore = defineStore("party", () => {
 
   const awardPowerupToLastPlace = () => {
     if (!isHost.value) return;
+    if (!configStore.powerupAwardsEnabled) return;
     if (players.value.length === 0) return;
 
     const minPoints = Math.min(...players.value.map((p) => p.points));

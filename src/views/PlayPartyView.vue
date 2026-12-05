@@ -50,7 +50,10 @@
                   </span>
                 </div>
 
-                <GameSettingsPanel v-if="!isScreenTooSmallForHost" />
+                <GameSettingsPanel
+                  v-if="!isScreenTooSmallForHost"
+                  :party-layout="true"
+                />
 
               </div>
 
