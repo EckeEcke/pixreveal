@@ -35,6 +35,67 @@
     </ModalWrapper>
 
     <div v-else>
+      <ModalWrapper
+        v-if="!running && !streamFinished && !showCountdown"
+      >
+        <div class="stream-setup-modal">
+          <p class="stream-setup-eyebrow">STREAM MODE</p>
+          <h2>SET UP YOUR STREAM</h2>
+          <p class="stream-setup-description">
+            Set your options before you begin.
+          </p>
+
+          <div class="stream-setup-fields">
+            <label v-if="chatPlatform === 'twitch'" class="stream-channel-field">
+              <span class="stream-form-label">TWITCH CHANNEL</span>
+              <input
+                v-model="twitchChannel"
+                type="text"
+                placeholder="Channel name"
+                aria-label="Twitch channel"
+              />
+            </label>
+
+            <div
+              class="duration-setting"
+              role="group"
+              aria-labelledby="stream-duration-label"
+            >
+              <span id="stream-duration-label" class="stream-form-label">
+                ROUND DURATION
+              </span>
+              <SettingsSelect
+                :model-value="selectedStreamDurationMinutes"
+                :options="streamDurationSelectOptions"
+                aria-label="Round duration"
+                @update:model-value="selectStreamDuration"
+              />
+            </div>
+
+            <label class="check">
+              <input v-model="autoStartNextRound" type="checkbox" />
+              <span class="check-box" aria-hidden="true"></span>
+              <span class="check-text">START NEXT ROUND AUTOMATICALLY</span>
+            </label>
+
+            <ButtonPrimary
+              class="start-stream-button"
+              @clicked="beginStream"
+              :disabled="chatPlatform === 'twitch' && !twitchChannel.trim()"
+            >
+              START STREAM
+            </ButtonPrimary>
+          </div>
+        </div>
+      </ModalWrapper>
+
+      <transition name="fade" mode="out-in">
+        <CountdownTransition
+          v-if="showCountdown"
+          @done="handleCountdownDone"
+        />
+      </transition>
+
       <div class="stream-content">
         <div>
           <div class="rankings">
@@ -42,74 +103,6 @@
             <h3 class="promo-link">
               Play the game on <span>pixreveal.com</span>
             </h3>
-            <div class="chat-setup" v-if="!running">
-              <div class="platform-picker">
-                <button
-                  type="button"
-                  :class="{ active: chatPlatform === 'youtube' }"
-                  @click="chatPlatform = 'youtube'"
-                >
-                  YouTube
-                </button>
-                <button
-                  type="button"
-                  :class="{ active: chatPlatform === 'twitch' }"
-                  @click="chatPlatform = 'twitch'"
-                >
-                  Twitch
-                </button>
-              </div>
-              <input
-                v-if="chatPlatform === 'twitch'"
-                v-model="twitchChannel"
-                placeholder="Twitch channel"
-                aria-label="Twitch channel"
-              />
-              <label class="stream-setting">
-                <input v-model="autoStartNextRound" type="checkbox" />
-                <span>Start next round automatically</span>
-              </label>
-              <div class="stream-setting duration-setting">
-                <span>Round duration</span>
-                <div class="duration-dropdown">
-                  <button
-                    type="button"
-                    class="duration-trigger"
-                    :aria-expanded="durationDropdownOpen"
-                    aria-haspopup="listbox"
-                    @click="durationDropdownOpen = !durationDropdownOpen"
-                  >
-                    {{ selectedStreamDurationMinutes }} minutes
-                  </button>
-                  <div
-                    v-if="durationDropdownOpen"
-                    class="duration-options"
-                    role="listbox"
-                    aria-label="Round duration"
-                  >
-                    <button
-                      v-for="duration in streamDurationOptions"
-                      :key="duration"
-                      type="button"
-                      role="option"
-                      :aria-selected="selectedStreamDurationMinutes === duration"
-                      :class="{
-                        selected: selectedStreamDurationMinutes === duration,
-                      }"
-                      @click="selectStreamDuration(duration)"
-                    >
-                      {{ duration }} minutes
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <ButtonPrimary
-                @clicked="startStreamMode"
-                :disabled="chatPlatform === 'twitch' && !twitchChannel.trim()"
-              >
-                Start {{ chatPlatform === 'twitch' ? "Twitch" : "YouTube" }} Stream
-              </ButtonPrimary>
-            </div>
             <div
               v-if="running"
               class="stream-clock"
@@ -176,7 +169,6 @@
               :is-survival="false"
             />
             <PixelCanvas
-              ref="pixelCanvas"
               :pixelArray="currentDrawing?.data"
               :isRevealing="true"
               :timerDuration="roundDuration / 1000"
@@ -212,7 +204,10 @@
           </div>
         </div>
       </div>
-      <div v-if="streamFinished && winner" class="stream-result">
+      <div
+        v-if="streamFinished && winner && !showCountdown"
+        class="stream-result"
+      >
         <h2>STREAM OVER</h2>
         <p>WINNER</p>
         <PlayerDisplay
@@ -242,6 +237,8 @@ import { useRoute } from "vue-router";
 import ModalWrapper from "@/components/modals/ModalWrapper.vue";
 import ButtonPrimary from "@/components/page-ui/ButtonPrimary.vue";
 import ButtonLinkSecondary from "@/components/page-ui/ButtonLinkSecondary.vue";
+import SettingsSelect from "@/components/page-ui/SettingsSelect.vue";
+import CountdownTransition from "@/components/page-layout/CountdownTransition.vue";
 import PlayerDisplay from "@/components/game-ui/PlayerDisplay.vue";
 import GameHeader from "@/components/game-ui/GameHeader.vue";
 import AnswerButtons from "@/components/game-ui/AnswerButtons.vue";
@@ -274,14 +271,17 @@ const twitchChannel = ref("");
 const autoStartNextRound = ref(false);
 const selectedStreamDurationMinutes = ref<5 | 10 | 15>(15);
 const streamDurationOptions = [5, 10, 15] as const;
-const durationDropdownOpen = ref(false);
+const streamDurationSelectOptions = streamDurationOptions.map((duration) => ({
+  value: duration,
+  label: `${duration} minutes`,
+}));
 
 function selectStreamDuration(duration: (typeof streamDurationOptions)[number]) {
   selectedStreamDurationMinutes.value = duration;
-  durationDropdownOpen.value = false;
 }
 
 const running = ref(false);
+const showCountdown = ref(false);
 const roundEnded = ref(false);
 const allDrawings = ref<any[]>([]);
 const currentIndex = ref(0);
@@ -322,7 +322,6 @@ type ChatFeedMessage = ChatFeedEntry & { id: number };
 const chatMessages = ref<ChatFeedMessage[]>([]);
 let nextChatMessageId = 0;
 const currentOptions = ref<any[]>([]);
-const pixelCanvas = ref<any | null>(null);
 
 const streamStore = useStreamStore();
 
@@ -601,11 +600,6 @@ function handleLocalAnswer(index: number) {
     streamStore.addStars("Streamer", stars);
     streamStore.addPoint("Streamer", stars);
     addPointsSystemMessage("Streamer", stars);
-    try {
-      pixelCanvas.value?.triggerCorrectAnswer?.();
-    } catch (e) {
-      /* ignore */
-    }
   }
 }
 
@@ -635,10 +629,6 @@ async function signIn() {
 }
 
 async function startStreamMode() {
-  if (chatPlatform.value === "youtube" && !isSignedIn.value) {
-    await handleRedirect(clientId.value, clientSecret.value || undefined);
-  }
-
   stopPolling();
   twitchChat.stop();
   if (nextRoundCountdownHandle.value) {
@@ -686,6 +676,15 @@ async function startStreamMode() {
   }
 
   nextRound();
+}
+
+function beginStream() {
+  showCountdown.value = true;
+}
+
+async function handleCountdownDone() {
+  showCountdown.value = false;
+  await startStreamMode();
 }
 
 function nextRound() {
@@ -778,9 +777,13 @@ function finishStream() {
   }
 }
 
-async function startNextStream() {
+function startNextStream() {
+  if (nextRoundCountdownHandle.value) {
+    window.clearInterval(nextRoundCountdownHandle.value);
+    nextRoundCountdownHandle.value = null;
+  }
   finishStream();
-  await startStreamMode();
+  showCountdown.value = true;
 }
 
 function resetStream() {
@@ -879,65 +882,63 @@ onMounted(async () => {
   margin-bottom: 12px;
 }
 
-.stream-setting {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 10px 0;
-  font-size: 13px;
+.stream-setup-modal h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+  text-align: left;
 }
 
-.stream-setting input[type="checkbox"] {
-  width: auto;
+.stream-setup-eyebrow {
+  margin: 0 0 6px;
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.stream-setup-description {
+  margin: 8px 0 18px;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.stream-setup-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.stream-channel-field {
+  display: block;
+}
+
+.stream-channel-field input {
+  margin-top: 0;
+}
+
+.stream-setup-modal .check {
+  margin: 0;
+}
+
+.stream-setup-modal .start-stream-button {
+  width: 100%;
   margin: 0;
 }
 
 .duration-setting {
-  justify-content: space-between;
+  min-width: 0;
 }
 
-.duration-dropdown {
-  position: relative;
-  min-width: 128px;
-}
-
-.duration-trigger {
-  width: 100%;
-  padding: 6px 8px;
-  margin: 0;
-  color: inherit;
-  background: #111;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  text-align: left;
-}
-
-.duration-options {
-  position: absolute;
-  top: calc(100% + 4px);
-  right: 0;
-  left: 0;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  padding: 4px;
-  background: #111;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
-}
-
-.duration-options button {
-  width: 100%;
-  padding: 7px 8px;
-  margin: 0;
-  color: inherit;
-  text-align: left;
-  border: 0;
-}
-
-.duration-options button:hover,
-.duration-options button.selected {
-  color: #000;
-  background: var(--primary);
+.stream-form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
 
 .stream-clock {
@@ -1022,12 +1023,80 @@ onMounted(async () => {
   }
 }
 
-input {
+input:not([type="text"]):not([type="checkbox"]) {
   width: 100%;
   padding: 6px;
   margin-top: 6px;
   box-sizing: border-box;
 }
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.check input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.check-box {
+  position: relative;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.check-box::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  background: var(--primary);
+  clip-path: polygon(14% 46%, 0 61%, 38% 100%, 100% 18%, 84% 4%, 37% 66%);
+  transform: scale(0);
+}
+
+.check input:checked + .check-box {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.check input:checked + .check-box::after {
+  transform: scale(1);
+}
+
+.check input:focus-visible + .check-box {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.check-text {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .check:hover .check-box {
+    border-color: #fff;
+  }
+  .check:hover .check-text {
+    color: #fff;
+  }
+}
+
 button {
   margin-top: 6px;
 }
