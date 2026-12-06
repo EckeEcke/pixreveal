@@ -223,7 +223,7 @@ const avatarStyle = computed<CSSProperties>(() => {
   align-items: center;
   gap: 12px;
   background: rgba(0, 0, 0, 0.3);
-  padding: 8px;
+  padding: 4px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.4);
@@ -422,8 +422,8 @@ const avatarStyle = computed<CSSProperties>(() => {
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
   border-radius: 8px;
   @media (min-width: 576px) {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
   }
 }
 @container (max-width: 260px) {
@@ -449,7 +449,7 @@ const avatarStyle = computed<CSSProperties>(() => {
   font-weight: 700;
   text-transform: uppercase;
   @media (min-width: 576px) {
-    font-size: 18px;
+    font-size: 16px;
   }
   &.first {
     color: var(--neon-yellow);

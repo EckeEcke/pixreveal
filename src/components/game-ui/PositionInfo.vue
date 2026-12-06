@@ -31,9 +31,7 @@ const getClass = () => {
   height: 32px;
   border-radius: 8px;
   border: 1px solid transparent;
-  @media(min-width:576px) {
-    font-size: 24px;
-  }
+  box-sizing: border-box;
 }
 
 .first {
