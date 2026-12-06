@@ -151,16 +151,24 @@
 
           <template v-else-if="currentActiveMessage.type === 'openFinal'">
             FINAL ROUND!
-            <br />
-            <span class="green-text">Double the points</span>,
-            <span class="red-text">double the loss</span>!
+            <template v-if="isDoublePointsRound">
+              <br />
+              <span class="green-text">Correct answers earn 2 points.</span>
+              Wrong answers still cost
+              <span class="red-text">2 points</span>.
+            </template>
           </template>
 
           <template v-else-if="currentActiveMessage.type === 'openBonus'">
             BONUS ROUND!
+          </template>
+
+          <template v-else-if="currentActiveMessage.type === 'openDoublePoints'">
+            DOUBLE POINTS!
             <br />
-            <span class="green-text">Double the points</span>,
-            <span class="red-text">double the loss</span>!
+            From round {{ doublePointsStartRound }}, correct answers earn
+            <span class="green-text">2 points</span>. Wrong answers still cost
+            <span class="red-text">2 points</span>.
           </template>
 
           <template v-else-if="currentActiveMessage.type === 'openGap'">
@@ -224,6 +232,10 @@ import { useRobotModerator } from "@/composables/useRobotModerator"
 import { useLeaderboardEvents } from "@/composables/useLeaderboardEvents"
 import { usePowerupEvents } from "@/composables/usePowerupEvents"
 import { hashToUint32, scrambleText } from "@/utils/textScrambler"
+import {
+  getPartyDoublePointsStartRound,
+  isPartyDoublePointsRound,
+} from "@/utils/partyScoring"
 import RobotModerator from "./RobotModerator.vue"
 import BuzzerAnsweringPrompt from "./BuzzerAnsweringPrompt.vue"
 import type { BonusRoundType } from "@/types/bonusRound"
@@ -359,12 +371,24 @@ watch(
 
 const isFinalRound = computed(() => Boolean(props.isFinalRound))
 const isBonusRound = computed(() => Boolean(props.bonusRoundType))
-
-const isDoublePointsRound = computed(() => isFinalRound.value || isBonusRound.value)
+const doublePointsStartRound = computed(() =>
+  getPartyDoublePointsStartRound(configStore.maxRounds),
+)
+const isDoublePointsRound = computed(() =>
+  isPartyDoublePointsRound(
+    gameStore.currentRoundIndex,
+    configStore.maxRounds,
+  ),
+)
+const isDoublePointsAnnouncementRound = computed(
+  () =>
+    doublePointsStartRound.value !== null &&
+    gameStore.currentRoundIndex + 1 === doublePointsStartRound.value,
+)
 
 const pointsForCorrect = computed(() => (isDoublePointsRound.value ? 2 : 1))
 
-const pointsForWrong = computed(() => (isDoublePointsRound.value ? 4 : 2))
+const pointsForWrong = computed(() => 2)
 
 const resultClass = computed(() =>
   partyStore.activePlayerId ? partyStore.roundResult || "" : "timeout"
@@ -568,6 +592,14 @@ const currentActiveMessage = computed(() => {
       }
     }
 
+    if (isDoublePointsAnnouncementRound.value) {
+      return {
+        type: "openDoublePoints",
+        key: "double-points",
+        class: "status-pill open",
+      }
+    }
+
     if (showEarlyOptions.value) {
       return {
         type: "openEarlyOptions",
@@ -661,6 +693,8 @@ const messageColor = computed(() => {
       return "var(--neon-blue)" // timeout
     case "leaderEvent":
       return "var(--neon-yellow)"
+    case "openDoublePoints":
+      return "var(--neon-yellow)"
     case "reopen":
     case "openFinal":
     case "openBonus":
@@ -688,7 +722,7 @@ const messageColor = computed(() => {
 .message-container {
   position: relative;
   width: 100%;
-  min-height: 166px;
+  min-height: 180px;
 }
 
 .status-pill,

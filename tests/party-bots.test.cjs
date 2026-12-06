@@ -15,6 +15,7 @@ function load(file, bindings = {}) {
   return exports;
 }
 const behavior = load('src/data/partyBots.ts');
+const partyScoring = load('src/utils/partyScoring.ts');
 const powerupTypes = ['darken', 'freeze', 'xlz', 'devil', 'rotate', 'fart'];
 let nameIndex = 0;
 const { usePartyBots } = load('src/composables/usePartyBots.ts', {
@@ -183,6 +184,7 @@ function party() {
     useChannelStore: () => channel, useGameStore: () => game, useConfigStore: () => config,
     useSoundStore: () => sound, useRouter: () => router, MAX_PLAYERS_PARTY_NON_HOST: 10,
     usePartyBots, usePowerups, useSuddenDeath, getPartyBotCorrectChance: behavior.getPartyBotCorrectChance,
+    ...partyScoring,
     useBuzzerRetry: () => ({ reset() {} }), useAnswerRetry: () => ({ reset() {} }),
     usePartyHeartbeat: () => ({ markHostActivity() {}, start() {}, stop() {}, reset() {}, playerLastSeen: vue.ref({}) }),
     ...time,
@@ -190,6 +192,18 @@ function party() {
   return { store, channel, game, config, events, time, async flush() { await vue.nextTick(); },
     dispose() { store.reset(); scope.stop(); time.restore(); } };
 }
+
+test('party double points apply to correct answers in the last five rounds only for 10+ round games', () => {
+  const { getPartyAnswerPoints, getPartyDoublePointsStartRound } = partyScoring;
+  assert.equal(getPartyDoublePointsStartRound(9), null);
+  assert.equal(getPartyDoublePointsStartRound(10), 6);
+  assert.equal(getPartyDoublePointsStartRound(15), 11);
+  assert.equal(getPartyAnswerPoints(true, 4, 10), 1);
+  assert.equal(getPartyAnswerPoints(true, 5, 10), 2);
+  assert.equal(getPartyAnswerPoints(true, 10, 15), 2);
+  assert.equal(getPartyAnswerPoints(false, 5, 10), -2);
+  assert.equal(getPartyAnswerPoints(true, 8, 9), 1);
+});
 
 test('a phone player and bot play through host scoring, exclusion, next round and replay', () => {
   const h = party();
