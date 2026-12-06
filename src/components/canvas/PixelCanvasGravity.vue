@@ -14,12 +14,15 @@ import colorPalette from "../../data/colorPalette";
 import { useSoundStore } from "@/stores/sound";
 import { useConfigStore } from "@/stores/config";
 import { useCanvasBase } from "@/composables/useCanvasBase";
+import { createGravityRevealOrder } from "@/utils/pixelReveal";
 
 const props = defineProps({
   pixelArray: Array,
   isStatusIcon: Boolean,
   isRevealing: Boolean,
   pauseReveal: Boolean,
+  randomizeWithinRows: Boolean,
+  revealSeed: [String, Number],
 });
 
 const internalSize = 600;
@@ -90,31 +93,34 @@ const initGravityEffect = () => {
   const delayPerPixel =
     totalPixelCount > 1 ? maxDelayFrames / (totalPixelCount - 1) : 0;
 
-  let sequenceIndex = 0;
-
-  for (let y = resolution - 1; y >= 0; y--) {
-    const row = props.pixelArray[y];
-    if (Array.isArray(row)) {
-      for (let x = 0; x < row.length; x++) {
-        const val = row[x];
-        if (val !== 0) {
-          newList.push({
-            val,
-            x: x * cellSize,
-            targetY: y * cellSize,
-            currentY: isInstant ? y * cellSize : -50,
-            velocity: 0,
-            landed: isInstant,
-            delay: isInstant
-              ? 0
-              : Math.floor(sequenceIndex * delayPerPixel),
-            createdAt: Date.now(),
-          });
-          sequenceIndex++;
-        }
+  const revealOrder = props.randomizeWithinRows
+    ? createGravityRevealOrder(props.pixelArray, props.revealSeed)
+    : [];
+  if (!props.randomizeWithinRows) {
+    for (let y = resolution - 1; y >= 0; y--) {
+      const row = props.pixelArray[y];
+      if (Array.isArray(row)) {
+        row.forEach((value, x) => {
+          if (value !== 0) revealOrder.push({ x, y, value });
+        });
       }
     }
   }
+  let sequenceIndex = 0;
+
+  revealOrder.forEach(({ x, y, value }) => {
+    newList.push({
+      val: value,
+      x: x * cellSize,
+      targetY: y * cellSize,
+      currentY: isInstant ? y * cellSize : -50,
+      velocity: 0,
+      landed: isInstant,
+      delay: isInstant ? 0 : Math.floor(sequenceIndex * delayPerPixel),
+      createdAt: Date.now(),
+    });
+    sequenceIndex++;
+  });
 
   activePixels.value = newList;
   lastFrameTime = null;

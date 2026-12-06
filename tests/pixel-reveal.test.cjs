@@ -37,6 +37,15 @@ test('Daily seeds use the challenge date and round, independent of client time',
   assert.notDeepEqual(finish(seed), finish(reveal.dailyRevealSeed('2026-11-26', 3)));
 });
 
+test('gravity reveals rows bottom-up with a seeded random order inside each row', () => {
+  const drawing = [[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]];
+  const order = reveal.createGravityRevealOrder(drawing, 'gravity-round');
+  assert.deepEqual(order.map(pixel => pixel.y), [1, 1, 1, 1, 1, 0, 0, 0, 0, 0]);
+  assert.notDeepEqual(order.slice(0, 5).map(pixel => pixel.x), [0, 1, 2, 3, 4]);
+  assert.deepEqual(order, reveal.createGravityRevealOrder(drawing, 'gravity-round'));
+  assert.notDeepEqual(order, reveal.createGravityRevealOrder(drawing, 'another-round'));
+});
+
 test('different frame rates and delayed frames reach the same pixels and animation ages', () => {
   const run = (times, origin) => {
     const timeline = reveal.createPixelReveal(pixels, 8000, origin, 'shared');

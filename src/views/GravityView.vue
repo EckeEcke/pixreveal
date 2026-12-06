@@ -40,6 +40,8 @@
           ref="pixelCanvasRef"
           :pixel-array="pixelData"
           :is-revealing="true"
+          :randomize-within-rows="true"
+          :reveal-seed="currentRound?.revealSeed"
           :pauseReveal="showFinalRoundTransition || showBonusRoundTransition"
         />
       </div>

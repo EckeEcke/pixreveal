@@ -23,6 +23,31 @@ export function dailyRevealSeed(date: string, roundIndex: number): string {
   return `daily:${date}:${roundIndex}`;
 }
 
+export function createGravityRevealOrder(
+  data: readonly (readonly number[])[],
+  seed?: RevealSeed,
+): Array<{ x: number; y: number; value: number }> {
+  const order: Array<{ x: number; y: number; value: number }> = [];
+
+  for (let y = data.length - 1; y >= 0; y--) {
+    const rowPixels: Array<{ x: number; y: number; value: number }> = [];
+    data[y]?.forEach((value, x) => {
+      if (value !== 0) rowPixels.push({ x, y, value });
+    });
+
+    const random =
+      seed === undefined ? Math.random : seededRandom(`${seed}:gravity:${y}`);
+    for (let i = rowPixels.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [rowPixels[i], rowPixels[j]] = [rowPixels[j]!, rowPixels[i]!];
+    }
+
+    order.push(...rowPixels);
+  }
+
+  return order;
+}
+
 export function replayPixelGrid(data: readonly (readonly number[])[], visiblePixelCount: number, seed: RevealSeed): number[][] {
   const grid = data.map(row => row.map(() => 0));
   const pixels: Array<{ x: number; y: number; val: number }> = [];
