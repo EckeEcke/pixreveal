@@ -1,11 +1,11 @@
 <template>
-  <div class="emoji-btns">
+  <div class="emoji-btns" :class="{ 'emoji-btns--above-freeze': aboveFreezeOverlay }">
     <button
       v-for="emoji in (emojiOptions ?? (reduced ? emojisReduced : emojis))"
       :key="emoji"
       class="emoji-btn"
       data-sfx="pop"
-      :disabled="emojiCooldown || isFrozen || connectionStale"
+      :disabled="emojiCooldown || connectionStale"
       @click="sendEmoji(emoji)"
     >
       {{ emoji }}
@@ -16,9 +16,9 @@
 <script setup lang="ts">
 defineProps<{
   emojiCooldown: boolean;
-  isFrozen: boolean;
   connectionStale: boolean;
   reduced: boolean;
+  aboveFreezeOverlay?: boolean;
   emojiOptions?: string[];
 }>();
 
@@ -66,6 +66,11 @@ const sendEmoji = (emoji: string) => {
   padding: 16px;
   background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.12), transparent 50%), linear-gradient(135deg, rgba(32, 16, 46, 0.95), rgba(18, 9, 28, 0.98));
   backdrop-filter: blur(4px);
+}
+
+.emoji-btns--above-freeze {
+  position: relative;
+  z-index: 2;
 }
 
 .emoji-btn {

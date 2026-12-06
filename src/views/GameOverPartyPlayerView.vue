@@ -39,6 +39,14 @@
             <Icon icon="pixel:arrow-left" /> Go back
           </ButtonSecondary>
         </div>
+        <EmojiButtons
+          class="party-over-reactions"
+          :emoji-cooldown="emojiCooldown"
+          :connection-stale="partyStore.connectionStale"
+          :emoji-options="gameOverEmojiOptions"
+          reduced
+          @clicked="sendEmoji"
+        />
       </div>
     </div>
     <WinnerAnimation
@@ -51,14 +59,6 @@
       :avatar-effect="winnerPlayer.avatarEffect"
       :is-winner="isWinner"
       @done="showWinnerAnimation = false"
-    />
-    <EmojiButtons
-      :emoji-cooldown="emojiCooldown"
-      :is-frozen="partyStore.isFrozen"
-      :connection-stale="partyStore.connectionStale"
-      :emoji-options="gameOverEmojiOptions"
-      reduced
-      @clicked="sendEmoji"
     />
   </main>
 </template>
@@ -183,8 +183,9 @@ max-width: 600px;
 }
 
 .party-wrapper {
-    width: 100%;
-    margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
 }
 
 .btn-primary {
@@ -197,11 +198,15 @@ max-width: 600px;
   @media (min-width: 500px) {
     width: calc(50% - 8px);
   }
+  box-sizing: border-box;
+  min-width: 0;
 }
 
 .results-card {
   position: relative;
   overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
   border-radius: 8px;
   background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.12), transparent 50%), linear-gradient(135deg, rgba(32, 16, 46, 0.95), rgba(18, 9, 28, 0.98));
   backdrop-filter: blur(12px);
@@ -209,7 +214,7 @@ max-width: 600px;
   box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.15),
     0 8px 32px rgba(0, 0, 0, 0.4);
-  padding: 32px;
+  padding: clamp(16px, 5vw, 32px);
   text-align: center;
   .rank-prophet {
     margin: 0 auto 16px;
@@ -220,7 +225,7 @@ max-width: 600px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  margin: 8px 8px 16px;
+  margin: 8px 0 16px;
 }
 
 .party-subtitle {
@@ -237,6 +242,17 @@ max-width: 600px;
   justify-content: center;
   gap: 16px;
   flex-wrap: wrap;
+  width: 100%;
+  min-width: 0;
+  margin-block: 8px;
+}
+
+.party-results-card .party-over-reactions {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 12px;
 }
 
 .rank-prophet {

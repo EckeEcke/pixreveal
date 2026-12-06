@@ -42,6 +42,7 @@ const gravity = 0.5;
 const bounce = -0.2;
 const activePixels = ref([]);
 const animatedPhysicsPixels = ref([]);
+const showRoundResult = ref(false);
 
 const SHINE_DURATION = 500;
 const shineState = ref(null);
@@ -72,6 +73,7 @@ const getDeltaTime = () => {
 const initGravityEffect = () => {
   if (!props.pixelArray || !props.pixelArray.length) return;
 
+  showRoundResult.value = false;
   animatedPhysicsPixels.value = [];
   const newList = [];
   const duration = configStore.revealTime || 15;
@@ -173,7 +175,20 @@ const getDisplayedPixelArray = () => {
   return pixels;
 };
 
+const getRevealProgress = () => {
+  const totalPixels = activePixels.value.length;
+  if (!totalPixels) return 0;
+
+  const visiblePixels = getDisplayedPixelArray().reduce(
+    (count, row) => count + row.filter((value) => value !== 0).length,
+    0,
+  );
+  return visiblePixels / totalPixels;
+};
+
 const triggerCorrectAnswer = () => {
+  showRoundResult.value = true;
+
   // Alle Pixel sofort an ihre Ziel-Position setzen
   activePixels.value.forEach((p) => {
     p.currentY = p.targetY;
@@ -188,6 +203,8 @@ const triggerCorrectAnswer = () => {
 };
 
 const triggerIncorrectAnswer = () => {
+  showRoundResult.value = true;
+
   // 1. Motiv sofort vollständig anzeigen
   activePixels.value.forEach((p) => {
     p.currentY = p.targetY;
@@ -258,7 +275,7 @@ const updateAndDrawPhysicsPixels = (ctx, baseSize, dt) => {
 
 const render = () => {
   const canvas = canvasRef.value;
-  if (!canvas || props.pauseReveal) {
+  if (!canvas || (props.pauseReveal && !showRoundResult.value)) {
     lastFrameTime = null;
     setAnimationFrameId(requestAnimationFrame(render));
     return;
@@ -402,6 +419,7 @@ const playPop = () => {
 
 defineExpose({
   getDisplayedPixelArray,
+  getRevealProgress,
   getImageUrl: () => canvasRef.value?.toDataURL("image/png") || null,
   playShine,
   playShake,

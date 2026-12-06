@@ -77,6 +77,7 @@
 
       <div class="canvas-effects">
         <PixelCanvas
+          v-if="configStore.partyRevealStyle === 'classic'"
           ref="pixelCanvasRef"
           :class="{ dark: partyStore.isDarken, twisted: partyStore.isRotate }"
           :pixel-array="pixelData"
@@ -89,6 +90,16 @@
             showFinalRoundTransition ||
             showBonusRoundTransition
           "
+        />
+        <PixelCanvasGravity
+          v-else
+          ref="pixelCanvasRef"
+          :class="{ dark: partyStore.isDarken, twisted: partyStore.isRotate }"
+          :pixel-array="pixelData"
+          :is-revealing="true"
+          :pause-reveal="!isRevealing || partyStore.buzzerState === 'answering'"
+          :randomize-within-rows="true"
+          :reveal-seed="currentRound?.revealSeed"
         />
       </div>
     </div>
@@ -127,6 +138,7 @@ import {
 import GameHeader from "@/components/game-ui/GameHeader.vue";
 import MinimalSettings from "@/components/page-ui/MinimalSettings.vue";
 import PixelCanvas from "@/components/canvas/PixelCanvas.vue";
+import PixelCanvasGravity from "@/components/canvas/PixelCanvasGravity.vue";
 import CountdownTransition from "@/components/page-layout/CountdownTransition.vue";
 import GameTransition from "@/components/game-ui/GameTransition.vue";
 import BuzzerStatus from "@/components/game-ui/BuzzerStatus.vue";
@@ -160,11 +172,15 @@ const channelStore = useChannelStore();
 const pixelCanvasRef = ref<{
   playShine: () => void;
   playShake: () => void;
+  triggerCorrectAnswer: () => void;
+  triggerIncorrectAnswer: () => void;
   getDisplayedPixelArray: () => number[][];
   getRevealProgress: () => number;
 } | null>(null);
 
-const pixelData = ref(Array(256).fill(0));
+const pixelData = ref<number[][]>(
+  Array.from({ length: 16 }, () => Array(16).fill(0)),
+);
 const resolution = ref(16);
 const timerDuration = computed(() => unref(configStore.revealTime));
 const timer = ref(timerDuration.value);
@@ -448,9 +464,17 @@ watch(
 
       gameStore.setGameState("feedback");
 
-      workerSetTimeout(() => {
-        pixelCanvasRef.value?.playShine();
-      }, 1000);
+      if (configStore.partyRevealStyle === "gravity") {
+        if (newResult === "correct") {
+          pixelCanvasRef.value?.triggerCorrectAnswer();
+        } else {
+          pixelCanvasRef.value?.triggerIncorrectAnswer();
+        }
+      } else {
+        workerSetTimeout(() => {
+          pixelCanvasRef.value?.playShine();
+        }, 1000);
+      }
 
       navigationTimeout = workerSetTimeout(() => {
         if (partyStore.isSuddenDeath) {

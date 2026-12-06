@@ -64,6 +64,7 @@ export const usePartyStore = defineStore("party", () => {
   const lastAnswerElapsedMs = ref<number | null>(null)
   const replayNavAllowedUntilAt = ref<number>(0)
   const remoteLobbyBots = ref<PartyLobbyBot[]>([])
+  const remoteLobbyRevealStyle = ref<"classic" | "gravity">("classic")
 
   let buzzerTimer: number | null = null
   let answerTimer: number | null = null
@@ -201,6 +202,16 @@ export const usePartyStore = defineStore("party", () => {
   const lobbyBots = computed(() =>
     isHost.value ? botController.bots.value : remoteLobbyBots.value,
   )
+  const lobbyRevealStyle = computed(() =>
+    isHost.value ? configStore.partyRevealStyle : remoteLobbyRevealStyle.value,
+  )
+
+  const broadcastLobbyRevealStyle = () => {
+    if (!isHost.value || channelStore.mode !== "party" || !channel.value) return
+    channel.value.trigger("client-party-lobby-reveal-style", {
+      revealStyle: configStore.partyRevealStyle,
+    })
+  }
 
   const broadcastLobbyBots = () => {
     if (!isHost.value || channelStore.mode !== "party" || !channel.value) return
@@ -214,7 +225,13 @@ export const usePartyStore = defineStore("party", () => {
         avatarEffect: bot.avatarEffect,
       })),
     })
+    broadcastLobbyRevealStyle()
   }
+
+  watch(
+    () => configStore.partyRevealStyle,
+    broadcastLobbyRevealStyle,
+  )
 
   const addBot = () => {
     const previousCount = botController.bots.value.length
@@ -233,6 +250,7 @@ export const usePartyStore = defineStore("party", () => {
     ([roomId, mode, host], previous) => {
       if (previous && (roomId !== previous[0] || mode !== previous[1])) {
         remoteLobbyBots.value = []
+        remoteLobbyRevealStyle.value = "classic"
       }
       if (!host || mode !== "party" || !roomId || (previous?.[0] && previous[0] !== roomId)) botController.clear()
     },
@@ -1185,6 +1203,14 @@ export const usePartyStore = defineStore("party", () => {
     )
 
     bindEvent(
+      "client-party-lobby-reveal-style",
+      (data?: { revealStyle?: string }) => {
+        if (isHost.value || (data?.revealStyle !== "classic" && data?.revealStyle !== "gravity")) return
+        remoteLobbyRevealStyle.value = data.revealStyle
+      }
+    )
+
+    bindEvent(
       "client-party-emoji",
       (data: { emoji: string; playerId?: string }) => {
         heartbeat.markHostActivity()
@@ -1334,6 +1360,7 @@ export const usePartyStore = defineStore("party", () => {
     else botController.clear()
 
     remoteLobbyBots.value = []
+    remoteLobbyRevealStyle.value = "classic"
     players.value = []
     buzzerState.value = "locked"
     activePlayerId.value = null
@@ -1444,6 +1471,8 @@ export const usePartyStore = defineStore("party", () => {
     // Retry state
     pendingBuzz: buzzerRetry.pendingBuzz,
     pendingAnswer: answerRetry.pendingAnswer,
+
+    lobbyRevealStyle,
 
     // Replay
     allowReplayNavigationWindow,

@@ -38,6 +38,7 @@ export const minimumCategories = 4;
 
 export const useConfigStore = defineStore("config", () => {
   const revealTime = ref(10);
+  const partyRevealStyle = ref<"classic" | "gravity">("classic");
   const selectedCategories = ref([...allCategoryNames]);
   const minimumDrawings = computed(() => maxRounds.value * 4);
   const includeUgc = ref(false);
@@ -199,6 +200,7 @@ export const useConfigStore = defineStore("config", () => {
   return {
     categoriesWithCounts,
     revealTime,
+    partyRevealStyle,
     includeUgc,
     powerupAwardsEnabled,
     ugcDrawings,

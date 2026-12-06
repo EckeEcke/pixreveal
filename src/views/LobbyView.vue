@@ -9,7 +9,8 @@
    <div class="lobby-card" :class="{ 'party-lobby': isParty }">
       <h1>{{ isParty ? "PARTY LOBBY" : "ONLINE LOBBY" }}</h1>
       <span class="pre-headline">
-        <template v-if="!isParty">{{ onlineGameModeLabel }} · </template>
+        <template v-if="isParty">{{ partyRevealStyleLabel }} · </template>
+        <template v-else>{{ onlineGameModeLabel }} · </template>
         {{ configStore.maxRounds }} Rounds · {{ configStore.revealTime }}s per round
       </span>
       <div class="lobby-layout">
@@ -163,6 +164,9 @@ const onlineGameModeLabel = computed(() => ({
   gravity: "GRAVITY",
   inspect: "INSPECT",
 }[onlineStore.gameMode] || "CLASSIC"));
+const partyRevealStyleLabel = computed(() =>
+  partyStore.lobbyRevealStyle === "gravity" ? "Gravity" : "Classic",
+);
 
 const syncLobbyGameMode = () => {
   if (isParty.value || !channelStore.isHost || !channelStore.activeChannel || channelStore.onlineGameRunning) return;

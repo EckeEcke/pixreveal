@@ -76,6 +76,7 @@ test('party disconnect timeout preserves the session', () => {
 function party(host = false) {
   const events = {}, routes = [], triggered = []; let completed = 0;
   const channel = { bind: (name, fn) => { events[name] = fn; }, unbind() {}, trigger: (...args) => triggered.push(args) };
+  const configStore = { partyRevealStyle: 'gravity' };
   const channelStore = { isHost: host, activeChannel: channel, mode: 'party', playerId: 'a', onlineGameRunning: true,
     playersOnline: [], completePartySync() { completed++; }, setGameRunning(value) { this.onlineGameRunning = value; }, removePlayer() {} };
   const gameStore = { currentRoundIndex: 0, isGameOver: false, setRoundIndex(value) { this.currentRoundIndex = value; } };
@@ -83,7 +84,7 @@ function party(host = false) {
   const heartbeat = { markHostActivity() {}, start() {}, stop() {}, playerLastSeen: ref({}) };
   const store = load('src/stores/party.ts', {
     defineStore: (_, factory) => factory, ref, computed, watch() {}, useChannelStore: () => channelStore,
-    useGameStore: () => gameStore, useSoundStore: () => ({}), useConfigStore: () => ({}),
+    useGameStore: () => gameStore, useSoundStore: () => ({}), useConfigStore: () => configStore,
     useRouter: () => ({ currentRoute: { value: { path: '/party-player' } }, push: route => routes.push(route) }),
     usePartyHeartbeat: () => heartbeat, usePowerups: () => ({}), useBuzzerRetry: () => retry,
     useAnswerRetry: () => retry, useSuddenDeath: () => ({}), workerSetInterval: () => 1,
@@ -92,7 +93,7 @@ function party(host = false) {
     workerClearInterval() {}, workerSetTimeout: () => 1, workerClearTimeout() {},
   }).usePartyStore();
   store.setupEvents();
-  return { store, events, routes, triggered, channelStore, gameStore, completed: () => completed };
+  return { store, events, routes, triggered, channelStore, gameStore, configStore, completed: () => completed };
 }
 const snapshot = { sentAt: 1, isGameOver: false, roundIndex: 2, buzzerState: 'open', players: [{ playerId: 'a', points: 42 }] };
 test('party host sends the lobby bot roster when a new player requests it', () => {
@@ -102,12 +103,15 @@ test('party host sends the lobby bot roster when a new player requests it', () =
   h.events['client-party-lobby-bots-request']({ requestedBy: 'a' });
   assert.equal(h.triggered[0][0], 'client-party-lobby-bots');
   assert.deepEqual(h.triggered[0][1].bots, [{ ...bot, nameEffect: undefined, avatarEffect: undefined }]);
+  assert.deepEqual(h.triggered[1], ['client-party-lobby-reveal-style', { revealStyle: 'gravity' }]);
 });
 test('party lobby clients use the host bot roster', () => {
   const h = party();
   const bot = { playerId: 'bot-1', username: 'Bot', avatarIndex: 2, avatarSpriteSheet: 'classic' };
   h.events['client-party-lobby-bots']({ bots: [bot] });
   assert.deepEqual(h.store.lobbyBots.value, [bot]);
+  h.events['client-party-lobby-reveal-style']({ revealStyle: 'gravity' });
+  assert.equal(h.store.lobbyRevealStyle.value, 'gravity');
 });
 test('valid host snapshot restores scores and completes synchronization', () => {
   const h = party(); h.events['client-party-state']({ state: snapshot });

@@ -46,6 +46,67 @@ test('gravity reveals rows bottom-up with a seeded random order inside each row'
   assert.notDeepEqual(order, reveal.createGravityRevealOrder(drawing, 'another-round'));
 });
 
+function gravityCanvas() {
+  const props = vue.reactive({
+    pixelArray: [[1, 2], [3, 4]],
+    isRevealing: true,
+    pauseReveal: false,
+    isStatusIcon: false,
+    randomizeWithinRows: true,
+    revealSeed: 'party-round',
+  });
+  let drawCount = 0;
+  const context = new Proxy({}, {
+    get: (_, key) => key === 'createLinearGradient'
+      ? () => ({ addColorStop() {} })
+      : (...args) => { if (key === 'fillRect') drawCount++; },
+  });
+  const source = fs.readFileSync('src/components/canvas/PixelCanvasGravity.vue', 'utf8')
+    .match(/<script setup>([\s\S]*?)<\/script>/)[1];
+  const api = execute(source, {
+    ref: vue.ref,
+    computed: vue.computed,
+    watch() {},
+    onMounted() {},
+    onUnmounted() {},
+    defineProps: () => props,
+    defineExpose() {},
+    useSoundStore: () => ({ playSound() {} }),
+    useConfigStore: () => ({ revealTime: 10 }),
+    useCanvasBase: () => ({
+      canvasRef: vue.ref({}),
+      calculateGrid: () => ({ cellSize: 150, gap: 5, baseSize: 140 }),
+      getContext: () => context,
+      setAnimationFrameId() {},
+      getAnimationFrameId: () => 1,
+      stopAnimation() {},
+    }),
+    createGravityRevealOrder: reveal.createGravityRevealOrder,
+    colorPalette: [],
+    requestAnimationFrame: () => 1,
+    drawCount: () => drawCount,
+  }, ';return { getDisplayedPixelArray, getRevealProgress, initGravityEffect, render, triggerCorrectAnswer, drawCount };');
+  api.initGravityEffect();
+  return { api, props };
+}
+
+test('gravity canvas reports visible pixels as normalized reveal progress', () => {
+  const { api, props } = gravityCanvas();
+  assert.equal(api.getRevealProgress(), 0.25);
+  props.isRevealing = false;
+  api.initGravityEffect();
+  assert.equal(api.getRevealProgress(), 1);
+});
+
+test('gravity correct-answer animation fully resolves the image', () => {
+  const { api, props } = gravityCanvas();
+  props.pauseReveal = true;
+  api.triggerCorrectAnswer();
+  api.render();
+  assert.deepEqual(api.getDisplayedPixelArray(), props.pixelArray);
+  assert.ok(api.drawCount() >= props.pixelArray.flat().filter(Boolean).length);
+});
+
 test('different frame rates and delayed frames reach the same pixels and animation ages', () => {
   const run = (times, origin) => {
     const timeline = reveal.createPixelReveal(pixels, 8000, origin, 'shared');

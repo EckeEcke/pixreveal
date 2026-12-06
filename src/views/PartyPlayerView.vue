@@ -72,7 +72,7 @@
             :reveal-correct-answer="!!partyStore.roundResult"
             :hasAnswered="hasAnswered"
             :answers="answersForUi"
-            :inputDisabled="!isMyTurn"
+            :inputDisabled="!isMyTurn || partyStore.isFrozen"
             :devil-mode="partyStore.isDevilActive"
             @answered="handleAnswer"
             @devil-clicked="handleDevilClicked"
@@ -127,8 +127,8 @@
 
     <EmojiButtons 
       :emoji-cooldown="emojiCooldown"
-      :is-frozen="partyStore.isFrozen"
       :connection-stale="partyStore.connectionStale"
+      :above-freeze-overlay="partyStore.isFrozen"
       @clicked="sendEmoji"
     />
   </main>
@@ -551,7 +551,6 @@ const EMOJI_COOLDOWN_MS = 1000;
 
 const sendEmoji = (emoji) => {
   if (emojiCooldown.value) return;
-  if (partyStore.isFrozen) return;
   partyStore.sendEmoji(emoji);
   emojiCooldown.value = true;
   setTimeout(() => (emojiCooldown.value = false), EMOJI_COOLDOWN_MS);
@@ -614,6 +613,7 @@ onMounted(() => {
 }
 
 .player-layout {
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -634,8 +634,8 @@ onMounted(() => {
   inset: 0;
   background: rgba(56, 189, 248, 0.22);
   backdrop-filter: blur(2px);
-  z-index: 9999;
-  pointer-events: all;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .player-display {

@@ -14,6 +14,26 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    "id": "2026-12-06-party-mode-gravity-and-comeback-scoring",
+    "date": "2026-12-06",
+    "title": "More variety in Party Mode: Classic, Gravity, and a late-game comeback bonus",
+    "content": [
+      {
+        "text": "Party Mode hosts can now choose between Classic and Gravity for each match. Classic keeps the familiar pixel-by-pixel reveal, while Gravity sends pixels falling into place from the bottom up. Choose the style your group enjoys or switch it up between games for more variety. "
+      },
+      {
+        "text": "As a solo developer, I have also adjusted the scoring to keep the race open longer: in matches with at least 10 rounds, correct answers in the final five rounds are worth two points instead of one. A strong finish can help players catch up, while earlier rounds still matter. "
+      },
+      {
+        "text": "Set up a Party Mode game",
+        "to": "/play-party"
+      },
+      {
+        "text": " and try the new reveal style and comeback bonus with your group!"
+      }
+    ]
+  },
+  {
     "id": "2026-12-05-party-mode-powerups-optional",
     "date": "2026-12-05",
     "title": "Choose your Party Mode power-up style!",

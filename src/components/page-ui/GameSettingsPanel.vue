@@ -63,6 +63,32 @@
         </div>
       </section>
 
+      <section
+        v-if="props.partyLayout"
+        class="setting-group party-reveal-style-setting"
+      >
+        <div class="setting-heading">
+          <span class="selection-label">REVEAL STYLE</span>
+        </div>
+        <div class="segment segment-2">
+          <label
+            v-for="option in partyRevealStyles"
+            :key="option.value"
+            class="segment-item"
+            :class="{ 'is-selected': configStore.partyRevealStyle === option.value }"
+          >
+            <input
+              type="radio"
+              name="partyRevealStyle"
+              :value="option.value"
+              :checked="configStore.partyRevealStyle === option.value"
+              @change="setPartyRevealStyle(option.value)"
+            />
+            <span class="segment-label">{{ option.label }}</span>
+          </label>
+        </div>
+      </section>
+
       <!-- ROUNDS + ROUND TIME in einer Zeile -->
       <div class="pair">
         <section class="setting-group rounds-setting">
@@ -146,6 +172,11 @@ const onlineGameModes = [
   { value: "inspect", label: "INSPECT" },
 ]
 
+const partyRevealStyles = [
+  { value: "classic", label: "CLASSIC" },
+  { value: "gravity", label: "GRAVITY" },
+]
+
 const presets = [
   { label: "GENERAL", value: "general" },
   { label: "MIXED", value: "all" },
@@ -165,6 +196,11 @@ const timeOptions = [5, 10, 15, 20].map((d) => ({ value: d, label: `${d} SEC` })
 const setOnlineGameMode = (mode) => {
   soundStore.playSound("click")
   emit("online-game-mode-change", mode)
+}
+
+const setPartyRevealStyle = (style) => {
+  soundStore.playSound("click")
+  configStore.partyRevealStyle = style
 }
 
 const isPresetDisabled = (presetKey) => {
@@ -263,6 +299,10 @@ const setRevealTime = (duration) => {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.segment-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
 .segment-item {
   position: relative;
   min-width: 0;
@@ -306,6 +346,11 @@ const setRevealTime = (duration) => {
 }
 
 .drawing-mix-setting .segment-item.is-selected .segment-label {
+  background: var(--primary);
+  color: #fff;
+}
+
+.party-reveal-style-setting .segment-item.is-selected .segment-label {
   background: var(--primary);
   color: #fff;
 }
@@ -455,7 +500,12 @@ const setRevealTime = (duration) => {
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.5fr);
     grid-template-areas:
       "drawing-mix rounds"
-      "user-art round-time";
+      "reveal-style round-time"
+      "user-art user-art";
+  }
+
+  .has-party-layout .party-reveal-style-setting {
+    grid-area: reveal-style;
   }
 
   .has-online-game-mode .online-game-mode-setting {
