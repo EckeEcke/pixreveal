@@ -119,20 +119,24 @@
           <!-- SEO TEXT SECTION -->
           <article class="info-card seo-section">
             <h2>Free Singleplayer Pixel Art Guessing Game</h2>
-            <p>
-              Play <strong>PixReveal</strong>, a free pixel art guessing game, on your
-              own in a desktop or mobile browser. Identify the hidden picture and
-              choose from four possible answers before time runs out. No account,
-              app or download is needed.
-            </p>
-            <p>
-              Watch pixels appear in <strong>Classic Reveal</strong>, recognize
-              falling blocks in <strong>Gravity</strong>, or search the dark canvas
-              with a movable lens in <strong>Inspect</strong>. In
-              <strong>Survival</strong>, correct answers add time as you try to beat
-              your personal best. Choose a drawing mix with everyday objects,
-              animals and food, or test your knowledge of movies, anime and gaming.
-            </p>
+            <p class="seo-subheadline">Guess the picture. Play at your own pace.</p>
+            <div class="seo-columns">
+              <p>
+                Play <strong>PixReveal</strong>, a free pixel art guessing game, on
+                your own in a desktop or mobile browser. Identify the hidden picture
+                and choose from four possible answers before time runs out. No
+                account, app or download is needed. The sooner you recognize the
+                picture, the more points you can earn.
+              </p>
+              <p>
+                Watch pixels appear in <strong>Classic Reveal</strong>, recognize
+                falling blocks in <strong>Gravity</strong>, or search the dark canvas
+                with a movable lens in <strong>Inspect</strong>. In
+                <strong>Survival</strong>, correct answers add time as you try to beat
+                your personal best. Choose a drawing mix with everyday objects,
+                animals and food, or test your knowledge of movies, anime and gaming.
+              </p>
+            </div>
           </article>
         </div>
       </section>
@@ -509,17 +513,30 @@ h2 {
   h2 {
     color: var(--white);
     font-size: 18px;
-    margin-bottom: 16px;
+    margin-bottom: 6px;
   }
 
-  p {
+  .seo-subheadline {
+    margin: 0 0 18px;
+    color: var(--primary);
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .seo-columns {
+    display: grid;
+    gap: 14px;
+
+    @media (min-width: 700px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+    }
+  }
+
+  .seo-columns p {
     line-height: 1.6;
     font-size: 14px;
     margin: 0;
-  }
-
-  p + p {
-    margin-top: 16px;
   }
 }
 </style>

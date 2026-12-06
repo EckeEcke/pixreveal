@@ -66,7 +66,7 @@
         :count="Number(timer)"
         :is-correct="false"
         :is-incorrect="false"
-        :is-bonus="!!bonusRoundType || isFinalRound"
+        :is-bonus="isDoublePointsRound"
         :total-score="undefined"
         :current-round="gameStore.currentRoundIndex + 1"
         :max-rounds="Number(configStore.maxRounds)"
@@ -146,6 +146,7 @@ import {
 } from "@/services/workerTimers";
 import EmojiOverlay from "@/components/game-ui/EmojiOverlay.vue";
 import { useBonusRounds } from "@/composables/useBonusRounds";
+import { isPartyDoublePointsRound } from "@/utils/partyScoring";
 import FreezeBurstOverlay from "@/components/game-ui/FreezeBurstOverlay.vue";
 import FartOverlay from "@/components/game-ui/FartOverlay.vue";
 import DevilBurstOverlay from "@/components/game-ui/DevilBurstOverlay.vue";
@@ -214,6 +215,13 @@ const {
   timerDuration,
   baseRevealing: isRevealing,
 });
+
+const isDoublePointsRound = computed(() =>
+  isPartyDoublePointsRound(
+    gameStore.currentRoundIndex,
+    Number(configStore.maxRounds),
+  ),
+);
 
 const suppressFilterTransition = ref(false);
 

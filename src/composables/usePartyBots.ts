@@ -35,6 +35,7 @@ export function usePartyBots(options: PartyBotsOptions) {
   const bots = ref<PartyBot[]>([]);
   const inventories = new Map<string, PowerupType[]>();
   const states = new Map<string, BotRoundState>();
+  const botNameMaxLength = 10;
   let roundIndex: number | null = null;
   const delay = ([min, max]: [number, number]) => min + Math.random() * (max - min);
 
@@ -54,9 +55,9 @@ export function usePartyBots(options: PartyBotsOptions) {
     const humans = options.getHumanNames();
     if (!options.canManage() || Math.max(1, humans.length) + bots.value.length >= MAX_PLAYERS_PARTY_NON_HOST) return;
     const names = new Set([...humans, ...bots.value.map(bot => bot.username)].map(name => name.toLowerCase()));
-    let username = getRandomUserName();
+    let username = getRandomUserName(botNameMaxLength);
     for (let attempt = 0; names.has(username.toLowerCase()) && attempt < 20; attempt++) {
-      username = getRandomUserName();
+      username = getRandomUserName(botNameMaxLength);
     }
     const behavior = PARTY_BOT_BEHAVIORS[Math.floor(Math.random() * PARTY_BOT_BEHAVIORS.length)]!;
     bots.value.push({

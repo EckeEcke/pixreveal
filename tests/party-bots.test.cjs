@@ -18,8 +18,12 @@ const behavior = load('src/data/partyBots.ts');
 const partyScoring = load('src/utils/partyScoring.ts');
 const powerupTypes = ['darken', 'freeze', 'xlz', 'devil', 'rotate', 'fart'];
 let nameIndex = 0;
+const requestedNameLengths = [];
 const { usePartyBots } = load('src/composables/usePartyBots.ts', {
-  ref: vue.ref, getRandomUserName: () => `RandomName${++nameIndex}`,
+  ref: vue.ref, getRandomUserName: maxLength => {
+    requestedNameLengths.push(maxLength);
+    return `RandomName${++nameIndex}`;
+  },
   MAX_PLAYERS_PARTY_NON_HOST: 10, POWERUP_TYPES: powerupTypes, ...behavior,
 });
 const instant = {
@@ -71,6 +75,7 @@ function controller() {
 test('bots use random identities, obey the ten-player limit and cannot be managed during a game', () => {
   const h = controller();
   assert.match(h.bot.username, /^RandomName/);
+  assert.ok(requestedNameLengths.every(length => length === 10));
   assert.match(h.bot.playerId, /^bot-/);
   assert.equal(h.bot.avatarSpriteSheet, 'classic');
   assert.ok(h.bot.avatarIndex >= 0 && h.bot.avatarIndex < 36);

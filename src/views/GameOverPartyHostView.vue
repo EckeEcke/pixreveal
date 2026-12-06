@@ -17,7 +17,6 @@
               <PartyTitles :players="partyPlayersSorted" :waiting="!revealDone" />
             </section>
             <section class="final-rankings" aria-labelledby="ranking-heading">
-              <h2 id="ranking-heading">Final Rankings</h2>
               <div v-for="(player, index) in partyPlayersSorted" :key="player.playerId">
                 <PlayerDisplay
                   :position="index + 1"
