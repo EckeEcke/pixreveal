@@ -24,8 +24,8 @@ before(async () => {
 });
 after(async () => { await server?.close(); });
 
-test('all six pages include their own content, metadata, links and valid structured data before JavaScript', async () => {
-  assert.equal(landingDefinitions.length, 6);
+test('all seven pages include their own content, metadata, links and valid structured data before JavaScript', async () => {
+  assert.equal(landingDefinitions.length, 7);
   const titles = new Set();
   const topics = new Set();
   for (const definition of landingDefinitions) {
@@ -54,8 +54,8 @@ test('all six pages include their own content, metadata, links and valid structu
     titles.add(html.match(/<title>(.*?)<\/title>/)[1]);
     topics.add(definition.page.topic.heading);
   }
-  assert.equal(titles.size, 6);
-  assert.equal(topics.size, 6);
+  assert.equal(titles.size, 7);
+  assert.equal(topics.size, 7);
 });
 
 test('manifest styles include transitive dependencies once, including cyclic imports', () => {

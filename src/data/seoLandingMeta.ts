@@ -20,6 +20,16 @@ export const seoLandingRoutes = {
       canonical: "https://www.pixreveal.com/free-jackbox-alternative",
     },
   },
+  "/free-kahoot-alternative": {
+    view: "src/views/FreeKahootAlternativeView.vue",
+    meta: {
+      seoLanding: true,
+      robots: "index, follow",
+      title: "Free Kahoot Alternative for Group Games | PixReveal",
+      description: "Looking for a free Kahoot alternative? Play a ready-made pixel art quiz on a shared screen while everyone joins on their phone. No quiz setup, app or account needed.",
+      canonical: "https://www.pixreveal.com/free-kahoot-alternative",
+    },
+  },
   "/free-skribbl-and-gartic-alternative": {
     view: "src/views/FreeGarticAlternativeView.vue",
     meta: {

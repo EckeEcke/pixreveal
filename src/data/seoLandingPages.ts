@@ -173,6 +173,45 @@ export const jackboxLanding: SeoLandingContent = {
   ],
 };
 
+export const kahootLanding: SeoLandingContent = {
+  ...partyBase,
+  eyebrow: "FREE KAHOOT ALTERNATIVE",
+  heading: "A free Kahoot alternative.",
+  headingAccent: "Ready to play.",
+  description: "Looking for a free Kahoot alternative for a group game? Host a ready-made pixel art quiz on a shared screen while everyone joins on their phones. No quiz to create, app to install or account to make.",
+  primaryAction: hostAction,
+  secondaryAction: { label: "Play online with friends", to: "/play-online" },
+  facts: ["2–10 players", "No sign-up", "No download"],
+  howEyebrow: "HOST. JOIN. GUESS.",
+  howHeading: "How to play PixReveal",
+  steps: [
+    { title: "Host on a shared screen", description: "Open Party mode on a laptop or TV. PixReveal gives you a room code and QR code for your group." },
+    { title: "Join from your phones", description: "Scan the QR code or open the invite link. Each player joins in their phone browser—no app needed." },
+    { title: "Buzz in and guess", description: "Watch the pixel art appear, buzz in when you recognize it and choose from four answers." },
+  ],
+  waysDescription: "Host a party on a shared screen, play remotely in a private lobby, or try a solo round first.",
+  playWays: [partyWay, onlineWay, soloWay],
+  topic: {
+    eyebrow: "A DIFFERENT KIND OF LIVE QUIZ",
+    heading: "A ready-made visual quiz",
+    paragraphs: [
+      "Kahoot! lets hosts run live, multiple-choice quizzes using questions they create. PixReveal is a different kind of group game: it supplies pixel art that gradually appears, and players race to recognize the picture.",
+      "Host on a shared screen and let everyone join from their phone browser. Players buzz in and choose from four answers. There are no questions to write or quiz decks to prepare, so a round is ready to start.",
+      "PixReveal is not a Kahoot quiz builder. You cannot import a Kahoot or create custom curriculum questions. It is a free, ready-made visual guessing game for groups who want to play together.",
+    ],
+    link: { label: "See how phone controllers work", to: "/phone-controller-party-game" },
+  },
+  faqIntro: "A quick visual quiz, ready to play in the browser.",
+  faqs: [
+    { question: "Is PixReveal a free Kahoot alternative?", answer: "Yes, if you want a ready-to-play group quiz with phones as controllers. PixReveal is free in the browser and focuses on guessing pixel art rather than hosting custom quizzes." },
+    { question: "Can I create or import my own quiz questions?", answer: "No. PixReveal provides its own pixel art and four answer choices. It does not create, import or host Kahoot quizzes." },
+    { question: "How do players join a game?", answer: "The host opens Party mode on a shared screen and shares the room QR code or invite link. Players join on their phones through a browser, with no app or account required." },
+    { question: "Can we play remotely?", answer: "Yes. Create a private online lobby and invite your group. Each player joins from their own browser." },
+  ],
+  ctaHeading: "Ready for a quick group quiz?",
+  ctaDescription: "Host a free PixReveal game and let your group guess together.",
+};
+
 export const garticLanding: SeoLandingContent = {
   ...partyBase,
   eyebrow: "FREE SKRIBBL.IO & GARTIC PHONE ALTERNATIVE",

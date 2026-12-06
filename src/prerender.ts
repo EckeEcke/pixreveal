@@ -4,7 +4,7 @@ import { createRouter, createMemoryHistory } from "vue-router";
 import SeoLandingPage from "@/components/page-layout/SeoLandingPage.vue";
 import BlogView from "@/views/BlogView.vue";
 import {
-  pixelGuessrLanding, jackboxLanding, garticLanding,
+  pixelGuessrLanding, jackboxLanding, kahootLanding, garticLanding,
   pictureRevealLanding, phoneControllerLanding, afterworkLanding,
 } from "@/data/seoLandingPages";
 import { blogRoute, seoLandingRoutes } from "@/data/seoLandingMeta";
@@ -13,6 +13,7 @@ import type { SeoLandingContent } from "@/data/seoLandingPages";
 const pages: Record<string, SeoLandingContent> = {
   "/free-pixel-guessr-alternative": pixelGuessrLanding,
   "/free-jackbox-alternative": jackboxLanding,
+  "/free-kahoot-alternative": kahootLanding,
   "/free-skribbl-and-gartic-alternative": garticLanding,
   "/picture-reveal-game": pictureRevealLanding,
   "/phone-controller-party-game": phoneControllerLanding,

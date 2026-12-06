@@ -47,6 +47,7 @@ test('singleplayer, multiplayer and daily routes remain available', () => {
     '/', '/singleplayer', '/classic', '/gravity', '/inspect', '/survival', '/gameover',
     '/play-party', '/play-online', '/online', '/party-host', '/party-player',
     '/daily', '/rankings-daily', '/gameover-daily', '/hall-of-fame',
+    '/free-kahoot-alternative',
   ]) {
     assert.equal(router.resolve(path).matched.at(-1).path, path);
   }

@@ -117,6 +117,7 @@ const sections = [
       { label: "Picture Reveal Game", to: "/picture-reveal-game" },
       { label: "Phone Controller Party Game", to: "/phone-controller-party-game" },
       { label: "Friday Afterwork Game", to: "/friday-afterwork-game" },
+      { label: "Streamer Mode", to: "/stream" },
     ],
   },
   {
@@ -125,6 +126,7 @@ const sections = [
     color: "c-yellow",
     links: [
       { label: "Jackbox Alternative", to: "/free-jackbox-alternative" },
+      { label: "Kahoot Alternative", to: "/free-kahoot-alternative" },
       { label: "Pixel Guessr Alternative", to: "/free-pixel-guessr-alternative" },
       { label: "Skribbl/Gartic Alternative", to: "/free-skribbl-and-gartic-alternative" },
     ],

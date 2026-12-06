@@ -225,6 +225,12 @@ const router = createRouter({
       meta: seoLandingRoutes["/free-jackbox-alternative"].meta,
     },
     {
+      path: "/free-kahoot-alternative",
+      name: "free-kahoot-alternative",
+      component: () => import("@/views/FreeKahootAlternativeView.vue"),
+      meta: seoLandingRoutes["/free-kahoot-alternative"].meta,
+    },
+    {
       path: "/free-skribbl-and-gartic-alternative",
       name: "free-skribbl-and-gartic-alternative",
       component: () => import("@/views/FreeGarticAlternativeView.vue"),

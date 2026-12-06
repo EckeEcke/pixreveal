@@ -116,7 +116,7 @@ const streamFaqs = [
   line-height: 1.5;
 }
 
-h1 {
+.stream-hero h1 {
   margin: 0;
   color: #fff;
   font-family: var(--font-display), sans-serif;
