@@ -49,7 +49,7 @@
             <h3><Icon icon="pixel:users-solid" aria-hidden="true" />Party Mode</h3>
             <p>Gather around one host screen and join with your phones. Watch the drawing on the big screen, hit your buzzer and choose an answer on your phone.</p>
             <p>By default, after each round, one last-placed player receives a random powerup. A tie is decided randomly. Hosts can disable these awards in Party setup. Hold up to <strong>three powerups</strong>; a fourth replaces the oldest one.</p>
-            <p>Send emotes from your phone to react on the host screen. Bonus rounds and the final round double both points and penalties.</p>
+            <p>Send emotes from your phone to react on the host screen. The final five rounds double the points.</p>
           </section>
         </div>
         <PowerUpInfo class="manual-powerups" />
@@ -116,7 +116,7 @@ const modes = [
   { name: "Gravity", icon: "pixelarticons:blocks", color: "var(--neon-mint)", description: "Pixels fall into place from above. Recognize the picture and choose the correct answer as early as you can to earn more points." },
   { name: "Inspect", icon: "pixel:search", color: "var(--neon-cyan)", description: "The complete drawing is hidden in darkness. Move your lens with a finger or mouse to inspect different parts of the image." },
   { name: "Survival", icon: "pixel:hockey-mask-solid", color: "var(--neon-error)", description: "Start with 30 seconds. A correct answer adds 3 seconds; a wrong answer costs 5. Solve as many drawings as you can and beat your local highscore." },
-  { name: "Daily Challenge", icon: "pixel:calendar-solid", color: "var(--neon-yellow)", daily: true, description: "Play a new set of drawings every day. Everyone gets the same set, so you can compare your score on the daily leaderboard." },
+  { name: "Daily Challenge", icon: "pixel:star-solid", color: "var(--neon-yellow)", daily: true, description: "Play a new set of drawings every day. Everyone gets the same set, so you can compare your score on the daily leaderboard." },
 ]
 </script>
 
