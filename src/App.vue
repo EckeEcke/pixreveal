@@ -7,9 +7,10 @@
   <div>
     <div class="pixelCon">
       <div
-        v-for="n in 80"
-        :key="n"
+        v-for="(style, i) in pixels"
+        :key="i"
         class="pixel"
+        :style="style"
       ></div>
     </div>
     <div class="app-container">
@@ -56,6 +57,24 @@ const gameData = createGameDataBootstrap({
     const handle = window.setTimeout(load, 1000)
     return () => window.clearTimeout(handle)
   },
+})
+
+const createRandom = (seed) => () => {
+  seed = (seed + 0x6d2b79f5) | 0
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
+
+const random = createRandom(7)
+
+const pixels = Array.from({ length: 80 }, () => {
+  const duration = 10 + random() * 10
+  return {
+    animationDuration: `${duration.toFixed(2)}s`,
+    animationDelay: `-${(random() * duration).toFixed(2)}s`,
+    "--peak": (0.12 + random() * 0.24).toFixed(2),
+  }
 })
 
 const audio = ref(null)
@@ -217,7 +236,7 @@ onBeforeUnmount(() => {
     opacity: 0;
   }
   25% {
-    opacity: 0.4;
+    opacity: var(--peak, 0.3);
   }
 }
 
@@ -240,43 +259,39 @@ onBeforeUnmount(() => {
   overflow: hidden;
   opacity: 0.9;
   background: radial-gradient(circle, #4a1d63 0%, #0a0510 100%);
-  display: flex;
-  flex-wrap: wrap;
-  align-content: flex-start;
-  filter: blur(1px);
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  align-content: start;
+  gap: 1px;
   pointer-events: none;
 }
 
 .pixel {
   background: var(--purple-glow);
-  width: 10%;
   aspect-ratio: 1;
   opacity: 0;
-  will-change: opacity;
-  animation: new-blink 10s infinite;
-  margin: 0.5px;
-  border-radius: 4px;
+  animation: new-blink 14s infinite;
+  border-radius: 6px;
 }
 
 @media (max-width: 768px) {
-  .pixel {
-    width: 12.5%;
+  .pixelCon {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 }
 
+/* Auf kleinen Screens bleibt der Verlauf, nur die Kacheln entfallen */
 @media (max-width: 480px) {
-  .pixelCon {
+  .pixel {
     display: none;
   }
 }
 
-.pixel:nth-child(2n) { animation-delay: 1.2s; }
-.pixel:nth-child(3n) { animation-delay: 3.7s; }
-.pixel:nth-child(4n) { animation-delay: 0.5s; }
-.pixel:nth-child(5n) { animation-delay: 4.1s; }
-.pixel:nth-child(7n) { animation-delay: 2.3s; }
-.pixel:nth-child(11n) { animation-delay: 1.8s; }
-.pixel:nth-child(13n) { animation-delay: 4.8s; }
+@media (prefers-reduced-motion: reduce) {
+  .pixel {
+    animation: none;
+  }
+}
 
 .fade-enter-from,
 .fade-leave-to {
@@ -288,15 +303,3 @@ onBeforeUnmount(() => {
   transition: opacity 0.2s ease-out;
 }
 </style>
-
-
-
-
-
-
-
-
-
-
-
-
