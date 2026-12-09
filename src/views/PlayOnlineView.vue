@@ -12,8 +12,8 @@
       <main class="page">
         <div class="setup-card card">
           <MinimalSettings :hide-keyboard="true" />
-          <h1>ONLINE MULTIPLAYER</h1>
-          <span class="pre-headline">CREATE OR JOIN A GAME</span>
+          <p class="eyebrow">CREATE OR JOIN A GAME</p>
+          <h1 class="headline">Online Multiplayer</h1>
 
           <div class="card-grid">
             <section
@@ -311,22 +311,35 @@ const joinGame = () => {
   box-sizing: border-box;
 }
 
-.pre-headline {
-  display: block;
-  color: var(--primary);
-  margin-bottom: 32px;
+/* =========================================================
+   HEADLINE (Stil der SEO-Landingpages)
+   ========================================================= */
+
+.setup-card .headline {
+  margin: 0 0 28px;
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
   text-align: left;
-  @media (min-width: 1024px) {
-    text-align: center;
-  }
+  text-transform: none;
+  text-shadow: none;
 }
 
-.setup-card h1 {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 32px;
-  margin-bottom: 4px;
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
   text-align: left;
+}
+
+.headline > span {
+  color: var(--primary);
 }
 
 .primary-btn {
@@ -632,14 +645,6 @@ const joinGame = () => {
     grid-template-columns: 1fr 1fr;
     gap: 64px;
     align-items: start;
-  }
-
-  .setup-card h1 {
-    text-align: center;
-  }
-
-  .pre-headline {
-    text-align: center;
   }
 }
 </style>

@@ -12,8 +12,8 @@
       <main class="page">
         <div class="setup-card card">
           <MinimalSettings :hide-keyboard="true" />
-          <h1>PARTY MULTIPLAYER</h1>
-          <span class="pre-headline">CREATE OR JOIN A GAME</span>
+          <p class="eyebrow">CREATE OR JOIN A GAME</p>
+          <h1 class="headline">Party Multiplayer</h1>
 
           <div class="card-grid">
             <section class="panel panel-left" aria-label="Party setup">
@@ -655,27 +655,35 @@ h2 {
   max-width: 1000px;
 }
 
-.pre-headline {
-  display: block;
-  color: var(--primary);
-  margin-bottom: 32px;
-  text-align: left;
+/* =========================================================
+   HEADLINE (Stil der SEO-Landingpages)
+   ========================================================= */
 
-  @media (min-width: 1024px) {
-    text-align: center;
-  }
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: 0.12em;
+  text-align: left;
 }
 
-.setup-card h1 {
-  font-family: var(--font-display);
+.setup-card .headline {
+  margin: 0 0 28px;
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(30px, 4vw, 46px);
   font-weight: 900;
-  font-size: 32px;
-  margin-bottom: 4px;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
   text-align: left;
+  text-transform: none;
+  text-shadow: none;
+}
 
-  @media (min-width: 1024px) {
-    text-align: center;
-  }
+.headline > span {
+  color: var(--primary);
 }
 
 .party-image {

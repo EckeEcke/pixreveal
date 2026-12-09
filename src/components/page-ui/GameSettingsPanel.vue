@@ -341,16 +341,6 @@ const setRevealTime = (duration) => {
 }
 
 .segment-item.is-selected .segment-label {
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
-}
-
-.drawing-mix-setting .segment-item.is-selected .segment-label {
-  background: var(--primary);
-  color: #fff;
-}
-
-.party-reveal-style-setting .segment-item.is-selected .segment-label {
   background: var(--primary);
   color: #fff;
 }
@@ -365,7 +355,7 @@ const setRevealTime = (duration) => {
 }
 
 .segment-item input:focus-visible + .segment-label {
-  outline: 2px solid var(--primary);
+  outline: 2px solid #fff;
   outline-offset: -4px;
 }
 

@@ -1,45 +1,45 @@
 <template>
   <ul class="mode-info-list">
     <li class="item">
-      <Icon icon="streamline-pixel:phone-scan-qr-code-1" class="icon" />
+      <Icon icon="streamline-pixel:phone-scan-qr-code-1" class="icon" aria-hidden="true" />
       <div>
-        <div class="name">quick & easy join</div>
-        <div class="desc">Enter the room ID, use a link, or scan a QR code — no account needed.</div>
+        <h2 class="name">quick join, no login needed</h2>
+        <p class="desc">Enter the room ID, use a link, or scan a QR code. No account, no signup, ever.</p>
       </div>
     </li>
     <li class="item">
-      <Icon icon="streamline-pixel:photography-photo-image" class="icon" />
+      <Icon icon="streamline-pixel:photography-photo-image" class="icon" aria-hidden="true" />
       <div>
-        <div class="name">everyone plays the same drawings</div>
-        <div class="desc">All players see the same set of pictures. The faster you answer, the more points you score.</div>
+        <h2 class="name">everyone plays the same drawings</h2>
+        <p class="desc">All players see the same set of pictures. The faster you answer, the more points you score.</p>
       </div>
     </li>
     <li class="item">
-      <Icon icon="streamline-pixel:photography-picture-polaroid" class="icon" />
+      <Icon icon="streamline-pixel:business-product-check" class="icon" aria-hidden="true" />
       <div>
-        <div class="name">full gallery at the end</div>
-        <div class="desc">Review every drawing and see what everyone answered once the game wraps up.</div>
+        <h2 class="name">three game modes</h2>
+        <p class="desc">Classic reveals bit by bit, Gravity drops the pixels into place, Inspect uses a magnifier.</p>
       </div>
     </li>
     <li class="item">
-      <Icon icon="streamline-pixel:multiple-user" class="icon" />
+      <Icon icon="streamline-pixel:photography-picture-polaroid" class="icon" aria-hidden="true" />
       <div>
-        <div class="name">up to 10 players</div>
-        <div class="desc">Room for the whole squad — no matter the group size.</div>
+        <h2 class="name">full gallery at the end</h2>
+        <p class="desc">Review every drawing and see what everyone answered once the game wraps up.</p>
       </div>
     </li>
     <li class="item">
-      <Icon icon="streamline-pixel:business-product-check" class="icon" />
+      <Icon icon="streamline-pixel:multiple-user" class="icon" aria-hidden="true" />
       <div>
-        <div class="name">no login needed</div>
-        <div class="desc">Jump in and play instantly. No account, no signup, ever.</div>
+        <h2 class="name">up to 10 players</h2>
+        <p class="desc">Room for the whole squad, from a quick duel to a group of ten.</p>
       </div>
     </li>
     <li class="item">
-      <Icon icon="streamline-pixel:coding-apps-websites-mobile" class="icon" />
+      <Icon icon="streamline-pixel:coding-apps-websites-mobile" class="icon" aria-hidden="true" />
       <div>
-        <div class="name">playable across devices</div>
-        <div class="desc">Play in your browser on PC, Mac, tablet, or phone.</div>
+        <h2 class="name">playable across devices</h2>
+        <p class="desc">Play in your browser on PC, Mac, tablet, or phone.</p>
       </div>
     </li>
   </ul>
@@ -60,47 +60,48 @@ import { Icon } from '@iconify/vue';
 
 .item {
   display: grid;
-  grid-template-columns: 32px 1fr;
+  grid-template-columns: 24px 1fr;
   gap: 14px;
-  align-items: center;
-  padding: 10px 4px;
+  align-items: start;
+  padding: 8px 4px;
   box-sizing: border-box;
-}
-
-.item + .item {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  text-align: left;
 }
 
 .icon {
-  font-size: 32px;
+  font-size: 24px;
+  min-width: 24px;
   color: var(--primary);
-  min-width: 32px;
 }
 
 .name {
+  margin: 0;
   font-weight: 900;
   font-size: 13px;
+  line-height: 1.3;
   letter-spacing: 0.5px;
-  color: rgba(255, 255, 255, 0.95);
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: none;
   text-transform: uppercase;
 }
 
 .desc {
-  margin-top: 2px;
+  margin: 2px 0 0;
   font-size: 12px;
   line-height: 1.4;
-  opacity: 0.65;
-  color: rgba(255, 255, 255, 0.9);
+  color: rgba(255, 255, 255, 0.65);
+  text-shadow: none;
   text-transform: none;
 }
 
 @media (max-width: 575px) {
   .item {
+    grid-template-columns: 22px 1fr;
     padding: 8px 2px;
   }
   .icon {
-    font-size: 26px;
-    min-width: 26px;
+    font-size: 22px;
+    min-width: 22px;
   }
   .name {
     font-size: 12px;
