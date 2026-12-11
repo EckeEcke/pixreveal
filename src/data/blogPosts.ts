@@ -14,6 +14,33 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    "id": "2026-12-11-100-user-generated-drawings",
+    "date": "2026-12-11",
+    "title": "100+ user drawings and a big thank you!",
+    "content": [
+      {
+        "text": "PixReveal now has more than 100 user generated drawings! When I launched the editor, I never expected that so many of you would take the time to create and submit your own pixel art. Every single drawing was made by someone who enjoys the game, and I am incredibly grateful for that. Thank you all! "
+      },
+      {
+        "text": "Want to play with user art? Open the game settings and activate \"Include user art\" to add the community drawings to your game. Browse everything in the "
+      },
+      {
+        "text": "user art gallery",
+        "to": "/user-gallery"
+      },
+      {
+        "text": " or create your own drawing in the "
+      },
+      {
+        "text": "Editor",
+        "to": "/editor"
+      },
+      {
+        "text": ". I can't wait to see what you come up with next!"
+      }
+    ]
+  },
+  {
     "id": "2026-12-06-party-mode-gravity-and-comeback-scoring",
     "date": "2026-12-06",
     "title": "More variety in Party Mode: Classic, Gravity, and a late-game comeback bonus",
