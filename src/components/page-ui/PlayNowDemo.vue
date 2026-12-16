@@ -2,7 +2,7 @@
   <div class="play-demo" aria-hidden="true">
     <PixelCanvas
       v-if="mounted"
-      :pixel-array="current.data"
+      :pixel-array="current?.data"
       :resolution="16"
       :is-revealing="!reducedMotion"
       :reveal-seed="`demo-${round}`"
