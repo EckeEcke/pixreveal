@@ -98,7 +98,7 @@ const handleClick = (event: MouseEvent) => {
 
 <style scoped>
 .neon-btn {
-  --left-block-width: 12px;
+  --left-block-width: 10px;
   /* Outer size of the icon box (also usable by slot content via var(--visual-size)) */
   --visual-size: 58px;
   --icon-pad: 8px;
@@ -369,7 +369,7 @@ const handleClick = (event: MouseEvent) => {
 @media (min-width: 1024px) {
   .neon-btn--lg {
     /* wider color bar, so lg reads as the bigger tile */
-    --left-block-width: 16px;
+    --left-block-width: 12px;
     --visual-size: 80px;
     --icon-pad: 12px;
     min-height: 210px;
