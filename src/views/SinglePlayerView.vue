@@ -29,7 +29,7 @@
               </span>
               <span class="setting-chip">
                 <span class="setting-chip-label">Time</span>
-                <span>{{ configStore.revealTime }} sec</span>
+                <span>{{ configStore.revealTime }} s</span>
               </span>
               <span
                 class="setting-chip"
