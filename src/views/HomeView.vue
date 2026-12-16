@@ -11,17 +11,22 @@
         <div class="content-wrapper">
           <div class="mode-section">
             <div class="classic-mode-buttons">
-              <SelectionTile
-                size="lg"
-                :btn-function="startClassic"
-                data-sfx="click"
-                icon-name="pixel:play-solid"
-                btn-text="PLAY NOW"
-                sub-title="Guess what it is as the drawing is revealed"
-                btn-color="var(--primary)"
-                :max-players="1"
-                :feature-badges="['~1 min per round', '5 random drawings']"
-              />
+            <SelectionTile
+              size="lg"
+              :btn-function="startClassic"
+              data-sfx="click"
+              icon-name="pixel:play-solid"
+              btn-text="PLAY NOW"
+              sub-title="Guess what it is as the drawing is revealed"
+              btn-color="var(--primary)"
+              :max-players="1"
+              :feature-badges="['~1 min per round', '5 random drawings']"
+            >
+              <template #visual>
+                <PlayNowDemo />
+              </template>
+            </SelectionTile>
+
                 <router-link to="/play-party" data-sfx="click" class="tile-link">
                   <SelectionTile
                     size="lg"
@@ -126,6 +131,7 @@ import QuickLinks from "@/components/page-ui/QuickLinks.vue";
 import { useDailyStore } from "@/stores/daily";
 import { useRouter } from "vue-router";
 import { useDailyCountDown } from "@/composables/useDailyCountDown";
+import PlayNowDemo from "@/components/page-ui/PlayNowDemo.vue";
 
 const channelStore = useChannelStore();
 const playerStore = usePlayerStore();
@@ -172,7 +178,7 @@ const startDaily = () => {
 };
 
 const startClassic = () => {
-  resetAndStartGame(createRounds(5));
+  resetAndStartGame(createRounds(10));
   playerStore.gameMode = "classic";
   router.push("/classic");
 };

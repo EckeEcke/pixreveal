@@ -1,3 +1,4 @@
+
 <template>
   <button
     class="neon-btn"
@@ -13,7 +14,9 @@
     <span v-if="isNew" class="new-badge">NEW</span>
 
     <div class="btn-content">
-      <Icon :icon="iconName || ''" class="btn-icon" />
+      <slot name="visual">
+        <Icon :icon="iconName || ''" class="btn-icon" />
+      </slot>
       <div class="content-column">
         <div class="text-wrapper">
           <span class="btn-text">{{ btnText }}</span>
@@ -90,7 +93,7 @@ const handleClick = (event: MouseEvent) => {
   --left-block-width: 12px;
   position: relative;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(12px);
   border-radius: 8px;
   border: none;
@@ -98,7 +101,6 @@ const handleClick = (event: MouseEvent) => {
   padding-left: calc(16px + var(--left-block-width));
   min-height: 136px;
   cursor: pointer;
-  overflow: hidden;
   transition: all 0.3s ease;
   display: flex;
   flex-direction: column;
@@ -108,6 +110,7 @@ const handleClick = (event: MouseEvent) => {
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     inset 0 -1px 0 rgba(0, 0, 0, 0.35),
     0 8px 24px rgba(0, 0, 0, 0.35);
+
   &::before {
     content: "";
     position: absolute;
@@ -116,7 +119,14 @@ const handleClick = (event: MouseEvent) => {
     height: 100%;
     width: var(--left-block-width);
     background-color: var(--btn-color);
+    opacity: 0.7;
+    transition: all 0.3s ease;
   }
+
+  &:hover::before {
+      opacity: 1;
+    }
+
   @media (min-width: 575px) {
     min-height: 160px;
   }
@@ -168,7 +178,7 @@ const handleClick = (event: MouseEvent) => {
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 16px;
+  gap: 18px;
   width: 100%;
 }
 
@@ -182,11 +192,13 @@ const handleClick = (event: MouseEvent) => {
   box-shadow:
     inset 0 0 10px rgba(0, 255, 255, 0.2);
   flex: 0 0 auto;
-  font-size: 32px;
+  font-size: 40px;
   color: var(--btn-color);
   padding: 8px;
   border: 1px solid var(--btn-color);
   border-radius: 8px;
+  transition: all 0.3s ease;
+  opacity: 0.7;
 }
 
 .content-column {
@@ -211,15 +223,17 @@ const handleClick = (event: MouseEvent) => {
   color: #fff;
   letter-spacing: 1px;
   text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+
   @media (min-width: 576px) {
     font-size: 18px;
   }
 }
 
 .sub-title {
-  color: #ffffff88;
+  color: #ffffffb0;
   font-size: 14px;
   font-family: var(--font-display);
+  line-height: 1.35;
 }
 
 .neon-btn:hover {
@@ -227,6 +241,9 @@ const handleClick = (event: MouseEvent) => {
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     0 0 20px color-mix(in srgb, var(--btn-color) 55%, transparent);
   animation: 0.3s light-float forwards ease-in-out;
+  .btn-icon {
+    opacity: 1;
+  }
 }
 
 .neon-btn:hover .glow-layer {
@@ -261,7 +278,7 @@ const handleClick = (event: MouseEvent) => {
 
 .player-info {
   color: var(--color-secondary);
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.3);
   padding: 4px 8px;
   border-radius: 8px;
   display: flex;
@@ -269,7 +286,7 @@ const handleClick = (event: MouseEvent) => {
   align-items: center;
   gap: 4px;
   min-width: 36px;
-  box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.4);
+  box-shadow: none;
 }
 
 .tooltip-badge {
@@ -344,12 +361,12 @@ const handleClick = (event: MouseEvent) => {
   min-width: 70px;
   text-align: left;
   color: var(--color-secondary);
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.3);
   padding: 4px 8px;
   border-radius: 8px;
   font-family: var(--font-display);
   font-size: 12px;
-  box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.4);
+  box-shadow: none;
 }
 
 .loading-overlay {
@@ -367,6 +384,7 @@ const handleClick = (event: MouseEvent) => {
   z-index: 2;
   flex-wrap: wrap;
   gap: 8px;
+
   @media (min-width: 1024px) {
     display: flex;
   }
@@ -392,7 +410,7 @@ const handleClick = (event: MouseEvent) => {
   }
 
   .neon-btn--lg .btn-icon {
-    font-size: 48px;
+    font-size: 54px;
     padding: 12px;
   }
 
