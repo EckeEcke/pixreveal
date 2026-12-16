@@ -63,7 +63,7 @@
               collaborate, and help players discover each other's projects.
             </p>
             <a
-              href="https://discord.gg/NuYwabjXUj"
+              href="https://discord.gg/g3d7MfpV8"
               target="_blank"
               rel="noopener noreferrer"
               class="btn-primary"

@@ -37,7 +37,7 @@
           <section class="community-box">
             <h2>Feedback or a bug?</h2>
             <p>Share your feedback and talk about PixReveal with other players.</p>
-            <a href="https://discord.gg/NuYwabjXUj" target="_blank" rel="noopener noreferrer">Join the Discord <span aria-hidden="true">↗</span></a>
+            <a href="https://discord.gg/g3d7MfpV8" target="_blank" rel="noopener noreferrer">Join the Discord <span aria-hidden="true">↗</span></a>
             <a href="https://www.reddit.com/r/pixreveal/" target="_blank" rel="noopener noreferrer">Visit r/pixreveal <span aria-hidden="true">↗</span></a>
           </section>
         </aside>

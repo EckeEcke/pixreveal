@@ -79,7 +79,7 @@
               <Icon icon="devicon:linkedin" aria-hidden="true" />
             </a>
             <a
-              href="https://discord.gg/NuYwabjXUj"
+              href="https://discord.gg/g3d7MfpV8"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Discord"
