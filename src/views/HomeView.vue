@@ -20,7 +20,7 @@
               sub-title="Guess what it is as the drawing is revealed"
               btn-color="var(--primary)"
               :max-players="1"
-              :feature-badges="['~1 min per round', 'Play 10 drawings']"
+              :feature-badges="['~1 min per round', '10 rounds']"
             >
               <template #visual>
                 <PlayNowDemo />
@@ -35,7 +35,7 @@
                     sub-title="Jackbox style party game for your group"
                     btn-color="var(--neon-yellow)"
                     :max-players="10"
-                    :feature-badges="['No app needed', 'Phones as controllers']"
+                    :feature-badges="['No app', 'Phone as controller']"
                   />
                 </router-link>
             </div>
@@ -48,6 +48,7 @@
                     btn-text="ONLINE MULTIPLAYER"
                     sub-title="Play online together from anywhere"
                     btn-color="var(--neon-cyan)"
+                    :feature-badges="['Private rooms', 'Join via link']"
                     :max-players="10"
                   />
                 </router-link>
@@ -70,7 +71,6 @@
                   btn-color="var(--neon-orange)"
                   :loading="isDailyPending"
                   :corner-text="timeLeft"
-                  :is-new="!dailyStore.hasPlayedToday"
                 />
               </div>
             </div>
@@ -91,6 +91,7 @@
                     btn-text="SINGLEPLAYER MODES"
                     sub-title="More ways to reveal. Gravity, Inspect, Classic & Survival"
                     btn-color="var(--neon-mint)"
+                    :feature-badges="['4 game modes', 'Instant start']"
                     :max-players="1"
                   />
                 </router-link>
@@ -100,6 +101,7 @@
                     btn-text="PIXEL ART EDITOR"
                     sub-title="Create your own drawing and submit it to PixReveal"
                     btn-color="var(--neon-pink)"
+                    :feature-badges="['Get your art into the game']"
                   />
                 </router-link>
               </div>
