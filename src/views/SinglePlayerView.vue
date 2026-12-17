@@ -234,8 +234,9 @@ h2 {
   margin-top: 16px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 10px;
-  background:
-    linear-gradient(115deg, rgba(30, 20, 35, 0.96), rgba(11, 14, 19, 0.96));
+  background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, .12), transparent 50%), linear-gradient(135deg, #20102ef2, #12091cfa);
+  -webkit-backdrop-filter: blur(12px);  
+  backdrop-filter: blur(12px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
   overflow: hidden;
 }
