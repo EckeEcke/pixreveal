@@ -65,7 +65,7 @@
                 btn-text="GRAVITY"
                 sub-title="Pixels dropping in from the top in Tetris style"
                 btn-color="var(--neon-mint)"
-                :feature-badges="['Bottom to Top', 'Left to Right']"
+                :feature-badges="['Bottom to Top', 'Tetris style']"
                 :max-players="1"
               />
               <SelectionTile
@@ -94,7 +94,7 @@
                 :max-players="1"
                 :high-score="survivalStore.highscore"
                 :highscore-possible="true"
-                :feature-badges="['Local Highscore', 'Time based']"
+                :feature-badges="['Local Highscore']"
               />
               <SelectionTile
                 size="lg"

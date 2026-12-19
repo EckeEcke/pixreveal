@@ -102,6 +102,7 @@
                     sub-title="Create your own drawing and submit it to PixReveal"
                     btn-color="var(--neon-pink)"
                     :feature-badges="['Get your art into the game']"
+                    :max-players="1"
                   />
                 </router-link>
               </div>

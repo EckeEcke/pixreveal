@@ -50,32 +50,34 @@
         </ol>
       </section>
 
-      <div v-if="groupedWinners.length" class="month-nav">
-        <ButtonSecondary
-          class="month-btn"
-          :disabled="currentMonthIndex >= groupedWinners.length - 1"
-          aria-label="Previous month"
-          data-sfx="click"
-          @clicked="currentMonthIndex++"
-        >
-          <Icon icon="pixel:angle-left-solid" />
-        </ButtonSecondary>
-        <label class="month-label">
-          <span class="sr-only">Choose month</span>
-          <select v-model="currentMonthIndex" aria-label="Choose month">
-            <option v-for="(group, index) in groupedWinners" :key="group.monthKey" :value="index">{{ group.label }}</option>
-          </select>
-        </label>
-        <ButtonSecondary
-          class="month-btn"
-          :disabled="currentMonthIndex <= 0"
-          aria-label="Next month"
-          data-sfx="click"
-          @clicked="currentMonthIndex--"
-        >
-          <Icon icon="pixel:angle-right-solid" />
-        </ButtonSecondary>
-      </div>
+      <section v-if="groupedWinners.length" class="months" aria-labelledby="months-heading">
+        <div class="months-header">
+          <div>
+            <p class="eyebrow">ALL CHAMPIONS</p>
+            <h2 id="months-heading">{{ currentGroup?.label }}</h2>
+          </div>
+          <div class="month-controls">
+            <ButtonSecondary
+              class="month-btn"
+              :disabled="currentMonthIndex >= groupedWinners.length - 1"
+              aria-label="Previous month"
+              data-sfx="click"
+              @clicked="currentMonthIndex++"
+            >
+              <Icon icon="pixel:angle-left-solid" />
+            </ButtonSecondary>
+            <ButtonSecondary
+              class="month-btn"
+              :disabled="currentMonthIndex <= 0"
+              aria-label="Next month"
+              data-sfx="click"
+              @clicked="currentMonthIndex--"
+            >
+              <Icon icon="pixel:angle-right-solid" />
+            </ButtonSecondary>
+          </div>
+        </div>
+      </section>
 
       <div v-if="currentGroup" class="player-grid">
         <div
@@ -83,9 +85,9 @@
           :key="entry.date"
           class="trophy-tile"
           :class="{ latest: isLatest(entry), own: isOwnWinner(entry) }"
-          :style="{ '--glow': glowColor(entry.winner.avatarIndex) }"
         >
-          <span v-if="isLatest(entry)" class="champion-label">CURRENT CHAMPION</span>
+          <span v-if="isLatest(entry)" class="tile-chip champion-label">CURRENT CHAMPION</span>
+          <span v-if="isOwnWinner(entry)" class="tile-chip you-label">YOU</span>
           <time class="day-badge" :datetime="entry.date" :title="fullDate(entry.date)">{{ dayNumber(entry.date) }}</time>
           <TopPlayerDisplay
             :name="entry.winner.name"
@@ -96,7 +98,6 @@
             :avatar-effect="entry.winner.avatarEffect"
             class="player-card"
           />
-          <span v-if="isOwnWinner(entry)" class="you-label">YOU</span>
         </div>
       </div>
 
@@ -157,7 +158,6 @@ const groupedWinners = computed(() => {
       const [year, month] = key.split("-").map(Number)
       const label = new Date(year, month - 1, 1)
         .toLocaleDateString("en-US", { month: "long", year: "numeric" })
-        .toUpperCase()
       return { monthKey: key, label, entries: groups[key] }
     })
 })
@@ -189,19 +189,6 @@ function dayNumber(date) {
           ? "rd"
           : "th"
   return `${day}${suffix}`
-}
-
-const glowPalette = [
-  "#ff4d94",
-  "#4dd2ff",
-  "#7dff4d",
-  "#ffd24d",
-  "#c04dff",
-  "#ff794d",
-]
-
-function glowColor(avatarIndex) {
-  return glowPalette[avatarIndex % glowPalette.length]
 }
 </script>
 
@@ -338,170 +325,90 @@ h1 {
   box-sizing: border-box;
 }
 
-.month-nav {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
+/* Monatsbereich */
+.months { width: 100%; box-sizing: border-box; padding-top: 36px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.months-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; }
+.months h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(22px, 2.5vw, 28px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  text-align: left;
+  text-transform: none;
+  text-shadow: none;
 }
-
-.month-label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  font-size: 18px;
-  font-weight: 900;
-  letter-spacing: 1px;
-  color: var(--neon-yellow, #ffd24d);
-  min-width: 200px;
-  text-align: center;
-}
-
-.month-icon {
-  font-size: 22px;
-}
-
+.month-controls { display: flex; align-items: center; gap: 8px; }
 .month-btn { flex-shrink: 0; }
-.month-nav :deep(.btn-secondary:disabled) {
+.month-controls :deep(.btn-secondary:disabled) {
   opacity: 0.3;
   cursor: default;
   transform: none;
 }
 
+.daily-link { margin-bottom: 32px; }
+.desc { max-width: 65ch; line-height: 1.6; margin-bottom: 20px; }
+
+/* Gewinner-Karten */
 .player-grid {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
-  margin-bottom: 32px;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 24px 16px;
+  margin-bottom: 8px;
 }
-
 .trophy-tile {
   position: relative;
-  border-radius: 8px;
-  background: linear-gradient(
-    160deg,
-    color-mix(in srgb, var(--glow) 14%, transparent) 0%,
-    transparent 70%
-  ),
-  rgba(255, 255, 255, 0.03);
-  box-shadow:
-    0 4px 12px rgba(0, 0, 0, 0.5),
-    inset 0 1px 1px rgba(255, 255, 255, 0.06);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.trophy-tile:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 8px 20px rgba(0, 0, 0, 0.6),
-    inset 0 1px 1px rgba(255, 255, 255, 0.08);
-}
-
-.trophy-tile.latest {
-}
-
-@keyframes pulse-glow {
-  0%,
-  100% {
-    background: linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--glow) 14%, transparent) 0%,
-      transparent 70%
-    ),
-    rgba(255, 255, 255, 0.03);
-  }
-  50% {
-    background: linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--glow) 30%, transparent) 0%,
-      transparent 75%
-    ),
-    rgba(255, 255, 255, 0.03);
-  }
-}
-
-.day-badge {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 2;
-  display: flex;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
   align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.trophy-tile.latest { border-color: var(--primary); }
+.trophy-tile.own { border-color: var(--neon-cyan); }
+.day-badge { color: rgba(255, 255, 255, 0.6); font-size: 13px; font-weight: 800; white-space: nowrap; }
+.tile-chip {
+  position: absolute;
+  top: -9px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+}
+.champion-label { left: 12px; background: var(--primary); color: #fff; }
+.you-label { right: 12px; background: var(--neon-cyan); color: #0d0a14; }
+.player-card { display: flex; flex-direction: row; align-items: center; gap: 12px; min-width: 0; padding: 0; background: none; }
+.player-card :deep(.avatar-container) { width: 52px; height: 52px; flex-shrink: 0; border-radius: 6px; }
+.player-card :deep(.player-pill) {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: center;
   gap: 4px;
-  min-width: 36px;
-  height: 26px;
-  background: rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(4px);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 0 7px;
-  border-radius: 6px;
-  white-space: nowrap;
 }
-
-.player-card {
-  background: transparent;
-  padding: 48px 0 24px;
-  border-radius: 8px;
-}
-
+.player-card :deep(.player-name) { min-width: 0; font-size: 14px; letter-spacing: 0; text-align: left; overflow-wrap: anywhere; }
+.player-card :deep(.player-score) { flex-shrink: 0; margin-left: 0; font-size: 14px; gap: 4px; }
+.player-card :deep(.score-divider) { display: none; }
 @media (max-width: 640px) {
-  .month-label {
-    font-size: 13px;
-    min-width: 140px;
-  }
-
-  .player-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .player-card {
-    padding: 16px 0;
-  }
-
-  .day-badge {
-    top: 8px;
-    right: 8px;
-    min-width: 32px;
-    height: 22px;
-    font-size: 11px;
-    padding: 0 6px;
-  }
-}
-
-.daily-link { margin-bottom: 32px; }
-.desc { max-width: 65ch; line-height: 1.6; margin-bottom: 20px; }
-.month-nav { width: 100%; box-sizing: border-box; padding-top: 36px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
-.month-label { position: relative; min-width: 0; }
-.month-label select { appearance: none; max-width: 100%; min-width: 0; background: #0d0a14; color: inherit; font: inherit; border: 1px solid var(--border-color); border-radius: 4px; padding: 10px 12px; text-align: center; text-align-last: center; cursor: pointer; }
-.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.trophy-tile.latest { outline: 1px solid var(--neon-yellow); }
-.champion-label { position: absolute; top: 12px; left: 12px; font-size: 10px; font-weight: 900; color: var(--neon-yellow); }
-.you-label { display: block; text-align: center; font-size: 11px; font-weight: 900; color: var(--neon-cyan); margin: 0 0 12px; }
-.own { border: 1px solid var(--neon-cyan); }
-.player-card :deep(.player-pill) { min-width: 0; box-sizing: border-box; }
-.player-card :deep(.player-score) { flex-shrink: 0; }
-@media (max-width: 640px) {
- .card { padding: 20px 16px; }
- .month-nav { gap: 8px; }
- .month-label { flex: 1; }
- .month-label select { width: 100%; font-size: 11px; padding-inline: 4px; }
- .trophy-tile { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 12px; padding: 14px 12px; }
- .champion-label { position: static; grid-column: 1 / -1; }
- .day-badge { position: static; min-width: 0; padding: 0; height: auto; background: none; border: 0; font-size: 12px; }
- .player-card { flex-direction: row; gap: 12px; padding: 0; }
- .player-card :deep(.avatar-container) { width: 44px; height: 44px; border-radius: 6px; }
- .player-card :deep(.player-pill) { flex: 1; max-width: none; padding: 0; border: 0; background: none; box-shadow: none; justify-content: flex-start; gap: 8px; }
- .player-card :deep(.player-name) { font-size: 13px; letter-spacing: 0; }
- .player-card :deep(.player-score) { margin-left: auto; font-size: 14px; gap: 4px; }
- .player-card :deep(.score-divider) { display: none; }
- .trophy-tile .you-label { grid-column: 2; margin: 0; text-align: left; }
+  .card { padding: 20px 16px; }
+  .months-header { align-items: flex-start; }
+  .trophy-tile { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 12px; }
+  .day-badge { font-size: 12px; }
+  .player-card :deep(.avatar-container) { width: 44px; height: 44px; }
 }
 
 .card, .back-btn-wrapper { max-width: 1100px; }
