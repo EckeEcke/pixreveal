@@ -6,7 +6,7 @@
 
     <header class="manual-header">
       <p class="eyebrow">PIXREVEAL MANUAL</p>
-      <h2 id="manual-title">HOW TO PLAY</h2>
+      <h2 id="manual-title" class="heading">How to <span>Play</span></h2>
       <p class="manual-description">PixReveal is a free browser party game about guessing pixel art. Play solo or with friends, with no download needed.</p>
     </header>
 
@@ -134,10 +134,11 @@ const modes = [
   border-radius: 8px;
 }
 
-.manual-header { padding-right: 24px; }
-.eyebrow { margin: 0 0 6px; color: var(--primary); font-size: 12px; font-weight: 800; letter-spacing: 1px; }
-.manual-header h2 { margin: 0; font-family: inherit; font-size: 28px; font-weight: 900; line-height: 1.2; text-align: left; text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6); }
-.manual-description { margin: 16px 0 0; max-width: 60ch; color: rgba(255, 255, 255, 0.8); }
+.manual-header { padding-right: 24px; min-width: 0; }
+.eyebrow { margin: 0 0 6px; color: var(--primary); font-size: 10px; font-weight: 800; letter-spacing: 0.12em; line-height: 1.5; text-transform: uppercase; }
+.heading { margin: 0; color: #fff; font-family: var(--font-display), sans-serif; font-size: clamp(28px, 3.8vw, 42px); font-weight: 900; line-height: 1.12; letter-spacing: -0.035em; text-align: left; text-transform: none; text-shadow: none; }
+.heading > span { color: var(--primary); }
+.manual-description { margin: 16px 0 0; max-width: 60ch; color: rgba(255, 255, 255, 0.76); font-size: 16px; line-height: 1.6; }
 .manual-nav { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 24px 0 32px; padding-bottom: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
 .manual-nav a { display: inline-flex; align-items: center; min-height: 40px; font-size: 13px; text-decoration: none; color: rgba(255, 255, 255, 0.75); }
 .manual-nav a:hover { color: var(--primary); }
@@ -172,7 +173,6 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 4px; border: 1px soli
 
 @media (min-width: 600px) {
   .setup-card.manual { padding: 40px 32px 32px; }
-  .manual-header h2 { font-size: 32px; }
   .modes-grid, .multiplayer-grid, .extras-grid, .settings-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 32px; }
   .mode-guide { padding: 20px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px; background: rgba(255, 255, 255, 0.025); }
   .mode-guide--daily { grid-column: 1 / -1; }
