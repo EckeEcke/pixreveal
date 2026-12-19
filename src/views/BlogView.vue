@@ -1,8 +1,13 @@
 <template>
   <ContentPage>
     <main aria-labelledby="blog-heading">
-      <h1 id="blog-heading" class="logo">BLOG</h1>
-      <div class="subline">PixReveal Updates</div>
+      <header class="page-header">
+        <p class="eyebrow">DEVLOG &amp; NEWS</p>
+        <h1 id="blog-heading" class="heading">PixReveal <span>Blog</span></h1>
+        <p class="subheadline">
+          Features, patch notes, and multiplayer announcements from PixReveal.
+        </p>
+      </header>
 
       <div class="blog-layout">
         <aside class="blog-sidebar" aria-label="Browse blog updates">
@@ -61,28 +66,28 @@
 </template>
 
 <script setup lang="ts">
-import ContentPage from "@/components/page-layout/ContentPage.vue";
-import JsonLd from "@/components/page-ui/JsonLd";
-import { blogPosts } from "@/data/blogPosts";
-import type { BlogPost } from "@/data/blogPosts";
+import ContentPage from "@/components/page-layout/ContentPage.vue"
+import JsonLd from "@/components/page-ui/JsonLd"
+import { blogPosts } from "@/data/blogPosts"
+import type { BlogPost } from "@/data/blogPosts"
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
-});
+})
 const monthFormatter = new Intl.DateTimeFormat("en-US", {
   month: "long", year: "numeric", timeZone: "UTC",
-});
-const formatDate = (date: string) => dateFormatter.format(new Date(`${date}T00:00:00Z`));
-const latestPosts = blogPosts.slice(0, 4);
-const months: { id: string; label: string; posts: BlogPost[] }[] = [];
+})
+const formatDate = (date: string) => dateFormatter.format(new Date(`${date}T00:00:00Z`))
+const latestPosts = blogPosts.slice(0, 4)
+const months: { id: string; label: string; posts: BlogPost[] }[] = []
 for (const post of blogPosts) {
-  const id = `updates-${post.date.slice(0, 7)}`;
-  let month = months.find(group => group.id === id);
+  const id = `updates-${post.date.slice(0, 7)}`
+  let month = months.find(group => group.id === id)
   if (!month) {
-    month = { id, label: monthFormatter.format(new Date(`${post.date}T00:00:00Z`)), posts: [] };
-    months.push(month);
+    month = { id, label: monthFormatter.format(new Date(`${post.date}T00:00:00Z`)), posts: [] }
+    months.push(month)
   }
-  month.posts.push(post);
+  month.posts.push(post)
 }
 
 const blogSchema = {
@@ -99,22 +104,47 @@ const blogSchema = {
     url: `https://www.pixreveal.com/blog#${post.id}`,
     author: { "@type": "Person", name: "Christian Eckardt", url: "https://www.pixreveal.com/about" },
   })),
-};
+}
 </script>
 
 <style scoped>
-.logo {
-  font-family: inherit;
-  text-align: start;
-  margin-bottom: 4px;
-  font-weight: 900;
-  font-size: 32px;
-  text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+.page-header {
+  min-width: 0;
 }
 
-.subline {
+.eyebrow {
+  margin: 0 0 6px;
   color: var(--primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
   text-transform: uppercase;
+}
+
+.heading {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-align: left;
+  text-transform: none;
+  text-shadow: none;
+}
+
+.heading > span {
+  color: var(--primary);
+}
+
+.subheadline {
+  max-width: 56ch;
+  margin: 14px 0 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .blog-layout {

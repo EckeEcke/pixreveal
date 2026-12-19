@@ -1,21 +1,20 @@
 <template>
   <ContentPage>
-    <h1 class="logo">ABOUT</h1>
-    <div class="subline">PIXREVEAL</div>
+    <header class="page-header">
+      <p class="eyebrow">SOLO INDIE PROJECT</p>
+      <h1 class="heading">About <span>PixReveal</span></h1>
+      <p class="subheadline">
+        PixReveal is a web-based guessing game built for local party nights. It
+        works as a free Jackbox alternative: you host the game on a big screen
+        and everyone uses their smartphones as controllers to smash the buzzer.
+        The goal is simple: be the fastest to identify the pixel art masterpiece
+        as it reveals itself piece by piece. Use powerups to sabotage your
+        friends and gain the upper hand.
+      </p>
+    </header>
 
     <main class="about-layout">
       <div class="about-copy">
-        <section class="about-section">
-          <p>
-            PixReveal is a web-based guessing game built for local party nights. It
-            works as a free Jackbox alternative: you host the game on a big screen
-            and everyone uses their smartphones as controllers to smash the buzzer.
-            The goal is simple: be the fastest to identify the pixel art masterpiece
-            as it reveals itself piece by piece. Use powerups to sabotage your
-            friends and gain the upper hand.
-          </p>
-        </section>
-
         <section class="about-section">
           <p>
             When you are not playing with friends in multiplayer, you can dive into
@@ -127,24 +126,49 @@
 </template>
 
 <script setup>
-import { Icon } from "@iconify/vue";
-import ContentPage from "@/components/page-layout/ContentPage.vue";
+import { Icon } from "@iconify/vue"
+import ContentPage from "@/components/page-layout/ContentPage.vue"
 </script>
 
 <style scoped>
-.logo {
-  font-family: inherit;
-  text-align: start;
-  margin-bottom: 4px;
-  font-weight: 900;
-  font-size: 32px;
-  text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+.page-header {
+  min-width: 0;
+  margin-bottom: 32px;
 }
 
-.subline {
+.eyebrow {
+  margin: 0 0 6px;
   color: var(--primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
   text-transform: uppercase;
-  margin-bottom: 32px;
+}
+
+.heading {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-align: left;
+  text-transform: none;
+  text-shadow: none;
+}
+
+.heading > span {
+  color: var(--primary);
+}
+
+.subheadline {
+  max-width: 70ch;
+  margin: 16px 0 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .about-layout {

@@ -1,19 +1,19 @@
 <template>
   <main class="page">
     <ContentPage>
-      <h1 class="logo">
-        FEATURED PARTNERS
-      </h1>
-      <div class="subline">RECOMMENDED GAMING PLATFORMS</div>
+      <header class="page-header">
+        <p class="eyebrow">FRIENDS OF PIXREVEAL</p>
+        <h1 class="heading">Featured <span>Partners</span></h1>
+        <p class="subheadline">
+          Gaming is always better together. As a solo developer, I love teaming up
+          with other awesome indie multiplayer platforms, community hubs, and
+          browser game creators to help you discover fresh party games and elevate
+          your game nights.
+        </p>
+      </header>
 
       <div class="partners-layout">
         <section class="partners-section">
-          <p class="party-desc partners-intro">
-            Gaming is always better together. As a solo developer, I love teaming up
-            with other awesome indie multiplayer platforms, community hubs, and
-            browser game creators to help you discover fresh party games and elevate
-            your game nights.
-          </p>
           <h2>My Featured Partners</h2>
           <div class="partners-grid">
             <div
@@ -89,14 +89,13 @@
           </nav>
         </aside>
       </div>
-
     </ContentPage>
   </main>
 </template>
 
 <script setup lang="ts">
-import ContentPage from "@/components/page-layout/ContentPage.vue";
-import { Icon } from "@iconify/vue";
+import ContentPage from "@/components/page-layout/ContentPage.vue"
+import { Icon } from "@iconify/vue"
 
 const partners = [
   {
@@ -183,22 +182,47 @@ const partners = [
       },
     ],
   },
-];
+]
 </script>
 
 <style scoped>
-.logo {
-  font-family: inherit;
-  text-align: start;
-  margin-bottom: 4px;
-  font-weight: 900;
-  font-size: 32px;
-  text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
+.page-header {
+  min-width: 0;
 }
 
-.subline {
+.eyebrow {
+  margin: 0 0 6px;
   color: var(--primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
   text-transform: uppercase;
+}
+
+.heading {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-align: left;
+  text-transform: none;
+  text-shadow: none;
+}
+
+.heading > span {
+  color: var(--primary);
+}
+
+.subheadline {
+  max-width: 70ch;
+  margin: 16px 0 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 16px;
+  line-height: 1.6;
 }
 
 .page {
@@ -209,7 +233,7 @@ const partners = [
 .partners-layout {
   display: grid;
   gap: 32px;
-  margin-top: 24px;
+  margin-top: 32px;
 }
 
 .partners-section,
@@ -240,11 +264,6 @@ h2 {
 .party-desc {
   margin: 16px 0;
   line-height: 1.6;
-}
-
-.partners-intro {
-  max-width: 70ch;
-  margin: 0 0 32px;
 }
 
 .partners-section {
@@ -391,7 +410,6 @@ h2 {
   transform: translateY(-4px) scale(1.05);
 }
 
-/* Discord button: styles taken over from ButtonLinkPrimary */
 .btn-primary {
   display: flex;
   place-items: center;

@@ -1,19 +1,21 @@
 <template>
   <main class="page">
     <ContentPage>
-      <h1>
-        <span class="pre-headline">QUESTIONS & ANSWERS</span>
-        <br />
-        PIXREVEAL
-      </h1>
+      <header class="page-header">
+        <p class="eyebrow">QUESTIONS &amp; ANSWERS</p>
+        <h1 class="heading">PixReveal <span>FAQ</span></h1>
+        <p class="subheadline">
+          Everything you need to know about modes, multiplayer, moderation, and local saves.
+        </p>
+      </header>
       <FAQComponent :items="generalFaqs" two-columns />
     </ContentPage>
   </main>
 </template>
 
 <script setup lang="ts">
-import ContentPage from "@/components/page-layout/ContentPage.vue";
-import FAQComponent from "@/components/page-ui/FAQComponent.vue";
+import ContentPage from "@/components/page-layout/ContentPage.vue"
+import FAQComponent from "@/components/page-ui/FAQComponent.vue"
 
 const generalFaqs = [
   {
@@ -44,7 +46,7 @@ const generalFaqs = [
   {
     question: "I am not into anime or gaming. Can I still play the game?",
     answer:
-    "Yes, PixReveal is customizable. Just choose General as drawing mix. General includes Objects & People, Nature and Food. Nerdy mix contains Movies & TV, Anime & Cartoons and Gaming. Mixed includes all drawings.",
+      "Yes, PixReveal is customizable. Just choose General as drawing mix. General includes Objects & People, Nature and Food. Nerdy mix contains Movies & TV, Anime & Cartoons and Gaming. Mixed includes all drawings.",
   },
   {
     question: "Can I play PixReveal via keyboard?",
@@ -71,23 +73,52 @@ const generalFaqs = [
     answer:
       "No, a registration system does not exist. You can host rooms, play solo, join games, and submit your final scores to the global leaderboard instantly without ever needing an account. Achievements and unlockables are saved exclusively in your browser.",
   },
-];
+]
 </script>
 
 <style scoped>
-h1 {
-  font-family: inherit;
-  text-align: left;
-}
-
-.pre-headline {
-  font-size: 16px;
-  color: var(--primary);
-}
-
 .page {
   width: 100%;
   box-sizing: border-box;
 }
 
+.page-header {
+  min-width: 0;
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.heading {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-align: left;
+  text-transform: none;
+  text-shadow: none;
+}
+
+.heading > span {
+  color: var(--primary);
+}
+
+.subheadline {
+  max-width: 48ch;
+  margin: 14px 0 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 15px;
+  line-height: 1.6;
+}
 </style>
