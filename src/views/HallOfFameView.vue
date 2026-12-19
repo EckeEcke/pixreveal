@@ -8,16 +8,13 @@
     <div class="card">
       <header class="hall-header">
       <div>
-      <h1 class="logo">
-        HALL OF <span>FAME</span>
-      </h1>
-      <p class="subline">
-        <Icon icon="pixel:sparkles" /> All winners of Daily Challenge
-        <Icon icon="pixel:sparkles" />
-      </p>
+      <p class="eyebrow">ALL DAILY CHALLENGE WINNERS</p>
+      <h1 class="headline">Hall of <span>Fame</span></h1>
       <p class="desc">A place for every Daily Challenge champion. Set today's highest score to join them.</p>
+      <div class="header-actions">
+        <ButtonLinkPrimary :link="dailyStore.hasPlayedToday ? '/rankings-daily' : '/daily'" class="daily-link">{{ dailyStore.hasPlayedToday ? "Today's results" : "Play today's Daily" }}</ButtonLinkPrimary>
       </div>
-      <ButtonLinkPrimary :link="dailyStore.hasPlayedToday ? '/rankings-daily' : '/daily'" class="daily-link">{{ dailyStore.hasPlayedToday ? "Today's results" : "Play today's Daily" }}</ButtonLinkPrimary>
+      </div>
       </header>
 
       <div v-if="dailyStore.isLoading && !winners.length" class="hall-status" role="status">
@@ -30,9 +27,11 @@
         </ButtonSecondary>
       </div>
 
-      <section v-if="topChampions.length" class="top-champions" aria-labelledby="top-champions-heading">
-        <h2 id="top-champions-heading">MOST DAILY WINS</h2>
-        <ol class="champions-grid">
+      <section v-if="winners.length" class="top-champions" aria-labelledby="top-champions-heading">
+        <p class="eyebrow">LAST {{ TOP_RANGE_DAYS }} DAYS</p>
+        <h2 id="top-champions-heading">Most Daily Wins</h2>
+        <p v-if="!topChampions.length" class="top-empty">No Daily wins in the last {{ TOP_RANGE_DAYS }} days. Be the next champion!</p>
+        <ol v-else class="champions-grid">
           <li v-for="(champion, index) in topChampions" :key="champion.profileId" class="champion-entry" :class="`champion-place-${index + 1}`">
             <div class="champion-standing">
               <PositionInfo :position="index + 1" />
@@ -52,30 +51,30 @@
       </section>
 
       <div v-if="groupedWinners.length" class="month-nav">
-        <button
-          class="pagination-btn"
+        <ButtonSecondary
+          class="month-btn"
           :disabled="currentMonthIndex >= groupedWinners.length - 1"
           aria-label="Previous month"
-          @click="currentMonthIndex++"
           data-sfx="click"
+          @clicked="currentMonthIndex++"
         >
           <Icon icon="pixel:angle-left-solid" />
-        </button>
+        </ButtonSecondary>
         <label class="month-label">
           <span class="sr-only">Choose month</span>
           <select v-model="currentMonthIndex" aria-label="Choose month">
             <option v-for="(group, index) in groupedWinners" :key="group.monthKey" :value="index">{{ group.label }}</option>
           </select>
         </label>
-        <button
-          class="pagination-btn"
+        <ButtonSecondary
+          class="month-btn"
           :disabled="currentMonthIndex <= 0"
           aria-label="Next month"
-          @click="currentMonthIndex--"
           data-sfx="click"
+          @clicked="currentMonthIndex--"
         >
           <Icon icon="pixel:angle-right-solid" />
-        </button>
+        </ButtonSecondary>
       </div>
 
       <div v-if="currentGroup" class="player-grid">
@@ -127,7 +126,14 @@ const isOwnWinner = entry => {
 }
 
 const winners = computed(() => dailyStore.winners.filter(entry => entry.winner).slice().sort((a, b) => b.date.localeCompare(a.date)))
-const topChampions = computed(() => getTopChampions(winners.value))
+
+// Top 3 zählt nur die letzten 30 Tage (UTC-Tage wie bei der Daily Challenge)
+const TOP_RANGE_DAYS = 30
+const rangeStart = computed(() =>
+  new Date(Date.now() - TOP_RANGE_DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+)
+const recentWinners = computed(() => winners.value.filter(entry => entry.date >= rangeStart.value))
+const topChampions = computed(() => getTopChampions(recentWinners.value))
 
 const groupedWinners = computed(() => {
   const groups = {}
@@ -205,16 +211,22 @@ function glowColor(avatarIndex) {
 .top-champions {
   width: 100%;
   box-sizing: border-box;
-  padding: 24px;
-  margin-bottom: 56px;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.2);
+  padding-top: 32px;
+  margin-bottom: 36px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 .top-champions h2 {
-  margin: 0 0 24px;
-  font-size: 14px;
+  margin: 0 0 28px;
+  color: #fff;
+  font-size: clamp(22px, 2.5vw, 28px);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
   text-align: left;
+  text-transform: none;
+  text-shadow: none;
 }
+.top-empty { margin: 0; font-size: 13px; line-height: 1.5; text-align: center; }
 .champions-grid {
   list-style: none;
   padding: 0;
@@ -263,8 +275,7 @@ function glowColor(avatarIndex) {
 .champion-wins span { font-size: 10px; font-weight: 700; letter-spacing: .04em; }
 .champion-place-1 .champion-wins strong { font-size: 40px; }
 @media (max-width: 700px) {
-  .top-champions { padding: 16px 12px; }
-  .top-champions h2 { margin-bottom: 16px; font-size: 13px; }
+  .top-champions h2 { margin-bottom: 20px; }
   .champions-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .champion-entry { grid-column: auto; grid-row: auto; margin: 0; padding: 14px 12px; display: grid; grid-template-columns: 34px minmax(0, 1fr) max-content; gap: 8px; column-gap: 12px; align-items: center; }
   .champion-standing { flex-direction: column; gap: 6px; }
@@ -296,16 +307,6 @@ main {
   width: 100%;
   max-width: 1280px;
   margin-bottom: 16px;
-}
-
-.subline {
-  margin-bottom: 16px;
-  display: flex;
-  place-items: center;
-  gap: 8px;
-  text-align: center;
-  color: var(--neon-yellow);
-  font-weight: 700;
 }
 
 .desc {
@@ -362,28 +363,11 @@ h1 {
   font-size: 22px;
 }
 
-.pagination-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  background: rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-  color: #fff;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.pagination-btn:hover:not(:disabled) {
-  background: var(--primary);
-  border-color: var(--neon-primary);
-}
-
-.pagination-btn:disabled {
+.month-btn { flex-shrink: 0; }
+.month-nav :deep(.btn-secondary:disabled) {
   opacity: 0.3;
-  cursor: not-allowed;
+  cursor: default;
+  transform: none;
 }
 
 .player-grid {
@@ -493,7 +477,7 @@ h1 {
 
 .daily-link { margin-bottom: 32px; }
 .desc { max-width: 65ch; line-height: 1.6; margin-bottom: 20px; }
-.month-nav { width: 100%; }
+.month-nav { width: 100%; box-sizing: border-box; padding-top: 36px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 .month-label { position: relative; min-width: 0; }
 .month-label select { appearance: none; max-width: 100%; min-width: 0; background: #0d0a14; color: inherit; font: inherit; border: 1px solid var(--border-color); border-radius: 4px; padding: 10px 12px; text-align: center; text-align-last: center; cursor: pointer; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -506,7 +490,6 @@ h1 {
 @media (max-width: 640px) {
  .card { padding: 20px 16px; }
  .month-nav { gap: 8px; }
- .pagination-btn { flex-shrink: 0; }
  .month-label { flex: 1; }
  .month-label select { width: 100%; font-size: 11px; padding-inline: 4px; }
  .trophy-tile { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 12px; padding: 14px 12px; }
@@ -524,10 +507,22 @@ h1 {
 .card, .back-btn-wrapper { max-width: 1100px; }
 .hall-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 32px; width: 100%; }
 .hall-header > div { min-width: 0; }
-.hall-header .logo { margin: 0 0 12px; font-size: 28px; text-align: left; }
-.hall-header .subline { margin: 0 0 8px; font-size: 13px; }
+.eyebrow { margin: 0 0 6px; color: var(--primary); font-size: 11px; font-weight: 800; line-height: 1.5; letter-spacing: 0.12em; text-align: left; }
+.hall-header .headline {
+  margin: 0 0 12px;
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-align: left;
+  text-transform: none;
+  text-shadow: none;
+}
+.hall-header .headline > span { color: var(--primary); }
 .hall-header .desc { margin: 0; text-align: left; font-size: 13px; }
-.hall-header .daily-link { margin: 0; flex-shrink: 0; }
+.hall-header .header-actions { display: flex; margin-top: 20px; }
+.hall-header .daily-link { margin: 0; }
 @media (max-width: 800px) { .hall-header { align-items: flex-start; flex-direction: column; gap: 16px; } }
-@media (max-width: 640px) { .hall-header .logo { font-size: 24px; } .hall-header .subline { font-size: 12px; } }
 </style>
