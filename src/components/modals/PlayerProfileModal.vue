@@ -10,14 +10,24 @@
       <Icon icon="pixel:window-close-solid" />
     </button>
 
-    <h2>PLAYER PROFILE</h2>
+    <header class="profile-header">
+      <p class="eyebrow">YOUR PLAYER</p>
+      <h2 class="profile-title">Player <span>Profile</span></h2>
+    </header>
 
     <div class="profile-identity">
       <span class="avatar-image" :class="playerStore.playerAvatarEffect" :style="avatarStyle" aria-hidden="true" />
-      <div class="player-copy">
-        <span class="eyebrow">CURRENT PLAYER</span>
-        <strong :class="nameEffectClass">{{ playerStore.playerName || "MYSTERY PLAYER" }}</strong>
-      </div>
+      <strong class="player-name" :class="nameEffectClass">{{ playerStore.playerName || "MYSTERY PLAYER" }}</strong>
+      <button
+        class="edit-btn"
+        type="button"
+        data-sfx="click"
+        aria-label="Edit player"
+        @click="emit('edit')"
+      >
+        <Icon icon="pixel:edit-solid" aria-hidden="true" />
+        <span>EDIT</span>
+      </button>
     </div>
 
     <button
@@ -53,7 +63,7 @@
           </span>
           <span v-else>Enjoy your avatars and effects</span>
         </span>
-        <Icon icon="pixel:chevron-right" class="progress-chevron" aria-hidden="true" />
+        <Icon icon="pixel:chevron-right" class="row-chevron" aria-hidden="true" />
       </span>
       <span
         class="progress-track"
@@ -70,32 +80,25 @@
 
     <div class="profile-actions">
       <button
-        class="edit-action"
-        type="button"
-        data-sfx="click"
-        @click="emit('edit')"
-      >
-        <Icon icon="pixel:edit-solid" class="edit-icon" />
-        <span>EDIT PLAYER</span>
-      </button>
-      <button
-        class="achievement-action"
+        class="action-row"
         type="button"
         data-sfx="click"
         @click="emit('achievements')"
       >
-        <Icon icon="pixel:trophy-solid" class="achievement-icon" />
+        <Icon icon="pixel:trophy-solid" class="action-icon action-icon--achievements" aria-hidden="true" />
         <span>ACHIEVEMENTS</span>
         <strong>{{ achievementsStore.unlockedCount }} / {{ ACHIEVEMENTS.length }}</strong>
+        <Icon icon="pixel:chevron-right" class="row-chevron" aria-hidden="true" />
       </button>
       <button
-        class="unlockables-action"
+        class="action-row"
         type="button"
         data-sfx="click"
         @click="emit('unlockables')"
       >
-        <Icon icon="pixel:lock-alt-solid" class="unlockables-icon" />
+        <Icon icon="pixel:lock-alt-solid" class="action-icon action-icon--unlockables" aria-hidden="true" />
         <span>UNLOCKABLES</span>
+        <Icon icon="pixel:chevron-right" class="row-chevron" aria-hidden="true" />
       </button>
     </div>
   </ModalWrapper>
@@ -149,40 +152,56 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.profile-header {
+  margin-bottom: 18px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.profile-title {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(24px, 6vw, 30px);
+  font-weight: 900;
+  line-height: 1.1;
+  text-shadow: none;
+  text-transform: none;
+}
+
+.profile-title span {
+  color: var(--primary);
+}
+
 .profile-identity {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 18px;
+  gap: 16px;
+  padding: 14px;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.04);
 }
 
 .avatar-image {
   display: block;
-  flex: 0 0 72px;
-  width: 72px;
-  height: 72px;
+  flex: 0 0 64px;
+  width: 64px;
+  height: 64px;
   border-radius: 6px;
   background-color: #20232b;
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
 
-.player-copy {
-  display: grid;
-  gap: 6px;
+.player-name {
+  flex: 1 1 0;
   min-width: 0;
-}
-
-.eyebrow {
-  color: var(--primary);
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.player-copy strong {
   overflow-wrap: anywhere;
   color: #fff;
   font-family: var(--font-display), sans-serif;
@@ -190,35 +209,59 @@ onMounted(() => {
   text-transform: uppercase;
 }
 
-.profile-actions {
-  display: grid;
-  gap: 10px;
-  margin-top: 14px;
+.edit-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-display), sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.edit-btn:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.edit-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 .unlock-progress {
   display: grid;
   width: 100%;
   gap: 14px;
-  margin-top: 14px;
-  padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 8px;
-  background: linear-gradient(125deg, color-mix(in srgb, var(--primary) 6%, transparent), transparent);
+  background: rgba(255, 255, 255, 0.04);
   color: #fff;
   font-family: var(--font-display), sans-serif;
   text-align: left;
+  cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s;
 }
 
 .unlock-progress:hover {
-  border-color: var(--primary);
-  background-color: color-mix(in srgb, var(--primary) 4%, transparent);
+  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.09);
 }
 
 .unlock-progress:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
 .progress-heading {
@@ -226,15 +269,15 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.55);
   font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
 }
 
 .progress-heading strong {
   flex-shrink: 0;
-  color: var(--primary);
+  color: #fff;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   letter-spacing: normal;
@@ -290,21 +333,21 @@ onMounted(() => {
 }
 
 .reward-copy > span {
-  color: var(--primary);
+  color: rgba(255, 255, 255, 0.6);
   font-size: 11px;
   line-height: 1.4;
 }
 
-.progress-chevron {
+.row-chevron {
   flex-shrink: 0;
-  color: var(--primary);
+  color: rgba(255, 255, 255, 0.4);
   font-size: 18px;
 }
 
 .progress-track {
   display: block;
   overflow: hidden;
-  height: 12px;
+  height: 8px;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.4);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
@@ -315,26 +358,34 @@ onMounted(() => {
   height: 100%;
   border-radius: inherit;
   background: var(--primary);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--primary) 25%, transparent);
   transition: width 0.6s ease;
 }
 
+.unlock-progress--complete {
+  border-color: color-mix(in srgb, var(--neon-mint) 45%, transparent);
+}
+
+.unlock-progress--complete .progress-heading,
 .unlock-progress--complete .progress-heading strong,
 .unlock-progress--complete .reward-copy > span {
   color: var(--neon-mint);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .progress-fill {
-    transition: none;
-  }
+.unlock-progress--complete .progress-fill {
+  background: var(--neon-mint);
 }
 
-.profile-actions button {
+.profile-actions {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.action-row {
   display: flex;
   align-items: center;
   min-height: 48px;
-  gap: 10px;
+  gap: 12px;
   padding: 12px 14px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 8px;
@@ -344,30 +395,67 @@ onMounted(() => {
   font-size: 13px;
   font-weight: 700;
   text-align: left;
-  transition: 0.2s all;
   cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
 }
 
-.profile-actions button:hover {
+.action-row:hover {
   border-color: rgba(255, 255, 255, 0.25);
   background: rgba(255, 255, 255, 0.09);
 }
 
-.edit-icon {
-  color: var(--primary);
+.action-row:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 
-.achievement-icon {
+.action-icon {
+  flex-shrink: 0;
+  font-size: 20px;
+}
+
+.action-icon--achievements {
   color: var(--neon-yellow, #ffe34d);
 }
 
-.unlockables-icon {
+.action-icon--unlockables {
   color: var(--neon-cyan);
 }
 
-.achievement-action strong {
-  margin-left: auto;
+.action-row > span {
+  flex: 1;
+}
+
+.action-row > strong {
   color: #fff;
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .avatar-image {
+    flex-basis: 56px;
+    width: 56px;
+    height: 56px;
+  }
+
+  .player-name {
+    font-size: 17px;
+  }
+
+  .edit-btn span {
+    display: none;
+  }
+
+  .edit-btn {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill {
+    transition: none;
+  }
 }
 </style>
