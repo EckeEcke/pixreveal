@@ -1,12 +1,14 @@
 <template>
   <ContentPage>
     <article class="privacy-content">
-      <p class="eyebrow">PRIVACY</p>
-      <h1>DATA PROTECTION</h1>
-      <p class="lead">
-        This information explains how PixReveal processes data when you use
-        Stream Mode, including Twitch chat integration and the YouTube chat connection.
-      </p>
+      <header class="page-header">
+        <p class="eyebrow">STREAM MODE &amp; GDPR</p>
+        <h1 class="heading">Privacy <span>Policy</span></h1>
+        <p class="lead">
+          This information explains how PixReveal processes data when you use
+          Stream Mode, including Twitch chat integration and the YouTube chat connection.
+        </p>
+      </header>
 
       <div class="privacy-sections">
         <section>
@@ -29,7 +31,7 @@
         </section>
 
         <section>
-          <h2>3. YouTube OAuth & Limited Use Disclosure</h2>
+          <h2>3. YouTube OAuth &amp; Limited Use Disclosure</h2>
           <p>
             YouTube Stream Mode uses Google OAuth 2.0 with PKCE. When you sign
             in, Google authenticates your account and asks for permission to
@@ -122,7 +124,7 @@
 </template>
 
 <script setup lang="ts">
-import ContentPage from "@/components/page-layout/ContentPage.vue";
+import ContentPage from "@/components/page-layout/ContentPage.vue"
 </script>
 
 <style scoped>
@@ -130,24 +132,44 @@ import ContentPage from "@/components/page-layout/ContentPage.vue";
   width: 100%;
 }
 
-.eyebrow {
-  margin: 32px 0 8px;
-  color: var(--primary);
-  font-weight: 800;
-  letter-spacing: 2px;
+.page-header {
+  min-width: 0;
+  margin-bottom: 32px;
 }
 
-h1 {
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.heading {
   margin: 0;
-  font-family: inherit;
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
   text-align: left;
+  text-transform: none;
+  text-shadow: none;
+}
+
+.heading > span {
+  color: var(--primary);
 }
 
 .lead {
-  margin: 16px 0 32px;
+  max-width: 65ch;
+  margin: 16px 0 0;
+  color: rgba(255, 255, 255, 0.76);
   font-size: 18px;
   line-height: 1.6;
-  opacity: 0.8;
 }
 
 section {

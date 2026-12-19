@@ -1,54 +1,59 @@
 <template>
   <ContentPage>
-    <header class="page-header">
-      <p class="eyebrow">SOLO INDIE PROJECT</p>
-      <h1 class="heading">About <span>PixReveal</span></h1>
-      <p class="subheadline">
-        PixReveal is a web-based guessing game built for local party nights. It
-        works as a free Jackbox alternative: you host the game on a big screen
-        and everyone uses their smartphones as controllers to smash the buzzer.
-        The goal is simple: be the fastest to identify the pixel art masterpiece
-        as it reveals itself piece by piece. Use powerups to sabotage your
-        friends and gain the upper hand.
-      </p>
-    </header>
-
     <main class="about-layout">
-      <div class="about-copy">
-        <section class="about-section">
-          <p>
-            When you are not playing with friends in multiplayer, you can dive into
-            Solo Mode, try one of five game modes, or compete in the daily
-            challenges. Use the editor to create and submit your own art for the
-            world to play. I built this entire project from scratch as a solo
-            developer. As a frontend specialist with a passion for Vue.js, my focus
-            was to create a multiplayer experience that feels snappy, modern, and
-            visually clean—bringing party game vibes straight to your browser.
-          </p>
+      <div class="about-main">
+        <header class="page-header">
+          <p class="eyebrow">SOLO INDIE PROJECT</p>
+          <h1 class="heading">About <span>PixReveal</span></h1>
+        </header>
 
-          <div class="tech-stack">
-            <div class="tech-item">
-              <Icon icon="logos:vue" aria-hidden="true" />
-              <span>Vue 3</span>
+        <div class="about-body">
+          <section class="about-section">
+            <p class="subheadline">
+              PixReveal is a web-based guessing game built for local party nights. It
+              works as a free Jackbox alternative: you host the game on a big screen
+              and everyone uses their smartphones as controllers to smash the buzzer.
+              The goal is simple: be the fastest to identify the pixel art masterpiece
+              as it reveals itself piece by piece. Use powerups to sabotage your
+              friends and gain the upper hand.
+            </p>
+          </section>
+
+          <section class="about-section">
+            <p>
+              When you are not playing with friends in multiplayer, you can dive into
+              Solo Mode, try one of five game modes, or compete in the daily
+              challenges. Use the editor to create and submit your own art for the
+              world to play. I built this entire project from scratch as a solo
+              developer. As a frontend specialist with a passion for Vue.js, my focus
+              was to create a multiplayer experience that feels snappy, modern, and
+              visually clean—bringing party game vibes straight to your browser.
+            </p>
+
+            <div class="tech-stack">
+              <div class="tech-item">
+                <Icon icon="logos:vue" aria-hidden="true" />
+                <span>Vue 3</span>
+              </div>
+              <div class="tech-item">
+                <Icon icon="devicon:typescript" aria-hidden="true" />
+                <span>TypeScript</span>
+              </div>
+              <div class="tech-item">
+                <Icon icon="logos:pinia" aria-hidden="true" />
+                <span>Pinia</span>
+              </div>
+              <div class="tech-item">
+                <Icon icon="devicon:vitejs" aria-hidden="true" />
+                <span>Vite</span>
+              </div>
+              <div class="tech-item">
+                <Icon icon="logos:websocket" class="white-icon" aria-hidden="true" />
+                <span>Apinator.io</span>
+              </div>
             </div>
-            <div class="tech-item">
-              <Icon icon="devicon:typescript" aria-hidden="true" />
-              <span>TypeScript</span>
-            </div>
-            <div class="tech-item">
-              <Icon icon="logos:pinia" aria-hidden="true" />
-              <span>Pinia</span>
-            </div>
-            <div class="tech-item">
-              <Icon icon="devicon:vitejs" aria-hidden="true" />
-              <span>Vite</span>
-            </div>
-            <div class="tech-item">
-              <Icon icon="logos:websocket" class="white-icon" aria-hidden="true" />
-              <span>Apinator.io</span>
-            </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </div>
 
       <aside class="contact-box" aria-label="Contact and support">
@@ -126,14 +131,25 @@
 </template>
 
 <script setup>
-import { Icon } from "@iconify/vue"
-import ContentPage from "@/components/page-layout/ContentPage.vue"
+import { Icon } from "@iconify/vue";
+import ContentPage from "@/components/page-layout/ContentPage.vue";
 </script>
 
 <style scoped>
-.page-header {
+.about-layout {
+  display: grid;
+  align-items: start;
+  gap: 32px;
+}
+
+.about-main,
+.about-body,
+.contact-box {
   min-width: 0;
-  margin-bottom: 32px;
+}
+
+.page-header {
+  margin-bottom: 24px;
 }
 
 .eyebrow {
@@ -163,24 +179,16 @@ import ContentPage from "@/components/page-layout/ContentPage.vue"
   color: var(--primary);
 }
 
+.about-body {
+  display: grid;
+  gap: 32px;
+}
+
 .subheadline {
   max-width: 70ch;
-  margin: 16px 0 0;
   color: rgba(255, 255, 255, 0.76);
   font-size: 16px;
   line-height: 1.6;
-}
-
-.about-layout {
-  display: grid;
-  align-items: start;
-  gap: 32px;
-}
-
-.about-copy {
-  display: grid;
-  gap: 32px;
-  min-width: 0;
 }
 
 .about-section p {
@@ -222,10 +230,6 @@ import ContentPage from "@/components/page-layout/ContentPage.vue"
   display: inline-flex;
   font-size: 32px;
   color: white;
-}
-
-.contact-box {
-  min-width: 0;
 }
 
 .contact-box h2 {
@@ -292,6 +296,7 @@ import ContentPage from "@/components/page-layout/ContentPage.vue"
   }
 
   .contact-box {
+    margin-top: 96px;
     padding: 20px;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 8px;
