@@ -1,180 +1,211 @@
 <template>
-  <div class="chat-wrapper">
-    <div class="chat">
-      <Icon icon="pixel:message-dots" class="chat-icon" @click="toggleChat" />
-      <span v-if="hasMessages" class="notification-badge"></span>
-      <div v-if="showChat" class="lobby-chat">
-        <div class="messages-area" ref="scrollContainer">
-          <div
-            v-for="msg in channelStore.messages"
-            :key="msg.id"
-            :class="['chat-row', { 'system-msg': msg.isSystem }]"
-          >
-            <template v-if="!msg.isSystem">
-              <span class="chat-user">[{{ msg.username }}]:</span>
-              <span class="chat-text">{{ msg.text }}</span>
-            </template>
-            <template v-else>
-              <span class="chat-system-text">>> {{ msg.text }}</span>
-            </template>
-          </div>
-        </div>
-
-        <div class="chat-footer">
-          <input
-            v-model="chatInput"
-            @keyup.enter="handleSend"
-            type="text"
-            placeholder="Type a message..."
-            class="chat-input"
-          />
-          <button @click="handleSend" class="btn-outline">
-            <Icon icon="pixel:play-solid" />
-            SEND
-          </button>
-        </div>
+  <div class="chat-box">
+    <div
+      ref="scrollContainer"
+      class="messages-area"
+      role="log"
+      aria-live="polite"
+      aria-label="Lobby chat messages"
+    >
+      <p v-if="channelStore.messages.length === 0" class="chat-empty">
+        No messages yet. Say hi!
+      </p>
+      <div
+        v-for="msg in channelStore.messages"
+        :key="msg.id"
+        :class="['chat-row', { 'system-msg': msg.isSystem }]"
+      >
+        <template v-if="!msg.isSystem">
+          <span class="chat-user">{{ msg.username }}</span>
+          <span class="chat-text">{{ msg.text }}</span>
+        </template>
+        <span v-else class="chat-system-text">{{ msg.text }}</span>
       </div>
     </div>
+
+    <form class="chat-footer" @submit.prevent="handleSend">
+      <input
+        v-model="chatInput"
+        type="text"
+        class="chat-input"
+        placeholder="Type a message…"
+        aria-label="Chat message"
+        :maxlength="MAX_LENGTH"
+        autocomplete="off"
+        enterkeyhint="send"
+      />
+      <button
+        type="submit"
+        class="send-btn"
+        data-sfx="click"
+        :disabled="chatInput.trim() === ''"
+      >
+        <Icon icon="pixel:play-solid" aria-hidden="true" />
+        <span>SEND</span>
+      </button>
+    </form>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, nextTick, watch } from "vue";
+import { ref, onMounted, nextTick, watch } from "vue";
 import { Icon } from "@iconify/vue";
 import { useSoundStore } from "@/stores/sound";
 import { useChannelStore } from "@/stores/channel";
 
+const MAX_LENGTH = 140;
+const SEND_COOLDOWN_MS = 800;
+
 const channelStore = useChannelStore();
 const soundStore = useSoundStore();
 const chatInput = ref("");
-const showChat = ref(false);
-const messageCountOnOpen = ref(0);
 const scrollContainer = ref<HTMLElement | null>(null);
+let lastSentAt = 0;
 
 const scrollToBottom = async () => {
-  soundStore.playSound("pop");
   await nextTick();
   if (scrollContainer.value) {
     scrollContainer.value.scrollTop = scrollContainer.value.scrollHeight;
   }
 };
 
-const toggleChat = () => {
-  showChat.value = !showChat.value;
-  messageCountOnOpen.value = channelStore.messages.length;
-};
-
-const hasMessages = computed(
-  () => channelStore.messages.length > messageCountOnOpen.value && !showChat.value
-);
-
 const handleSend = () => {
-  if (chatInput.value.trim() === "") return;
-  channelStore.sendChatMessage(chatInput.value);
+  const text = chatInput.value.trim().slice(0, MAX_LENGTH);
+  if (text === "") return;
+  const now = Date.now();
+  if (now - lastSentAt < SEND_COOLDOWN_MS) return;
+  lastSentAt = now;
+  channelStore.sendChatMessage(text);
   chatInput.value = "";
 };
 
 watch(
   () => channelStore.messages.length,
   () => {
-    scrollToBottom();
+    soundStore.playSound("pop");
+    void scrollToBottom();
   },
 );
 
 onMounted(() => {
-  scrollToBottom();
+  void scrollToBottom();
 });
 </script>
 
 <style scoped>
-.lobby-chat {
+.chat-box {
   display: flex;
   flex-direction: column;
-  border-radius: 8px;
-  background: rgba(30, 30, 30, 0.99);
-  height: 200px;
   width: 100%;
+  height: 220px;
   overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .messages-area {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px;
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 6px;
+  min-height: 0;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.chat-empty {
+  margin: auto;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 13px;
+  text-align: center;
 }
 
 .chat-row {
-  font-family: "Courier New", Courier, monospace;
   font-size: 13px;
   line-height: 1.4;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .chat-user {
-  color: var(--primary);
-  font-weight: bold;
   margin-right: 8px;
+  color: #fff;
+  font-weight: 800;
 }
 
 .chat-text {
-  color: #eee;
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .system-msg {
-  background: rgba(255, 255, 255, 0.05);
-  padding: 2px 4px;
-}
-
-.chat-wrapper {
-  position: fixed;
-  right: 16px;
-  bottom: 48px;
-  width: 90%;
-  max-width: 400px;
-}
-
-.chat-icon {
-  background: black;
-  padding: 4px;
-  position: absolute;
-  right: 6px;
-  top: 6px;
-  font-size: 32px;
-  border-radius: 4px;
+  padding: 2px 0;
 }
 
 .chat-system-text {
-  color: #777;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 12px;
   font-style: italic;
-  font-size: 11px;
 }
 
 .chat-footer {
   display: flex;
-  background: #222;
-  padding: 8px;
   gap: 8px;
+  padding: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .chat-input {
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid var(--border-color);
-  padding: 6px 12px;
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
   color: #fff;
   font-family: inherit;
-  outline: none;
+  font-size: 14px;
 }
 
 .chat-input::placeholder {
-  color: rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.45);
 }
 
-.btn-outline {
-  background: #000;
-  width: 130px;
+.chat-input:focus-visible,
+.send-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.send-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 2px solid var(--primary);
+  border-radius: 6px;
+  background: var(--primary);
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.send-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.send-btn:disabled {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(0, 0, 0, 0.25);
+  color: rgba(255, 255, 255, 0.4);
+  cursor: default;
 }
 
 .messages-area::-webkit-scrollbar {
@@ -182,32 +213,17 @@ onMounted(() => {
 }
 
 .messages-area::-webkit-scrollbar-thumb {
-  background: #444;
+  background: rgba(255, 255, 255, 0.2);
 }
 
-.notification-badge {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  width: 10px;
-  height: 10px;
-  background-color: var(--primary);
-  border-radius: 50%;
-}
+@media (max-width: 768px) {
+  .chat-box {
+    height: 200px;
+  }
 
-.notification-badge::after {
-  content: "";
-  position: absolute;
-  top: 2;
-  left: 2;
-  width: 100%;
-  height: 100%;
-  background-color: var(--primary);
-  border-radius: 50%;
-  animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
-}
-
-.chat {
-  position: relative;
+  /* 16px avoids the iOS zoom on focus */
+  .chat-input {
+    font-size: 16px;
+  }
 }
 </style>

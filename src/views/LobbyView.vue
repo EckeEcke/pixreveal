@@ -2,20 +2,26 @@
 <div class="lobby-page">
   <div class="lobby-wrapper">
     <div class="back-btn-wrapper">
-      <button class="back-btn" @click="$router.back()" data-sfx="back">
+      <button class="back-btn" @click="$router.back()" data-sfx="back" aria-label="Go back">
         <Icon icon="pixel:angle-left-solid" />
       </button>
-    </div>   
-   <div class="lobby-card" :class="{ 'party-lobby': isParty }">
-      <h1>{{ isParty ? "PARTY LOBBY" : "ONLINE LOBBY" }}</h1>
-      <span class="pre-headline">
-        <template v-if="isParty">{{ partyRevealStyleLabel }} · </template>
-        <template v-else>{{ onlineGameModeLabel }} · </template>
-        {{ configStore.maxRounds }} Rounds · {{ configStore.revealTime }}s per round
-      </span>
+    </div>
+    <div class="lobby-card" :class="{ 'party-lobby': isParty, 'is-guest': !channelStore.isHost }">
+      <header class="lobby-header">
+        <p class="eyebrow">WAITING ROOM</p>
+        <h1 class="lobby-title">
+          {{ isParty ? "Party" : "Online" }} <span>Lobby</span>
+        </h1>
+        <ul class="lobby-chips" aria-label="Game settings">
+          <li>{{ isParty ? partyRevealStyleLabel : onlineGameModeLabel }}</li>
+          <li>{{ configStore.maxRounds }} rounds</li>
+          <li>{{ configStore.revealTime }}s per round</li>
+        </ul>
+      </header>
+
       <div class="lobby-layout">
         <section class="lobby-left-column lobby-invite" aria-labelledby="lobby-invite-heading">
-          <h2 id="lobby-invite-heading">INVITE PLAYERS</h2>
+          <h2 id="lobby-invite-heading" class="section-label">Invite players</h2>
           <div class="lobby-room-id">
             <span>ROOM ID</span>
             <button
@@ -26,23 +32,23 @@
               @click="copyToClipboard"
             >
               {{ channelStore.currentRoomId }}
-              <Icon icon="pixel:copy" />
+              <Icon icon="pixel:copy" aria-hidden="true" />
             </button>
           </div>
           <div class="share-room-buttons">
-            <button class="btn-outline" data-sfx="click" @click="copyLinkToClipboard">
-              <Icon icon="pixel:link-solid" />
+            <button class="lobby-btn lobby-btn--primary" type="button" data-sfx="click" @click="copyLinkToClipboard">
+              <Icon icon="pixel:link-solid" aria-hidden="true" />
               COPY INVITE LINK
             </button>
-            <button v-if="canNativeShare" class="btn-outline" data-sfx="click" @click="shareNative">
-              <Icon icon="pixel:share" />
+            <button v-if="canNativeShare" class="lobby-btn" type="button" data-sfx="click" @click="shareNative">
+              <Icon icon="pixel:share" aria-hidden="true" />
               SHARE
             </button>
           </div>
           <details class="lobby-qr" :class="{ 'party-qr': isParty }" :open="isDesktopLobby">
             <summary>
               QR CODE
-              <Icon icon="pixel:angle-down-solid" />
+              <Icon icon="pixel:angle-down-solid" aria-hidden="true" />
             </summary>
             <div class="qr-code">
               <qrcode-vue :value="inviteLink" :size="150" render-as="svg" />
@@ -52,77 +58,89 @@
 
         <!-- Players -->
         <div class="lobby-right-column">
-          <h2>PLAYERS IN LOBBY ({{ players.length }}/{{ MAX_LOBBY_PLAYERS }})</h2>
-          <div class="players-grid">
-            <div
-              v-for="player in players"
-              :key="player.playerId"
-              :class="{ 'lobby-player-row': isParty }"
-            >
-              <PlayerDisplay
-                :size="isParty && players.length > 7 ? 'compact' : 'small'"
-                :name="player.username"
-                :avatar-index="player.avatarIndex"
-                :avatar-sprite-sheet="player.avatarSpriteSheet"
-                :name-effect="player.nameEffect"
-                :avatar-effect="player.avatarEffect"
-                :class="{ 'editable-player': isMe(player.playerId) }"
-                :is-host="player.isHost"
-                :show-you-indicator="isMe(player.playerId)"
-                :is-own-player="isMe(player.playerId)"
-                @click="isMe(player.playerId) && (showPlayerEditModal = true)"
-              />
-              <button
-                v-if="isParty && channelStore.isHost && isBot(player.playerId)"
-                type="button"
-                class="remove-bot-btn"
-                :aria-label="`Remove ${player.username}`"
-                :title="`Remove ${player.username}`"
-                :disabled="isStarting"
-                data-sfx="click"
-                @click="partyStore.removeBot(player.playerId)"
-              ><Icon icon="pixel:window-close-solid" aria-hidden="true" /></button>
+          <section class="lobby-players" aria-labelledby="lobby-players-heading">
+            <div class="section-head">
+              <h2 id="lobby-players-heading" class="section-label">Players</h2>
+              <span class="player-count">{{ players.length }} / {{ MAX_LOBBY_PLAYERS }}</span>
             </div>
-          </div>
-          <p v-if="players.length === 0" class="lobby-empty-state">
-            {{ emptyRosterMessage }}
-          </p>
-          <button
-            v-if="isParty && channelStore.isHost"
-            type="button"
-            class="btn-outline add-bot-btn"
-            :disabled="!canAddBot || isStarting"
-            data-sfx="click"
-            @click="partyStore.addBot()"
-          ><Icon icon="pixel:plus" aria-hidden="true" /> ADD BOT</button>
-          <LobbyChat v-if="false" />
-        </div>
-        <div
-          class="lobby-start-area"
-          :class="{ 'waiting-for-host': !channelStore.isHost }"
-          :aria-busy="isStarting"
-        >
-          <div class="lobby-start-copy">
-            <p v-if="!isStarting" class="lobby-status" :class="{ ready: channelStore.isHost && canStart }" role="status">
-              {{ lobbyStatus }}
+            <div class="players-grid" :class="{ 'players-grid--two': players.length > 5 }">
+              <div
+                v-for="player in players"
+                :key="player.playerId"
+                :class="{ 'lobby-player-row': isParty }"
+              >
+                <PlayerDisplay
+                  :size="players.length > 5 ? 'compact' : 'small'"
+                  :name="player.username"
+                  :avatar-index="player.avatarIndex"
+                  :avatar-sprite-sheet="player.avatarSpriteSheet"
+                  :name-effect="player.nameEffect"
+                  :avatar-effect="player.avatarEffect"
+                  :class="{ 'editable-player': isMe(player.playerId) }"
+                  :is-host="player.isHost"
+                  :show-you-indicator="isMe(player.playerId)"
+                  :is-own-player="isMe(player.playerId)"
+                  @click="isMe(player.playerId) && (showPlayerEditModal = true)"
+                />
+                <button
+                  v-if="isParty && channelStore.isHost && isBot(player.playerId)"
+                  type="button"
+                  class="remove-bot-btn"
+                  :aria-label="`Remove ${player.username}`"
+                  :title="`Remove ${player.username}`"
+                  :disabled="isStarting"
+                  data-sfx="click"
+                  @click="partyStore.removeBot(player.playerId)"
+                ><Icon icon="pixel:window-close-solid" aria-hidden="true" /></button>
+              </div>
+              <div v-for="n in emptySlots" :key="`slot-${n}`" class="player-slot" aria-hidden="true">
+                Waiting for player…
+              </div>
+            </div>
+            <p v-if="players.length === 0" class="lobby-empty-state">
+              {{ emptyRosterMessage }}
             </p>
-            <p v-if="channelStore.isHost && !canStart && !isStarting" class="invite-hint">
-              Share the invite link or let players scan the QR code.
-            </p>
-          </div>
-          <div v-if="channelStore.isHost" class="lobby-start-action">
-            <ButtonPrimary
-              class="start-btn"
-              :class="{ 'pulse-btn': canStart && !isStarting }"
-              :disabled="!canStart || isStarting"
+            <button
+              v-if="isParty && channelStore.isHost"
+              type="button"
+              class="lobby-btn add-bot-btn"
+              :disabled="!canAddBot || isStarting"
               data-sfx="click"
-              @clicked="startGame"
-            >
-              {{ isParty ? "START PARTY" : "START GAME" }}
-            </ButtonPrimary>
-            <LoadingAnimation v-if="isStarting" text="STARTING GAME" class="loading-animation" />
-          </div>
+              @click="partyStore.addBot()"
+            ><Icon icon="pixel:plus" aria-hidden="true" /> ADD BOT</button>
+          </section>
         </div>
+
+      </div>
+
+      <div class="lobby-bottom">
+      <div
+        class="lobby-start-area"
+        :class="{ 'waiting-for-host': !channelStore.isHost }"
+        :aria-busy="isStarting"
+      >
+        <div class="lobby-start-copy">
+          <p v-if="!isStarting" class="lobby-status" :class="{ ready: channelStore.isHost && canStart }" role="status">
+            {{ lobbyStatus }}
+          </p>
+          <p v-if="channelStore.isHost && !canStart && !isStarting" class="invite-hint">
+            Share the invite link or let players scan the QR code.
+          </p>
+        </div>
+        <div v-if="channelStore.isHost" class="lobby-start-action">
+          <ButtonPrimary
+            class="start-btn"
+            :class="{ 'pulse-btn': canStart && !isStarting }"
+            :disabled="!canStart || isStarting"
+            data-sfx="click"
+            @clicked="startGame"
+          >
+            {{ isParty ? "START PARTY" : "START GAME" }}
+          </ButtonPrimary>
+          <LoadingAnimation v-if="isStarting" text="STARTING GAME" class="loading-animation" />
+        </div>
+      </div>
+      <ChatBar v-if="!isParty" />
       </div>
     </div>
     <PlayerEditModal
@@ -145,7 +163,7 @@ import { usePartyStore } from "@/stores/party";
 import { usePlayerStore } from "@/stores/player";
 import { useSoundStore } from "@/stores/sound";
 import LoadingAnimation from "@/components/page-layout/LoadingAnimation.vue";
-import LobbyChat from "@/components/game-ui/LobbyChat.vue";
+import ChatBar from "@/components/game-ui/ChatBar.vue";
 import PlayerEditModal from "@/components/modals/PlayerEditModal.vue";
 import { Icon } from "@iconify/vue";
 import { toast } from "vue3-toastify";
@@ -160,10 +178,10 @@ const partyStore = usePartyStore();
 
 const isParty = computed(() => channelStore.mode === "party");
 const onlineGameModeLabel = computed(() => ({
-  classic: "CLASSIC",
-  gravity: "GRAVITY",
-  inspect: "INSPECT",
-}[onlineStore.gameMode] || "CLASSIC"));
+  classic: "Classic",
+  gravity: "Gravity",
+  inspect: "Inspect",
+}[onlineStore.gameMode] || "Classic"));
 const partyRevealStyleLabel = computed(() =>
   partyStore.lobbyRevealStyle === "gravity" ? "Gravity" : "Classic",
 );
@@ -200,6 +218,10 @@ const players = computed(() => isParty.value
   : humanPlayers.value,
 );
 const MAX_LOBBY_PLAYERS = 10;
+const MIN_VISIBLE_SLOTS = 3;
+const emptySlots = computed(() =>
+  Math.max(0, Math.min(MAX_LOBBY_PLAYERS, MIN_VISIBLE_SLOTS) - players.value.length),
+);
 const isBot = (id) => partyStore.lobbyBots.some(bot => bot.playerId === id);
 const canAddBot = computed(() => Math.max(1, humanPlayers.value.length) + partyStore.lobbyBots.length < MAX_LOBBY_PLAYERS);
 const canStart = computed(() => players.value.length >= 2 && players.value.length <= MAX_LOBBY_PLAYERS &&
@@ -275,9 +297,264 @@ const shareNative = async () => {
 </script>
 
 <style scoped>
+.lobby-page {
+  width: 960px;
+  max-width: 100%;
+}
+
 .lobby-wrapper {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+
+.back-btn-wrapper {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto 16px;
+}
+
+.lobby-card {
+  --pad-x: 32px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 32px 32px 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(32, 16, 46, 0.92), rgba(18, 9, 28, 0.96));
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+}
+
+/* Header */
+.lobby-header {
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.lobby-title {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: left;
+  text-shadow: none;
+  text-transform: none;
+}
+
+.lobby-title span {
+  color: var(--primary);
+}
+
+.lobby-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lobby-chips li {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Layout */
+.lobby-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: "invite players";
+  grid-template-rows: auto;
+  gap: 24px 48px;
+  align-items: stretch;
+  width: 100%;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lobby-left-column {
+  grid-area: invite;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.lobby-right-column {
+  grid-area: players;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+
+.section-label {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-align: left;
+  text-shadow: none;
+  text-transform: uppercase;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.player-count {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Invite */
+.lobby-room-id {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  width: 100%;
+}
+
+.lobby-room-id > span {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.lobby-room-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  color: #fff;
+  font: inherit;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  cursor: pointer;
+}
+
+.lobby-room-code svg {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 18px;
+  transition: color 0.2s;
+}
+
+.lobby-room-code:hover svg {
+  color: #fff;
+}
+
+.share-room-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  width: 100%;
+}
+
+.share-room-buttons .lobby-btn {
+  flex: 1 1 auto;
+}
+
+.lobby-invite .share-room-buttons {
+  order: 3;
+}
+
+.lobby-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.lobby-btn:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.lobby-btn--primary {
+  border-color: var(--primary);
+  background: var(--primary);
+}
+
+.lobby-btn--primary:hover:not(:disabled) {
+  border-color: var(--primary);
+  background: var(--primary);
+  filter: brightness(1.1);
+}
+
+.lobby-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.lobby-qr {
+  width: 100%;
+}
+
+.lobby-qr summary {
+  display: none;
+}
+
+.qr-code {
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 16px;
+  border-radius: 8px;
+  background: rgba(15, 12, 29, 0.75);
+}
+
+/* Players */
+.players-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+  width: 100%;
 }
 
 .editable-player {
@@ -288,79 +565,16 @@ const shareNative = async () => {
   filter: brightness(1.15);
 }
 
-.lobby-card {
-  background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.12), transparent 50%), linear-gradient(135deg, rgba(32, 16, 46, 0.95), rgba(18, 9, 28, 0.98));
-  backdrop-filter: blur(12px);
+.player-slot {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 16px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 
-    inset 0 1px 1px rgba(255, 255, 255, 0.15),
-    0 8px 32px rgba(0, 0, 0, 0.4);
-  padding: 2rem;
-  border-radius: 8px;
-  width: 100%;
-  max-width: 960px;
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
-  box-sizing: border-box;
-  margin: 0 auto;
-}
-
-.lobby-layout {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 64px;
-  width: 100%;
-}
-
-.lobby-left-column {
-  display: flex;
-  flex-direction: column;
-  align-items: start;
-  gap: 16px;
-  width: 100%;
-  max-width: 420px;
-  flex-shrink: 0;
-}
-
-.lobby-right-column {
-  display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-  gap: 16px;
-  width: 100%;
-}
-
-.room-id {
-  font-size: 20px;
-  text-align: center;
-  span {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: 2px;
-    color: var(--primary);
-    font-weight: 700;
-    cursor: pointer;
-  }
-}
-
-.share-room-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  row-gap: 8px;
-  column-gap: 16px;
-  width: 100%;
-  .btn-outline {
-    width: auto;
-    flex-grow: 1;
-  }
-}
-
-.players-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0;
-  width: 100%;
-  margin-top: 16px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.02);
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 13px;
 }
 
 .lobby-player-row {
@@ -394,130 +608,14 @@ const shareNative = async () => {
   border-color: var(--neon-error);
 }
 
-.add-bot-btn {
-  align-self: flex-start;
-  min-height: 44px;
-  font-size: 12px;
-}
-
-.add-bot-btn:disabled,
 .remove-bot-btn:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-.qr-code {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  box-sizing: border-box;
-  margin: 16px 0;
-  padding: 16px;
-  border-radius: 8px;
-  background: rgba(15, 12, 29, 0.75);  
-  backdrop-filter: blur(12px);
-}
-
-.loading-animation {
-  margin-top: 16px;
-  width: 100%;
-}
-
-.start-btn {
-  margin-top: 16px;
-  height: 64px;
-  font-size: 20px;
-}
-
-h1 {
-  margin-bottom: 32px;
-}
-
-h2 {
-  margin: 0 0 4px;
-  text-align: left;
-}
-
-.not-enough-players {
-  margin-top: 8px;
-  text-align: left;
-  opacity: 0.7;
-}
-
-@media (max-width: 768px) {
-  .lobby-layout {
-    grid-template-columns: 1fr;
-  }
-  
-  .lobby-left-column {
-    max-width: 100%;
-  }
-}
-
-.back-btn-wrapper {
-  width: 100%;
-  max-width: 960px;
-  margin: 0 auto 16px;
-}
-
-.pre-headline {
-  display: block;
-  color: var(--primary);
-  margin-bottom: 64px;
-  text-align: left;
-  @media (min-width: 768px) {
-    text-align: center;
-  }
-}
-
-.lobby-card h1 {
-  font-family: var(--font-display);
-  font-weight: 900;
-  font-size: 32px;
-  margin-bottom: 4px;
-  text-align: left;
-  @media (min-width: 768px) {
-    text-align: center;
-  }
-}
-
-.hidden {
-  display: none;
-}
-
-.lobby-page {
-  width: 960px;
-  max-width: 100%;
-}
-
-.lobby-card .pre-headline {
-  margin-bottom: 32px;
-}
-
-.lobby-card .lobby-layout {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-areas: "invite players" "start start";
-  grid-template-rows: auto auto;
-  gap: 16px 64px;
-  align-items: start;
-}
-
-.lobby-left-column {
-  grid-area: invite;
-}
-
-.lobby-right-column {
-  grid-area: players;
-}
-
-.lobby-card :is(.lobby-left-column, .lobby-right-column) {
-  min-width: 0;
-}
-
-.lobby-card h2 {
-  margin: 0;
-  font-size: 16px;
-  line-height: 1.4;
+.add-bot-btn {
+  align-self: flex-start;
+  margin-top: 12px;
 }
 
 .lobby-empty-state {
@@ -528,81 +626,44 @@ h2 {
   line-height: 1.5;
 }
 
-.lobby-card .players-grid {
-  margin-top: 0;
+/* Desktop */
+@media (min-width: 769px) {
+  .players-grid--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.lobby-room-id {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  width: 100%;
-}
-
-.lobby-room-id > span {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 12px;
-  letter-spacing: 1px;
-}
-
-.lobby-room-code {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0;
-  color: var(--primary);
-  font: inherit;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: 2px;
-  cursor: pointer;
-}
-
-.lobby-room-code svg {
-  font-size: 18px;
-}
-
-.lobby-invite .share-room-buttons {
-  order: 3;
-}
-
-.lobby-card .share-room-buttons .btn-outline {
-  min-height: 44px;
-  font-size: 12px;
-  letter-spacing: 1px;
-}
-
-.lobby-qr {
-  width: 100%;
-}
-
-.lobby-qr summary {
-  display: none;
-}
-
-.lobby-qr .qr-code {
-  margin: 0;
+/* Start area */
+/* Always visible, even when many players push the content down.
+   Holds the start area and the slim chat bar underneath it. */
+.lobby-bottom {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  /* Full card width so the text lines up with the content above */
+  box-sizing: border-box;
+  width: calc(100% + 2 * var(--pad-x));
+  margin: 24px calc(-1 * var(--pad-x)) 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0 0 8px 8px;
+  background: rgba(22, 11, 33, 0.8);
+  backdrop-filter: blur(12px);
 }
 
 .lobby-start-area {
-  grid-area: start;
-  align-self: stretch;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
   align-items: center;
   column-gap: 24px;
-  margin-top: 8px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  width: 100%;
+  box-sizing: border-box;
+  padding: 16px var(--pad-x) 24px;
 }
 
 .lobby-start-copy {
   min-width: 0;
 }
+
+
 
 .lobby-start-action {
   display: flex;
@@ -626,8 +687,8 @@ h2 {
 }
 
 .invite-hint {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.7);
+  margin: 4px 0 0;
+  color: rgba(255, 255, 255, 0.55);
   font-size: 13px;
   line-height: 1.5;
   text-align: left;
@@ -642,32 +703,53 @@ h2 {
 
 .lobby-card .loading-animation {
   margin-top: 0;
+  width: 100%;
 }
 
 .lobby-card :is(button, summary):focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid #fff;
   outline-offset: 4px;
 }
 
 @media (max-width: 768px) {
   .lobby-card {
-    padding: 24px;
+    --pad-x: 20px;
+    padding: 24px 20px 0;
   }
 
-  .lobby-card h1 {
-    font-size: 26px;
-  }
-
-  .lobby-card .lobby-layout {
+  .lobby-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "players" "start" "invite";
+    grid-template-areas: "invite" "players";
     grid-template-rows: auto;
-    gap: 32px;
+    gap: 24px;
+  }
+
+  .lobby-players {
+    grid-area: players;
+  }
+
+  /* Guests see the player list first, invite info last */
+  .lobby-card.is-guest .lobby-layout {
+    grid-template-areas: "players" "invite";
+  }
+
+  .lobby-card.is-guest .lobby-invite {
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .lobby-header {
+    margin-bottom: 20px;
+  }
+
+  .lobby-layout {
+    padding-top: 20px;
   }
 
   .lobby-start-area {
     grid-template-columns: minmax(0, 1fr);
     row-gap: 12px;
+    padding: 16px var(--pad-x) 20px;
   }
 
   .lobby-start-copy {
@@ -679,23 +761,12 @@ h2 {
     align-items: center;
     justify-content: center;
     min-height: 44px;
-    padding-top: 0;
     box-sizing: border-box;
-  }
-
-  .lobby-start-area.waiting-for-host .lobby-start-copy {
-    width: 100%;
-    transform: translateY(16px);
   }
 
   .lobby-status,
   .invite-hint {
     text-align: center;
-  }
-
-  .lobby-invite {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding-top: 24px;
   }
 
   .lobby-card:not(.party-lobby) .lobby-invite .share-room-buttons {
@@ -711,9 +782,10 @@ h2 {
     align-items: center;
     justify-content: space-between;
     min-height: 44px;
-    color: rgba(255, 255, 255, 0.7);
+    color: rgba(255, 255, 255, 0.55);
     font-size: 12px;
-    letter-spacing: 1px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
     list-style: none;
     cursor: pointer;
   }
@@ -725,6 +797,5 @@ h2 {
   .lobby-qr .qr-code {
     margin-top: 8px;
   }
-
 }
 </style>

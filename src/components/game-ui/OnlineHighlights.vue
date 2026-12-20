@@ -3,6 +3,10 @@
     <article class="highlight-card">
       <Transition name="highlight-fade" mode="out-in">
         <div :key="currentHighlight.key" class="highlight-content">
+          <div class="highlight-head">
+            <div v-if="!isGroupHighlight" class="mini-avatar" :class="currentHighlight.avatarEffect" :style="getAvatarStyle(currentHighlight.avatarIndex, currentHighlight.avatarSpriteSheet)" aria-hidden="true" />
+            <span v-if="!isGroupHighlight" class="player-name" :class="currentHighlight.nameEffect ? 'name-effect-' + currentHighlight.nameEffect : undefined">{{ currentHighlight.username }}</span>
+          </div>
           <div class="highlight-image">
             <PixelCanvas
               :pixel-array="currentHighlight.highlight.pixels"
@@ -19,23 +23,16 @@
               <span>{{ currentHighlight.highlight.givenAnswer }}</span>
               <span class="sr-only">{{ currentHighlight.highlight.isCorrect ? 'Correct' : 'Incorrect' }}</span>
             </p>
-            <p class="message">{{ currentHighlight.message }}</p>
           </div>
-          <p class="highlight-facts">
-            Round {{ currentHighlight.highlight.roundIndex + 1 }}
-            <template v-if="currentHighlight.roundResult">
-              <span aria-hidden="true">&middot;</span>
+          <p class="message">{{ currentHighlight.message }}</p>
+          <ul class="highlight-facts">
+            <li>Round {{ currentHighlight.highlight.roundIndex + 1 }}</li>
+            <li v-if="currentHighlight.roundResult && !isGroupHighlight">
               {{ currentHighlight.roundResult.correct }} / {{ currentHighlight.roundResult.total }} correct
-            </template>
-            <span aria-hidden="true">&middot;</span>
-            {{ formatTime(currentHighlight.highlight.elapsedMs) }} s
-            <span aria-hidden="true">&middot;</span>
-            {{ currentHighlight.highlight.visiblePixelCount }} pixels shown
-          </p>
-          <div class="player-pill">
-            <div class="mini-avatar" :class="currentHighlight.avatarEffect" :style="getAvatarStyle(currentHighlight.avatarIndex, currentHighlight.avatarSpriteSheet)" aria-hidden="true" />
-            <span :class="currentHighlight.nameEffect ? 'name-effect-' + currentHighlight.nameEffect : undefined">{{ currentHighlight.username }}</span>
-          </div>
+            </li>
+            <li>{{ formatTime(currentHighlight.highlight.elapsedMs) }} s</li>
+            <li>{{ currentHighlight.highlight.visiblePixelCount }} pixels</li>
+          </ul>
         </div>
       </Transition>
       <nav v-if="highlights.length > 1" class="highlight-navigation" aria-label="Highlight navigation">
@@ -65,17 +62,26 @@ const isHovered = ref(false);
 const hasFocus = ref(false);
 const isPaused = computed(() => isHovered.value || hasFocus.value);
 let intervalId: number | null = null;
+let manualMode = false;
 const currentHighlight = computed(() => props.highlights[activeIndex.value] ?? null);
+// "Everyone got it" / "Everyone missed" are about the whole group, so no single player is shown
+const isGroupHighlight = computed(() => /\beveryone\b/i.test(currentHighlight.value?.title ?? ""));
 const formatTime = (ms: number) => (ms / 1000).toLocaleString("en-US", { maximumFractionDigits: 1 });
 const restartRotation = () => {
   workerClearInterval(intervalId);
+  if (manualMode) {
+    intervalId = null;
+    return;
+  }
   intervalId = props.highlights.length > 1 ? workerSetInterval(() => {
     if (!isPaused.value && props.highlights.length > 1) activeIndex.value = (activeIndex.value + 1) % props.highlights.length;
-  }, 10000) : null;
+  }, 12000) : null;
 };
 const select = (index: number) => {
   if (props.highlights.length === 0) return;
   activeIndex.value = (index + props.highlights.length) % props.highlights.length;
+  // Once someone navigates by hand, stop auto-rotating so the text stays put
+  manualMode = true;
   restartRotation();
 };
 const handleFocusOut = (event: FocusEvent) => {
@@ -91,48 +97,119 @@ onBeforeUnmount(() => workerClearInterval(intervalId));
 
 <style scoped>
 .online-highlights { width: 100%; min-width: 0; }
+
 .highlight-card {
-  padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
-  background: rgba(10, 4, 20, 0.7);
+  position: relative;
+  container-type: inline-size;
   text-align: left;
 }
-.highlight-content { display: grid; grid-template-columns: minmax(72px, 28%) minmax(0, 1fr); gap: 16px; }
+
+/* Narrow: header, picture + story, facts underneath */
+.highlight-content {
+  display: grid;
+  grid-template-columns: minmax(96px, 32%) minmax(0, 1fr);
+  gap: 12px 16px;
+}
+
+.highlight-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 36px;
+  padding-right: 140px; /* room for the navigation */
+}
+.mini-avatar { width: 24px; height: 24px; flex-shrink: 0; border-radius: 3px; }
+.player-name {
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .highlight-image { min-width: 0; align-self: start; aspect-ratio: 1; }
 .highlight-image :deep(.canvas-wrapper), .highlight-image :deep(canvas) { display: block; width: 100%; height: 100%; }
+
 .highlight-copy { min-width: 0; }
-h3 { margin: 0 0 12px; color: #fff; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+h3 { margin: 0 0 10px; color: #fff; font-size: 17px; line-height: 1.3; overflow-wrap: anywhere; text-shadow: none; }
 .answer-line { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 700; text-transform: uppercase; }
 .answer-line svg { flex-shrink: 0; }
 .answer-line span { overflow-wrap: anywhere; }
 .answer-correct { color: var(--neon-success); }
 .answer-wrong { color: var(--neon-error); }
-.message { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.75); }
-.highlight-facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 0; color: rgba(255, 255, 255, 0.65); font-size: 12px; line-height: 1.5; }
-.player-pill { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; font-weight: 700; text-transform: uppercase; }
-.player-pill span { min-width: 0; overflow-wrap: anywhere; }
-.mini-avatar { width: 26px; height: 26px; flex-shrink: 0; border-radius: 4px; }
-.highlight-navigation { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 16px; }
-.highlight-arrow { display: grid; place-items: center; flex-shrink: 0; width: 44px; height: 44px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 4px; color: #fff; font-size: 18px; }
-.highlight-count { font-size: 11px; color: rgba(255, 255, 255, 0.65); }
-.highlight-arrow:hover { border-color: var(--primary); color: var(--primary); }
-button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.message { grid-column: 1 / -1; margin: 0; font-size: 13px; line-height: 1.5; color: rgba(255, 255, 255, 0.7); }
+
+.highlight-facts {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.highlight-facts li {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Navigation sits in the card's top right corner */
+.highlight-navigation {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.highlight-arrow {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.highlight-arrow:hover { border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); }
+.highlight-count { min-width: 44px; color: rgba(255, 255, 255, 0.6); font-size: 11px; font-variant-numeric: tabular-nums; text-align: center; }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
 .highlight-fade-enter-active, .highlight-fade-leave-active { transition: opacity 150ms ease; }
 .highlight-fade-enter-from, .highlight-fade-leave-to { opacity: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (min-width: 1024px) {
-  .highlight-card { padding: 24px; }
-  .highlight-content { grid-template-columns: minmax(140px, 40%) minmax(0, 1fr); gap: 24px; }
-  .highlight-navigation { margin-top: 24px; }
-  h3 { font-size: 18px; }
+
+/* Wide card: picture left, story + facts right, facts aligned to the picture's bottom edge */
+@container (min-width: 460px) {
+  .highlight-content {
+    grid-template-columns: minmax(140px, 40%) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    gap: 0 24px;
+  }
+  .highlight-head { margin-bottom: 16px; }
+  .highlight-image { grid-row: 2 / span 3; }
+  .highlight-copy { grid-row: 2; }
+  .message { grid-column: 2; grid-row: 3; margin-top: 8px; font-size: 14px; }
+  .highlight-facts { grid-column: 2; grid-row: 4; align-self: end; margin-top: 16px; }
+  h3 { font-size: 20px; }
   .answer-line { font-size: 16px; }
-  .message { font-size: 14px; }
-}
-@media (max-width: 359px) {
-  .highlight-card { padding: 12px; }
-  .highlight-content { gap: 12px; }
-  .highlight-navigation { margin-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .highlight-fade-enter-active, .highlight-fade-leave-active { transition: none; }

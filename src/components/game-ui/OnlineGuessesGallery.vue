@@ -4,12 +4,7 @@
       <button type="button" aria-label="Previous round" :disabled="activeIndex <= 0" @click="activeRound = roundIndices[activeIndex - 1]!">
         <Icon icon="pixel:angle-left-solid" />
       </button>
-      <label>
-        <span class="sr-only">Choose round</span>
-        <select v-model.number="activeRound">
-          <option v-for="index in roundIndices" :key="index" :value="index">Round {{ index + 1 }}</option>
-        </select>
-      </label>
+      <span class="round-label" aria-live="polite">Round {{ activeRound + 1 }}</span>
       <button type="button" aria-label="Next round" :disabled="activeIndex >= roundIndices.length - 1" @click="activeRound = roundIndices[activeIndex + 1]!">
         <Icon icon="pixel:angle-right-solid" />
       </button>
@@ -70,12 +65,13 @@ watch(roundIndices, indices => {
 <style scoped>
 .guesses-gallery { margin-top: 16px; }
 .gallery-navigation { display: flex; justify-content: center; align-items: center; gap: 16px; }
-.gallery-navigation button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 4px; color: #fff; font-size: 18px; flex-shrink: 0; }
+.round-label { min-width: 96px; color: #fff; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-align: center; text-transform: uppercase; }
+.gallery-navigation button { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid rgba(255, 255, 255, 0.18); border-radius: 6px; background: rgba(0, 0, 0, 0.25); color: #fff; font-size: 18px; flex-shrink: 0; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
+.gallery-navigation button:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); }
 .gallery-navigation button:disabled { opacity: 0.3; cursor: default; }
-select { color: #fff; background: #1b1028; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 4px; min-height: 44px; padding: 8px 12px; font: inherit; font-size: 14px; max-width: 100%; }
 .round-summary { margin: 16px 0; text-align: center; font-size: 13px; color: rgba(255, 255, 255, 0.7); overflow-wrap: anywhere; }
 .guesses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
-.guess-card { display: grid; grid-template-columns: minmax(64px, 28%) minmax(0, 1fr); align-items: start; gap: 12px; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 4px; background: rgba(10, 4, 20, 0.7); }
+.guess-card { display: grid; grid-template-columns: minmax(64px, 28%) minmax(0, 1fr); align-items: start; gap: 12px; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; background: rgba(255, 255, 255, 0.04); }
 .guess-image { display: block; width: 100%; aspect-ratio: 1; background: rgba(255, 255, 255, 0.03); }
 .unavailable { display: grid; place-items: center; text-align: center; font-size: 10px; color: rgba(255, 255, 255, 0.5); }
 .guess-copy { min-width: 0; }
@@ -87,6 +83,6 @@ select { color: #fff; background: #1b1028; border: 1px solid rgba(255, 255, 255,
 .correct { color: var(--neon-success); }
 .wrong { color: var(--neon-error); }
 .guess-facts { margin: 8px 0 0; font-size: 11px; line-height: 1.5; color: rgba(255, 255, 255, 0.65); }
-button:focus-visible, select:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
