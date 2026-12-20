@@ -60,7 +60,7 @@
                       ? 'pixel:numbered-list-solid'
                       : 'pixel:star-solid'
                   "
-                  :max-players="!dailyStore.hasPlayedToday ? 1 : undefined"
+                  :max-players="1"
                   :btn-function="startDaily"
                   btn-text="DAILY CHALLENGE"
                   :sub-title="
