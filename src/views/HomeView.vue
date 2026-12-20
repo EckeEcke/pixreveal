@@ -20,7 +20,7 @@
               sub-title="Guess what it is as the drawing is revealed"
               btn-color="var(--primary)"
               :max-players="1"
-              :feature-badges="['~1 min per round', '10 rounds']"
+              :feature-badges="['~1 min per game', '10 rounds']"
             >
               <template #visual>
                 <PlayNowDemo />
