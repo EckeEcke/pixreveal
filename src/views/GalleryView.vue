@@ -133,7 +133,7 @@
           </div>
         </button>
         <figcaption class="tile-caption">
-          <span class="tile-title">{{ entry.drawing.name }}</span>
+          <span class="tile-title" :title="entry.drawing.name">{{ entry.drawing.name }}</span>
           <span v-if="entry.drawing.category" class="tile-category">{{ entry.drawing.category }}</span>
         </figcaption>
       </figure>
@@ -147,23 +147,47 @@
       <ButtonLinkPrimary link="/editor">Create pixel art</ButtonLinkPrimary>
     </section>
 
-    <dialog ref="artDialog" class="art-dialog" aria-labelledby="art-title" @click="closeOnBackdrop" @close="selectedIndex = null" @keydown.left.prevent="navigateDrawing(-1)" @keydown.right.prevent="navigateDrawing(1)" @keydown.esc.stop.prevent="artDialog.close()" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd" @touchcancel.passive="touchStart = null">
+    <dialog
+      ref="artDialog"
+      class="art-dialog"
+      aria-labelledby="art-title"
+      @click="closeOnBackdrop"
+      @close="selectedIndex = null"
+      @keydown.left.prevent="navigateDrawing(-1)"
+      @keydown.right.prevent="navigateDrawing(1)"
+      @keydown.esc.stop.prevent="artDialog.close()"
+      @touchstart.passive="onTouchStart"
+      @touchend.passive="onTouchEnd"
+      @touchcancel.passive="touchStart = null"
+    >
       <template v-if="selectedDrawing">
         <header class="dialog-header">
-          <div>
+          <div class="dialog-meta">
             <h2 id="art-title">{{ selectedDrawing.name }}</h2>
-            <p class="tile-category">{{ selectedDrawing.category }}</p>
+            <p v-if="selectedDrawing.category" class="dialog-category">{{ selectedDrawing.category }}</p>
           </div>
-          <button class="close-btn" type="button" aria-label="Close drawing" data-sfx="back" @click="artDialog.close()" autofocus>
+          <button class="close-btn" type="button" aria-label="Close drawing" data-sfx="back" @click="artDialog.close()">
             <Icon icon="pixel:window-close-solid" />
           </button>
         </header>
-        <img class="preview enlarged-preview" :src="imageUrls[selectedIndex]" :alt="selectedDrawing.name" width="256" height="256" />
+        <div class="dialog-stage">
+          <img
+            v-if="selectedImageUrl"
+            class="preview enlarged-preview"
+            :src="selectedImageUrl"
+            :alt="selectedDrawing.name"
+            width="256"
+            height="256"
+          />
+          <div v-else class="preview enlarged-preview placeholder">
+            <span>Preview unavailable</span>
+          </div>
+        </div>
         <nav class="drawing-navigation" aria-label="Browse drawings">
           <ButtonSecondary :disabled="previousIndex === -1" data-sfx="click" @clicked="navigateDrawing(-1)">
             <Icon icon="pixel:angle-left-solid" />
           </ButtonSecondary>
-          <span>{{ selectedPosition + 1 }} / {{ visibleIndices.length }}</span>
+          <span class="drawing-counter">{{ selectedPosition + 1 }} / {{ visibleIndices.length }}</span>
           <ButtonSecondary :disabled="nextIndex === -1" data-sfx="click" @clicked="navigateDrawing(1)">
             <Icon icon="pixel:angle-right-solid" />
           </ButtonSecondary>
@@ -198,6 +222,7 @@ const userDrawings = computed(() =>
 )
 const { imageUrls, isGenerating } = useDrawingImageUrls(userDrawings)
 const selectedDrawing = computed(() => selectedIndex.value === null ? null : userDrawings.value[selectedIndex.value])
+const selectedImageUrl = computed(() => selectedIndex.value === null ? null : imageUrls.value[selectedIndex.value])
 
 const categories = computed(() => {
   const counts = new Map()
@@ -518,30 +543,28 @@ watch(userDrawings, () => {
   box-sizing: border-box;
 }
 
-.gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .tile {
   margin: 0;
   min-width: 0;
-  padding: 10px 10px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.03);
-  transition: border-color 0.2s, background-color 0.2s, transform 0.2s;
-}
-.tile:has(.art-button:not(:disabled):hover) {
-  border-color: color-mix(in srgb, var(--primary) 60%, transparent);
-  background: color-mix(in srgb, var(--primary) 6%, transparent);
-  transform: translateY(-2px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .art-button {
   display: block;
   width: 100%;
   padding: 0;
-  border: 0;
-  border-radius: 6px;
-  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  background: #120f1f;
   overflow: hidden;
   cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+.art-button:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--primary) 65%, transparent);
 }
 .art-button:disabled { cursor: default; }
 .art-button:focus-visible, .art-dialog button:focus-visible {
@@ -555,7 +578,7 @@ watch(userDrawings, () => {
   aspect-ratio: 1;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-  border-radius: 6px;
+  border-radius: 0;
 }
 .placeholder {
   display: flex;
@@ -565,17 +588,35 @@ watch(userDrawings, () => {
   color: var(--color-secondary);
   font: 13px var(--font-display);
 }
-.tile-caption { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 12px 2px 0; }
-.tile-title { font-size: 15px; font-weight: 700; text-transform: uppercase; color: var(--white); overflow-wrap: anywhere; }
+.tile-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding-top: 8px;
+}
+.tile-title {
+  display: block;
+  width: 100%;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: var(--white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .tile-category {
-  display: inline-block;
+  display: inline;
   margin: 0;
-  padding: 2px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   font-size: 11px;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.72);
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.52);
 }
 
 .gallery-cta {
@@ -590,23 +631,65 @@ watch(userDrawings, () => {
 .gallery-cta p { margin: 8px 0 0; color: rgba(255, 255, 255, 0.6); font-size: 13px; line-height: 1.6; }
 
 .art-dialog {
-  width: min(560px, calc(100% - 32px));
+  width: min(540px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
-  padding: 20px;
+  padding: 22px;
   box-sizing: border-box;
   overflow: auto;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 8px;
-  background: #120f1f;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(32, 16, 46, 0.97), rgba(18, 9, 28, 0.99));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 16px 48px rgba(0, 0, 0, 0.55);
   color: var(--white);
+  touch-action: pan-y;
 }
-.art-dialog { touch-action: pan-y; }
-.art-dialog::backdrop { background: rgba(0, 0, 0, 0.8); }
-.dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
-.dialog-header { padding-right: 32px; }
-.dialog-header h2 { margin: 0 0 8px; font-size: 20px; overflow-wrap: anywhere; }
-.enlarged-preview { max-height: calc(100dvh - 210px); object-fit: contain; }
-.drawing-navigation { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; font-size: 12px; }
+.art-dialog::backdrop { background: rgba(0, 0, 0, 0.82); }
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-right: 36px;
+}
+.dialog-meta { min-width: 0; }
+.dialog-header h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.dialog-category {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.56);
+}
+.dialog-stage {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+  background: #120f1f;
+  overflow: hidden;
+}
+.enlarged-preview {
+  max-height: calc(100dvh - 236px);
+  object-fit: contain;
+}
+.drawing-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.drawing-counter {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.72);
+  font-variant-numeric: tabular-nums;
+}
 .drawing-navigation :deep(.btn-secondary:disabled) {
   opacity: 0.3;
   cursor: default;
@@ -614,23 +697,23 @@ watch(userDrawings, () => {
 }
 @media (max-width: 400px) {
   .drawing-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .drawing-navigation > span { grid-column: 1 / -1; grid-row: 1; text-align: center; }
+  .drawing-counter { grid-column: 1 / -1; grid-row: 1; text-align: center; }
 }
 @media (max-width: 575px) {
-  .tile { padding: 8px 8px 10px; }
-  .tile-caption { gap: 6px; padding-top: 10px; }
+  .gallery-grid { gap: 12px; }
+  .tile-caption { padding-top: 6px; }
   .tile-title { font-size: 13px; }
-  .tile-category { font-size: 10px; padding: 1px 6px; }
+  .tile-category { font-size: 10px; }
   .panel-trigger { padding: 6px 2px; }
   .panel-meta { width: 100%; order: 3; }
+  .art-dialog { padding: 18px; }
 }
-@media (min-width: 640px) { .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 640px) { .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; } }
 @media (min-width: 900px) {
-  .gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+  .gallery-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
   .gallery-cta { flex-direction: row; align-items: center; justify-content: space-between; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tile { transition: none; }
-  .tile:has(.art-button:not(:disabled):hover) { transform: none; }
+  .art-button { transition: none; }
 }
 </style>
