@@ -1,7 +1,7 @@
 <template>
   <div>
     <div class="card">
-      <h2 class="logo">DAILY <span>RANKINGS</span></h2>
+      <h2 class="heading">DAILY <span>RANKINGS</span></h2>
       <LoadingAnimation v-if="dailyStore.isLoading" />
     <template v-else>
       <div class="top-player-wrapper" v-if="sortedRankings.length > 0">
@@ -201,4 +201,18 @@ p {
   box-shadow: 0 0 20px var(--yellow-glow), 2px 2px 4px #00000088;
   padding-left: 1px;
 }
+
+.heading {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(30px, 4vw, 36px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  text-transform: none;
+  text-shadow: none;
+}
+
+.heading > span { color: var(--primary); }
 </style>
