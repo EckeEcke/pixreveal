@@ -74,9 +74,10 @@ const toggle = async () => {
 
 <style scoped>
 /* Slim bar at the bottom of a card. The card sets --pad-x (its horizontal padding) so the
-   button lines up with the card's content edge. */
+   button lines up with the card's content edge.
+   No position here on purpose: the panel anchors to the nearest positioned ancestor (the sticky
+   bottom block), so it opens above everything in that block, e.g. above the start button. */
 .chat-bar {
-  position: relative;
   display: flex;
   justify-content: flex-end;
   box-sizing: border-box;
@@ -123,7 +124,7 @@ const toggle = async () => {
   position: absolute;
   right: var(--pad-x, 32px);
   bottom: calc(100% + 12px);
-  width: 280px;
+  width: 270px;
   max-width: calc(100vw - 32px);
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);

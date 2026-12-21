@@ -4,7 +4,7 @@
       <Icon icon="pixel:angle-left-solid" />
     </button>
     <header class="gallery-header">
-      <div>
+      <div class="gallery-header-copy">
         <p class="eyebrow">MADE BY THE COMMUNITY</p>
         <h1 class="headline">User <span>Gallery</span></h1>
         <p class="intro">
@@ -15,7 +15,7 @@
         </p>
         <p class="gallery-hint">Turn on “Include user art” in the game setup to play with these drawings.</p>
       </div>
-      <ButtonLinkPrimary link="/editor">Create pixel art</ButtonLinkPrimary>
+      <ButtonLinkPrimary class="gallery-cta-btn" link="/editor">Create pixel art</ButtonLinkPrimary>
     </header>
 
     <div v-if="isLoading" class="hint" role="status">
@@ -27,73 +27,96 @@
     <p v-else-if="!userDrawings.length" class="hint">No user drawings found.</p>
 
     <div class="filter-wrapper" v-if="userDrawings.length">
-      <section class="filter-panel" aria-label="Filter and sort">
-        <div class="panel-header">
+      <section class="filter-bar" aria-label="Filter and sort">
+        <button
+          type="button"
+          class="panel-trigger"
+          aria-haspopup="dialog"
+          :aria-expanded="filterOpen"
+          data-sfx="click"
+          @click="filterOpen = true"
+        >
           <span class="panel-icon" aria-hidden="true"><Icon icon="pixel:filter" /></span>
-          <div class="panel-title">
-            <div class="panel-name">FILTER &amp; SORT</div>
-            <div class="panel-sub">{{ visibleEntries.length === userDrawings.length ? `${userDrawings.length} drawings` : `${visibleEntries.length} of ${userDrawings.length} drawings` }}</div>
-          </div>
-          <ul class="badges" aria-label="Current selection">
-            <li class="badge">
-              <span class="badge-label">CATEGORY</span>
-              <span class="badge-value">{{ activeCategory === "all" ? "All" : activeCategory }}</span>
-            </li>
-            <li class="badge">
-              <span class="badge-label">SORT</span>
-              <span class="badge-value">{{ sortMode === "newest" ? "Newest" : "A–Z" }}</span>
-            </li>
-          </ul>
-          <button
-            type="button"
-            class="edit-btn"
-            :aria-expanded="filterOpen"
-            aria-controls="filter-body"
-            data-sfx="click"
-            @click="filterOpen = !filterOpen"
-          >
-            EDIT <Icon :icon="filterOpen ? 'pixel:chevron-up' : 'pixel:chevron-down'" aria-hidden="true" />
-          </button>
-        </div>
-
-        <div v-show="filterOpen" id="filter-body" class="panel-body">
-          <section class="setting-group category-setting">
-            <div class="setting-heading">
-              <span class="selection-label">CATEGORY</span>
-            </div>
-            <SettingsSelect
-              :model-value="activeCategory"
-              :options="categoryOptions"
-              aria-label="Category"
-              @update:model-value="activeCategory = $event"
-            />
-          </section>
-
-          <section class="setting-group sort-setting">
-            <div class="setting-heading">
-              <span class="selection-label">SORT BY</span>
-            </div>
-            <div class="segment segment-2">
-              <label
-                v-for="option in sortOptions"
-                :key="option.value"
-                class="segment-item"
-                :class="{ 'is-selected': sortMode === option.value }"
-              >
-                <input
-                  type="radio"
-                  name="gallerySort"
-                  :value="option.value"
-                  :checked="sortMode === option.value"
-                  @change="sortMode = option.value"
-                />
-                <span class="segment-label">{{ option.label }}</span>
-              </label>
-            </div>
-          </section>
-        </div>
+          <span class="panel-label">FILTER &amp; SORT</span>
+          <span class="panel-meta">
+            <span class="meta-item">
+              <span class="meta-key">Category</span>
+              <strong>{{ activeCategory === "all" ? "All" : activeCategory }}</strong>
+            </span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="meta-item">
+              <span class="meta-key">Sort</span>
+              <strong>{{ sortMode === "newest" ? "Newest" : "A–Z" }}</strong>
+            </span>
+            <span class="meta-sep" aria-hidden="true">·</span>
+            <span class="meta-item">
+              <strong>{{ visibleEntries.length === userDrawings.length ? `${userDrawings.length} drawings` : `${visibleEntries.length} / ${userDrawings.length}` }}</strong>
+            </span>
+          </span>
+        </button>
       </section>
     </div>
+
+    <ModalWrapper v-if="filterOpen" @close="filterOpen = false">
+      <button
+        type="button"
+        aria-label="Close filter and sort"
+        data-sfx="back"
+        class="close-btn"
+        @click="filterOpen = false"
+      >
+        <Icon icon="pixel:window-close-solid" />
+      </button>
+
+      <h2>FILTER &amp; SORT</h2>
+
+      <div class="filter-modal-body">
+        <section class="setting-group category-setting">
+          <div class="setting-heading">
+            <span class="selection-label">CATEGORY</span>
+          </div>
+          <SettingsSelect
+            :model-value="activeCategory"
+            :options="categoryOptions"
+            aria-label="Category"
+            @update:model-value="activeCategory = $event"
+          />
+        </section>
+
+        <section class="setting-group sort-setting">
+          <div class="setting-heading">
+            <span class="selection-label">SORT BY</span>
+          </div>
+          <div class="segment segment-2">
+            <label
+              v-for="option in sortOptions"
+              :key="option.value"
+              class="segment-item"
+              :class="{ 'is-selected': sortMode === option.value }"
+            >
+              <input
+                type="radio"
+                name="gallerySort"
+                :value="option.value"
+                :checked="sortMode === option.value"
+                @change="sortMode = option.value"
+              />
+              <span class="segment-label">{{ option.label }}</span>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <div class="filter-modal-actions">
+        <ButtonPrimary
+          data-sfx="click"
+          class="btn-primary"
+          @clicked="filterOpen = false"
+        >
+          DONE
+        </ButtonPrimary>
+      </div>
+    </ModalWrapper>
 
     <div v-if="userDrawings.length" class="gallery-grid">
       <figure v-for="entry in visibleEntries" :key="entry.index" class="tile">
@@ -151,39 +174,41 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, ref, watch } from "vue";
-import { Icon } from "@iconify/vue";
-import { useConfigStore } from "@/stores/config";
-import { useDrawingImageUrls } from "@/composables/useDrawingImageUrls";
-import ButtonLinkPrimary from "@/components/page-ui/ButtonLinkPrimary.vue";
-import ButtonSecondary from "@/components/page-ui/ButtonSecondary.vue";
-import LoadingAnimation from "@/components/page-layout/LoadingAnimation.vue";
-import SettingsSelect from "@/components/page-ui/SettingsSelect.vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { Icon } from "@iconify/vue"
+import { useConfigStore } from "@/stores/config"
+import { useDrawingImageUrls } from "@/composables/useDrawingImageUrls"
+import ModalWrapper from "@/components/modals/ModalWrapper.vue"
+import ButtonLinkPrimary from "@/components/page-ui/ButtonLinkPrimary.vue"
+import ButtonPrimary from "@/components/page-ui/ButtonPrimary.vue"
+import ButtonSecondary from "@/components/page-ui/ButtonSecondary.vue"
+import LoadingAnimation from "@/components/page-layout/LoadingAnimation.vue"
+import SettingsSelect from "@/components/page-ui/SettingsSelect.vue"
 
-const configStore = useConfigStore();
-const isLoading = ref(false);
-const loadFailed = ref(false);
-const artDialog = ref(null);
-const selectedIndex = ref(null);
-const activeCategory = ref("all");
-const sortMode = ref("newest");
-const filterOpen = ref(false);
+const configStore = useConfigStore()
+const isLoading = ref(false)
+const loadFailed = ref(false)
+const artDialog = ref(null)
+const selectedIndex = ref(null)
+const activeCategory = ref("all")
+const sortMode = ref("newest")
+const filterOpen = ref(false)
 const userDrawings = computed(() =>
   Array.isArray(configStore.ugcDrawings) ? [...configStore.ugcDrawings].reverse() : [],
-);
-const { imageUrls, isGenerating } = useDrawingImageUrls(userDrawings);
-const selectedDrawing = computed(() => selectedIndex.value === null ? null : userDrawings.value[selectedIndex.value]);
+)
+const { imageUrls, isGenerating } = useDrawingImageUrls(userDrawings)
+const selectedDrawing = computed(() => selectedIndex.value === null ? null : userDrawings.value[selectedIndex.value])
 
 const categories = computed(() => {
-  const counts = new Map();
+  const counts = new Map()
   for (const drawing of userDrawings.value) {
-    if (!drawing.category) continue;
-    counts.set(drawing.category, (counts.get(drawing.category) ?? 0) + 1);
+    if (!drawing.category) continue
+    counts.set(drawing.category, (counts.get(drawing.category) ?? 0) + 1)
   }
   return [...counts.entries()]
     .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-});
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+})
 
 const categoryOptions = computed(() => [
   { value: "all", label: `ALL (${userDrawings.value.length})` },
@@ -191,94 +216,104 @@ const categoryOptions = computed(() => [
     value: category.name,
     label: `${category.name.toUpperCase()} (${category.count})`,
   })),
-]);
+])
 const sortOptions = [
   { value: "newest", label: "NEWEST" },
   { value: "name", label: "A–Z" },
-];
+]
 
-// Anzeigereihenfolge als Liste von Indizes in userDrawings (imageUrls nutzt dieselben Indizes)
 const visibleEntries = computed(() => {
   const entries = userDrawings.value
     .map((drawing, index) => ({ drawing, index }))
-    .filter(({ drawing }) => activeCategory.value === "all" || drawing.category === activeCategory.value);
+    .filter(({ drawing }) => activeCategory.value === "all" || drawing.category === activeCategory.value)
   if (sortMode.value === "name") {
-    entries.sort((a, b) => String(a.drawing.name ?? "").localeCompare(String(b.drawing.name ?? "")));
+    entries.sort((a, b) => String(a.drawing.name ?? "").localeCompare(String(b.drawing.name ?? "")))
   }
-  return entries;
-});
-const visibleIndices = computed(() => visibleEntries.value.map((entry) => entry.index));
+  return entries
+})
+const visibleIndices = computed(() => visibleEntries.value.map((entry) => entry.index))
 const selectedPosition = computed(() =>
   selectedIndex.value === null ? -1 : visibleIndices.value.indexOf(selectedIndex.value),
-);
+)
 
 const loadDrawings = async () => {
-  isLoading.value = true;
-  loadFailed.value = false;
+  isLoading.value = true
+  loadFailed.value = false
   try {
-    await configStore.fetchUgcDrawings();
-    loadFailed.value = !configStore.ugcLoaded;
+    await configStore.fetchUgcDrawings()
+    loadFailed.value = !configStore.ugcLoaded
   } catch {
-    loadFailed.value = true;
+    loadFailed.value = true
   } finally {
-    isLoading.value = false;
+    isLoading.value = false
   }
-};
-onMounted(loadDrawings);
+}
 
-// Blättern im Modal folgt dem aktuellen Filter und der Sortierung
-const findAdjacent = (direction) => {
-  if (selectedPosition.value === -1) return -1;
-  for (let position = selectedPosition.value + direction; position >= 0 && position < visibleIndices.value.length; position += direction) {
-    const index = visibleIndices.value[position];
-    if (imageUrls.value[index]) return index;
+const onKeydown = (event) => {
+  if (event.key === "Escape" && filterOpen.value) {
+    filterOpen.value = false
   }
-  return -1;
-};
-const previousIndex = computed(() => findAdjacent(-1));
-const nextIndex = computed(() => findAdjacent(1));
+}
+
+onMounted(() => {
+  void loadDrawings()
+  window.addEventListener("keydown", onKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKeydown)
+})
+
+const findAdjacent = (direction) => {
+  if (selectedPosition.value === -1) return -1
+  for (let position = selectedPosition.value + direction; position >= 0 && position < visibleIndices.value.length; position += direction) {
+    const index = visibleIndices.value[position]
+    if (imageUrls.value[index]) return index
+  }
+  return -1
+}
+const previousIndex = computed(() => findAdjacent(-1))
+const nextIndex = computed(() => findAdjacent(1))
 const navigateDrawing = (direction) => {
-  const index = findAdjacent(direction);
-  if (index !== -1) selectedIndex.value = index;
-};
-// Wischen im Modal: nach links = nächste Zeichnung, nach rechts = vorherige
-let touchStart = null;
+  const index = findAdjacent(direction)
+  if (index !== -1) selectedIndex.value = index
+}
+let touchStart = null
 const onTouchStart = (event) => {
   if (event.touches.length !== 1) {
-    touchStart = null;
-    return;
+    touchStart = null
+    return
   }
-  const touch = event.touches[0];
-  touchStart = { x: touch.clientX, y: touch.clientY };
-};
+  const touch = event.touches[0]
+  touchStart = { x: touch.clientX, y: touch.clientY }
+}
 const onTouchEnd = (event) => {
-  if (!touchStart) return;
-  const touch = event.changedTouches[0];
-  const dx = touch.clientX - touchStart.x;
-  const dy = touch.clientY - touchStart.y;
-  touchStart = null;
-  // Nur klare, überwiegend horizontale Wischer zählen (Scrollen bleibt möglich)
-  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-  navigateDrawing(dx < 0 ? 1 : -1);
-};
+  if (!touchStart) return
+  const touch = event.changedTouches[0]
+  const dx = touch.clientX - touchStart.x
+  const dy = touch.clientY - touchStart.y
+  touchStart = null
+  if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+  navigateDrawing(dx < 0 ? 1 : -1)
+}
 const openDrawing = async (index) => {
-  if (!imageUrls.value[index]) return;
-  selectedIndex.value = index;
-  await nextTick();
-  artDialog.value?.showModal();
-};
+  if (!imageUrls.value[index]) return
+  selectedIndex.value = index
+  await nextTick()
+  artDialog.value?.showModal()
+}
 const closeOnBackdrop = (event) => {
-  if (event.target !== artDialog.value) return;
-  const bounds = artDialog.value.getBoundingClientRect();
+  if (event.target !== artDialog.value) return
+  const bounds = artDialog.value.getBoundingClientRect()
   if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
-    artDialog.value.close();
+    artDialog.value.close()
   }
-};
+}
 watch(userDrawings, () => {
-  artDialog.value?.close();
-  selectedIndex.value = null;
-  activeCategory.value = "all";
-});
+  artDialog.value?.close()
+  selectedIndex.value = null
+  activeCategory.value = "all"
+})
 </script>
 
 <style scoped>
@@ -292,11 +327,23 @@ watch(userDrawings, () => {
 .gallery-header {
   display: flex;
   flex-direction: column;
-  flex-wrap: wrap;
-  align-items: start;
-  justify-content: start;
-  gap: 16px 24px;
-  margin: 16px 0 28px;
+  align-items: flex-start;
+  gap: 14px;
+  margin: 12px 0 22px;
+}
+.gallery-header-copy {
+  min-width: 0;
+}
+@media (min-width: 700px) {
+  .gallery-header {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .gallery-cta-btn {
+    flex: none;
+  }
 }
 .eyebrow {
   margin: 0 0 6px;
@@ -308,7 +355,7 @@ watch(userDrawings, () => {
   text-align: left;
 }
 .headline {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   color: #fff;
   font-family: var(--font-display), sans-serif;
   font-size: clamp(30px, 4vw, 46px);
@@ -321,88 +368,101 @@ watch(userDrawings, () => {
 }
 .headline > span { color: var(--primary); }
 .intro { margin: 0; line-height: 1.5; }
-.gallery-hint { margin: 6px 0 0; color: var(--color-secondary); font-size: 13px; line-height: 1.5; }
+.gallery-hint { margin: 4px 0 0; color: rgba(255, 255, 255, 0.56); font-size: 12px; line-height: 1.45; }
 .hint { margin-block: 24px; color: var(--color-secondary); }
 .retry-link { color: var(--primary); font: inherit; text-decoration: underline; }
 
 .filter-wrapper {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
-  padding-top: 24px;
+  padding-top: 14px;
 }
-
-/* Filter-Panel (Optik wie das Game-Setup-Panel) */
-.filter-panel {
-  margin-bottom: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-  background: linear-gradient(135deg, rgba(32, 16, 46, 0.95), rgba(18, 9, 28, 0.98));
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.3);
+.filter-bar {
+  margin-bottom: 20px;
 }
-.panel-header {
+.panel-trigger {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 12px 14px;
-  padding: 14px 16px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  width: 100%;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.panel-trigger:hover,
+.panel-trigger:focus-visible {
+  outline: none;
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.05);
 }
 .panel-icon {
   display: grid;
   place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--primary);
-  font-size: 22px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 17px;
 }
-.panel-title { flex: 1 1 0; min-width: 0; }
-.panel-name { color: #fff; font-size: 14px; font-weight: 800; letter-spacing: 0.04em; }
-.panel-sub { margin-top: 2px; color: var(--color-secondary); font-size: 12px; }
-.badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.25);
+.panel-trigger:hover .panel-icon,
+.panel-trigger:focus-visible .panel-icon {
+  color: var(--white);
+  border-color: rgba(255, 255, 255, 0.32);
 }
-.badge-label { color: rgba(255, 255, 255, 0.5); font-size: 10px; font-weight: 700; letter-spacing: 0.06em; }
-.badge-value { color: #fff; font-size: 12px; font-weight: 800; }
-.edit-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex: none;
-  margin-left: auto;
-  padding: 9px 14px;
-  border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.25);
-  color: #fff;
-  font: inherit;
+.panel-label {
+  color: var(--white);
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
-  cursor: pointer;
+  text-transform: uppercase;
+  white-space: nowrap;
 }
-.edit-btn svg { color: var(--primary); }
-@media (hover: hover) {
-  .edit-btn:hover { border-color: var(--primary); }
+.panel-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.3;
 }
-.edit-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.panel-body {
+.meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.meta-key {
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.meta-item strong {
+  color: var(--white);
+  font-weight: 700;
+}
+.meta-sep {
+  color: rgba(255, 255, 255, 0.28);
+}
+
+:deep(.modal-content) {
+  overflow: visible;
+}
+.filter-modal-body {
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 18px 16px 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-@media (max-width: 700px) {
-  .badges { order: 3; width: 100%; }
 }
 .setting-group { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .setting-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; min-height: 20px; }
@@ -414,8 +474,6 @@ watch(userDrawings, () => {
   text-transform: uppercase;
   white-space: nowrap;
 }
-
-/* Segmentleiste: 1:1 aus GameSettingsPanel */
 .segment {
   display: grid;
   border: 2px solid rgba(255, 255, 255, 0.18);
@@ -451,15 +509,15 @@ watch(userDrawings, () => {
 .segment-item.is-selected .segment-label { background: var(--primary); color: #fff; }
 .segment-item input:focus-visible + .segment-label { outline: 2px solid #fff; outline-offset: -4px; }
 
-@media (min-width: 700px) {
-  .panel-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-    gap: 20px 24px;
-  }
+.filter-modal-actions {
+  margin-top: 24px;
+}
+.filter-modal-actions :deep(.btn-primary) {
+  width: 100%;
+  margin: 0;
+  box-sizing: border-box;
 }
 
-/* Kacheln */
 .gallery-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .tile {
   margin: 0;
@@ -520,7 +578,6 @@ watch(userDrawings, () => {
   color: rgba(255, 255, 255, 0.72);
 }
 
-/* Call-to-Action am Ende */
 .gallery-cta {
   display: flex;
   flex-direction: column;
@@ -532,7 +589,6 @@ watch(userDrawings, () => {
 .gallery-cta h2 { margin: 0; color: #fff; font-size: 22px; line-height: 1.25; text-shadow: none; }
 .gallery-cta p { margin: 8px 0 0; color: rgba(255, 255, 255, 0.6); font-size: 13px; line-height: 1.6; }
 
-/* Modal */
 .art-dialog {
   width: min(560px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
@@ -565,8 +621,8 @@ watch(userDrawings, () => {
   .tile-caption { gap: 6px; padding-top: 10px; }
   .tile-title { font-size: 13px; }
   .tile-category { font-size: 10px; padding: 1px 6px; }
-  .panel-header { padding: 12px; }
-  .panel-body { padding: 16px 12px 18px; }
+  .panel-trigger { padding: 6px 2px; }
+  .panel-meta { width: 100%; order: 3; }
 }
 @media (min-width: 640px) { .gallery-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
 @media (min-width: 900px) {

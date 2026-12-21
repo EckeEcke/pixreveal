@@ -120,7 +120,7 @@
         :aria-busy="isStarting"
       >
         <div class="lobby-start-copy">
-          <p v-if="!isStarting" class="lobby-status" :class="{ ready: channelStore.isHost && canStart }" role="status">
+          <p class="lobby-status" :class="{ ready: channelStore.isHost && canStart, starting: isStarting }" role="status">
             {{ lobbyStatus }}
           </p>
           <p v-if="channelStore.isHost && !canStart && !isStarting" class="invite-hint">
@@ -137,7 +137,6 @@
           >
             {{ isParty ? "START PARTY" : "START GAME" }}
           </ButtonPrimary>
-          <LoadingAnimation v-if="isStarting" text="STARTING GAME" class="loading-animation" />
         </div>
       </div>
       <ChatBar v-if="!isParty" />
@@ -162,7 +161,6 @@ import { useChannelStore } from "@/stores/channel";
 import { usePartyStore } from "@/stores/party";
 import { usePlayerStore } from "@/stores/player";
 import { useSoundStore } from "@/stores/sound";
-import LoadingAnimation from "@/components/page-layout/LoadingAnimation.vue";
 import ChatBar from "@/components/game-ui/ChatBar.vue";
 import PlayerEditModal from "@/components/modals/PlayerEditModal.vue";
 import { Icon } from "@iconify/vue";
@@ -231,6 +229,7 @@ const emptyRosterMessage = computed(() => {
   return "Players will appear here when they join.";
 });
 const lobbyStatus = computed(() => {
+  if (isStarting.value) return "STARTING GAME";
   if (!channelStore.isHost) return "WAITING FOR HOST";
   if (canStart.value) return "READY TO START";
   if (isParty.value && partyStore.lobbyBots.length && !humanPlayers.value.length) return "JOIN ON YOUR PHONE TO PLAY";
@@ -682,6 +681,24 @@ const shareNative = async () => {
   text-align: left;
 }
 
+/* Animated dots while the game starts. Only the width of the dots changes, so nothing around them moves. */
+.lobby-status.starting::after {
+  content: "...";
+  display: inline-block;
+  width: 0;
+  overflow: hidden;
+  vertical-align: bottom;
+  animation: lobby-dots 1.2s steps(4, end) infinite;
+}
+
+@keyframes lobby-dots {
+  to { width: 3ch; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-status.starting::after { width: 3ch; animation: none; }
+}
+
 .lobby-status.ready {
   color: var(--neon-success);
 }
@@ -700,12 +717,6 @@ const shareNative = async () => {
   height: 56px;
   font-size: 18px;
 }
-
-.lobby-card .loading-animation {
-  margin-top: 0;
-  width: 100%;
-}
-
 .lobby-card :is(button, summary):focus-visible {
   outline: 2px solid #fff;
   outline-offset: 4px;

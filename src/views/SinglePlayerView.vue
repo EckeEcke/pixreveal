@@ -8,66 +8,57 @@
     <main v-show="!configStore.showManual" class="singleplayer-container">
       <section class="setup-card">
         <section class="settings-bar" aria-label="Game setup">
-          <div class="settings-heading">
-            <span class="settings-icon" aria-hidden="true">
-              <Icon icon="pixel:cog" />
-            </span>
-            <span class="settings-copy">
-              <span class="settings-title">Game setup</span>
-              <span class="settings-subtitle">Customize your next game</span>
-            </span>
-          </div>
-
-          <div class="settings-controls">
-            <div class="setting-field">
-              <span class="setting-label">Mix</span>
-              <SettingsSelect
-                :model-value="configStore.activePreset"
-                :options="presetOptions"
-                aria-label="Drawing mix"
-                @update:model-value="setPreset"
-              />
+          <div class="settings-summary">
+            <div class="settings-lead">
+              <button
+                type="button"
+                class="settings-gear-btn"
+                aria-label="Open game setup"
+                aria-haspopup="dialog"
+                :aria-expanded="isSetupModalOpen"
+                data-sfx="click"
+                @click="openSetupModal"
+              >
+                <Icon icon="pixel:cog" />
+              </button>
+              <span class="settings-label">Game setup</span>
             </div>
 
-            <div class="setting-field">
-              <span class="setting-label">Rounds</span>
-              <SettingsSelect
-                :model-value="configStore.maxRounds"
-                :options="roundOptions"
-                aria-label="Rounds"
-                @update:model-value="setRounds"
-              />
-            </div>
-
-            <div class="setting-field">
-              <span class="setting-label">Time</span>
-              <SettingsSelect
-                :model-value="configStore.revealTime"
-                :options="timeOptions"
-                aria-label="Round time"
-                @update:model-value="setRevealTime"
-              />
-            </div>
-
-            <div class="setting-field">
-              <span class="setting-label">User art</span>
-              <div class="user-art-control">
-                <SettingsSelect
-                  :model-value="configStore.includeUgc"
-                  :options="userArtOptions"
-                  :disabled="configStore.ugcLoading && configStore.includeUgc"
-                  aria-label="Include user art"
-                  @update:model-value="setUserArt"
-                />
-                <LoadingAnimation
-                  v-if="configStore.ugcLoading && configStore.includeUgc"
-                  size="small"
-                  aria-label="Loading user art"
-                />
-              </div>
+            <div class="settings-values" role="list">
+              <button
+                type="button"
+                class="settings-meta-btn"
+                role="listitem"
+                @click="openSetupModal"
+              >
+                <span class="meta-item"><span class="meta-key">Mix</span> <strong>{{ activePresetLabel }}</strong></span>
+                <span class="meta-sep" aria-hidden="true">·</span>
+                <span class="meta-item"><span class="meta-key">Rounds</span> <strong>{{ configStore.maxRounds }}</strong></span>
+                <span class="meta-sep" aria-hidden="true">·</span>
+                <span class="meta-item"><span class="meta-key">Time</span> <strong>{{ configStore.revealTime }} s</strong></span>
+                <span class="meta-sep" aria-hidden="true">·</span>
+                <span class="meta-item">
+                  <span class="meta-key">User art </span>
+                  <strong>{{ configStore.includeUgc ? "On" : "Off" }}</strong>
+                  <LoadingAnimation
+                    v-if="configStore.ugcLoading && configStore.includeUgc"
+                    size="small"
+                    aria-label="Loading user art"
+                  />
+                </span>
+              </button>
             </div>
           </div>
         </section>
+
+        <GameSetupModal
+          :open="isSetupModalOpen"
+          :preset-options="presetOptions"
+          :round-options="roundOptions"
+          :time-options="timeOptions"
+          :user-art-options="userArtOptions"
+          @close="isSetupModalOpen = false"
+        />
 
         <div class="content-wrapper">
           <div class="mode-section">
@@ -134,8 +125,8 @@
 
         <div class="card-grid">
           <article class="info-card seo-section">
-            <h2>Free Singleplayer Pixel Art Guessing Game</h2>
-            <p class="seo-subheadline">Guess the picture. Play at your own pace.</p>
+            <p class="eyebrow">Free Singleplayer Pixel Art Guessing Game</p>
+            <h2>Guess the picture. Play at your own pace</h2>
             <div class="seo-columns">
               <p>
                 Play <strong>PixReveal</strong>, a free pixel art guessing game, on
@@ -169,8 +160,8 @@ import drawings from "@/data/drawings.json"
 import FooterApp from "@/components/page-layout/FooterApp.vue"
 import SelectionTile from "@/components/page-ui/SelectionTile.vue"
 import GameManual from "@/components/modals/GameManual.vue"
+import GameSetupModal from "@/components/modals/GameSetupModal.vue"
 import HeaderApp from "@/components/page-layout/HeaderApp.vue"
-import SettingsSelect from "@/components/page-ui/SettingsSelect.vue"
 import LoadingAnimation from "@/components/page-layout/LoadingAnimation.vue"
 import { useSurvivalStore } from "@/stores/survival"
 import { useSingleplayerStart } from "@/composables/useSingleplayerStart"
@@ -182,6 +173,7 @@ const survivalStore = useSurvivalStore()
 const { startSingleplayer, isStarting } = useSingleplayerStart()
 const startingMode = ref("")
 const startError = ref("")
+const isSetupModalOpen = ref(false)
 
 const isPresetDisabled = (presetKey) => {
   const categories = PRESETS[presetKey.toUpperCase()]
@@ -205,6 +197,12 @@ const presetOptions = computed(() => [
   { label: "Nerdy", value: "nerdy", disabled: isPresetDisabled("nerdy") },
 ])
 
+const activePresetLabel = computed(
+  () =>
+    presetOptions.value.find((opt) => opt.value === configStore.activePreset)
+      ?.label ?? configStore.activePreset
+)
+
 const roundOptions = computed(() =>
   [5, 10, 15, 20].map((amount) => ({
     value: amount,
@@ -220,24 +218,9 @@ const userArtOptions = [
   { value: true, label: "On" },
 ]
 
-const setPreset = (presetKey) => {
+const openSetupModal = () => {
   soundStore.playSound("click")
-  configStore.setPreset(presetKey)
-}
-
-const setRounds = (amount) => {
-  soundStore.playSound("click")
-  configStore.maxRounds = amount
-}
-
-const setRevealTime = (duration) => {
-  soundStore.playSound("click")
-  configStore.revealTime = duration
-}
-
-const setUserArt = (value) => {
-  soundStore.playSound("click")
-  void configStore.setIncludeUgc(Boolean(value))
+  isSetupModalOpen.value = true
 }
 
 const startMode = async (mode) => {
@@ -270,7 +253,15 @@ h1 {
 
 h2 {
   margin: 0;
-  text-transform: uppercase;
+  color: #fff;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(20px, 2vw, 24px);
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: left;
+  text-shadow: none;
+  text-transform: none;
+  margin-bottom: 16px;
 }
 
 .singleplayer-content-wrapper {
@@ -304,132 +295,105 @@ h2 {
 .settings-bar {
   position: relative;
   z-index: 10;
-  display: grid;
-  gap: 14px;
-  margin-top: 16px;
-  padding: 14px 16px;
-  box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 10px;
-  background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.12), transparent 50%), linear-gradient(135deg, #20102ef2, #12091cfa);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
-}
-
-.settings-heading {
   display: flex;
   align-items: center;
-  gap: 11px;
-  min-width: 0;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 0;
+  margin-bottom: 24px;
+  box-sizing: border-box;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
 }
 
-.settings-icon {
-  display: grid;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--primary);
-  font-size: 19px;
-}
-
-.settings-copy {
+.settings-summary {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
   min-width: 0;
 }
 
-.settings-title {
+.settings-lead {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-label {
   color: var(--white);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
-  line-height: 1.2;
-  text-transform: uppercase;
-}
-
-.settings-subtitle {
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 11px;
-  line-height: 1.3;
-}
-
-.settings-controls {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-  min-width: 0;
-}
-
-.setting-field {
-  display: grid;
-  gap: 6px;
-  min-width: 0;
-}
-
-.setting-label {
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
 }
 
-.user-art-control {
+.settings-values {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
   min-width: 0;
 }
 
-.user-art-control > :first-child {
-  flex: 1 1 auto;
-  min-width: 0;
+.settings-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 
-.user-art-control > :not(:first-child) {
-  flex: 0 0 auto;
+.settings-chip:hover,
+.settings-chip:focus-visible {
+  outline: none;
+  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.1);
 }
 
-.user-art-control :deep(.loading-animation),
-.user-art-control :deep(svg) {
-  width: auto;
-  max-width: none;
+.chip-key {
+  color: rgba(255, 255, 255, 0.52);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-@media (min-width: 900px) {
-  .settings-bar {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 32px;
-    padding: 16px;
-  }
-
-  .settings-controls {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-  }
+.chip-value {
+  color: var(--white);
+  font-weight: 700;
 }
 
-@media (max-width: 380px) {
-  .settings-bar {
-    gap: 12px;
-    padding: 12px;
-  }
+.settings-gear-btn {
+  display: grid;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 17px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
 
-  .settings-heading {
-    gap: 8px;
-  }
-
-  .settings-subtitle {
-    font-size: 10px;
-  }
+.settings-gear-btn:hover,
+.settings-gear-btn:focus-visible {
+  outline: none;
+  color: var(--white);
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 .content-wrapper {
@@ -443,7 +407,6 @@ h2 {
   display: grid;
   grid-template-columns: 1fr;
   gap: 16px;
-  padding-top: 16px;
 }
 
 .mode-buttons {
@@ -488,34 +451,12 @@ h2 {
 }
 
 .info-card {
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(168, 85, 247, 0.12),
-    transparent 50%
-  ),
-  linear-gradient(
-    135deg,
-    rgba(32, 16, 46, 0.95),
-    rgba(18, 9, 28, 0.98)
-  );
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.15),
-    0 8px 32px rgba(0, 0, 0, 0.4);
-  border-radius: 8px;
-  padding: 24px;
-  margin-bottom: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 24px 0;
   color: #cccccc;
 }
 
 .seo-section {
-  h2 {
-    color: var(--white);
-    font-size: 18px;
-    margin-bottom: 6px;
-  }
-
   .seo-subheadline {
     margin: 0 0 18px;
     color: var(--primary);
@@ -538,5 +479,47 @@ h2 {
     font-size: 14px;
     margin: 0;
   }
+
+  .eyebrow {
+    margin: 0 0 6px;
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+}
+
+.settings-meta-btn {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.settings-meta-btn:hover,
+.settings-meta-btn:focus-visible {
+  outline: none;
+  color: var(--white);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.meta-key {
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.meta-sep {
+  color: rgba(255, 255, 255, 0.28);
 }
 </style>
