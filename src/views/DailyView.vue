@@ -25,8 +25,11 @@
       <PixelCanvasGravity
         v-if="mode === 'gravity'"
         ref="pixelCanvasRef"
-        :pixel-array="pixelData"
-        :is-revealing="!hasAnswered"
+        :pixel-array="gravityPixelData"
+        :is-revealing="true"
+        :randomize-within-rows="true"
+        :reveal-seed="dailyRevealSeed(dailyStore.date, currentRoundIndex)"
+        :pauseReveal="showTransition"
       />
       <PixelCanvas
         v-else
@@ -34,7 +37,7 @@
         :pixel-array="pixelData"
         :resolution="resolution"
         :is-revealing="isRevealing"
-        :is-status-icon="hasAnswered"
+        :is-status-icon="hasAnswered && !hasAnsweredCorrectly"
         :timer-duration="timerDuration"
         :reveal-seed="dailyRevealSeed(dailyStore.date, currentRoundIndex)"
         :is-magnifier-mode="mode === 'inspect'"
@@ -57,7 +60,7 @@
 </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, ref, onUnmounted, onMounted } from "vue"
 import PixelCanvas from "@/components/canvas/PixelCanvas.vue"
 import PixelCanvasGravity from "@/components/canvas/PixelCanvasGravity.vue"
@@ -79,7 +82,7 @@ import {
   workerSetTimeout,
 } from "@/services/workerTimers"
 
-const wrapperRef = ref(null)
+const wrapperRef = ref<HTMLElement | null>(null)
 
 const resizeGame = () => {
   if (!wrapperRef.value) return
@@ -104,18 +107,25 @@ const dailyStore = useDailyStore()
 const gameStore = useGameStore()
 const soundStore = useSoundStore()
 
-const pixelCanvasRef = ref(null)
+const pixelCanvasRef = ref<{
+  playShine?: () => void
+  playShake: () => void
+  triggerCorrectAnswer: () => void
+  triggerIncorrectAnswer: () => void
+  getDisplayedPixelArray?: () => number[][]
+} | null>(null)
+
 const resolution = ref(16)
-const pixelData = ref(Array(256).fill(0))
+const pixelData = ref<number[]>(Array(256).fill(0))
 const hasAnswered = ref(false)
 const isRevealing = ref(dailyStore.mode !== "inspect")
 const showTransition = ref(true)
 const timerDuration = configStore.revealTime
 const timer = ref(timerDuration)
 
-let timerId = null
-let revealTimeoutId = null
-let nextRoundTimeoutId = null
+let timerId: number | null = null
+let revealTimeoutId: number | null = null
+let nextRoundTimeoutId: number | null = null
 
 const hasAnsweredCorrectly = ref(false)
 const mode = dailyStore.mode
@@ -123,8 +133,25 @@ const mode = dailyStore.mode
 const rounds = computed(() => gameStore.rounds)
 const currentRoundIndex = computed(() => gameStore.currentRoundIndex)
 
-const nextRound = useGameStore().nextRound
-const maxRounds = useConfigStore().maxRounds
+const toGrid = (data: number[] | number[][]): number[][] => {
+  if (!Array.isArray(data) || data.length === 0) return []
+  if (Array.isArray(data[0])) return data as number[][]
+
+  const flat = data as number[]
+  const size = Math.sqrt(flat.length)
+  if (!Number.isInteger(size)) return []
+
+  const grid: number[][] = []
+  for (let y = 0; y < size; y++) {
+    grid.push(flat.slice(y * size, (y + 1) * size))
+  }
+  return grid
+}
+
+const gravityPixelData = computed(() => toGrid(pixelData.value))
+
+const nextRound = gameStore.nextRound
+const maxRounds = configStore.maxRounds
 
 const clearAllLocalTimers = () => {
   workerClearInterval(timerId)
@@ -136,7 +163,7 @@ const clearAllLocalTimers = () => {
 }
 
 const startTimer = () => {
-  if (!pixelData.value || !pixelData.value[0]) return
+  if (!pixelData.value || pixelData.value.length === 0) return
   if (timer.value < timerDuration) timer.value = timerDuration
   workerClearInterval(timerId)
 
@@ -154,24 +181,24 @@ const startTimer = () => {
   }, 1000)
 }
 
-const setDrawing = (data) => {
+const setDrawing = (data: number[] | number[][]) => {
   clearAllLocalTimers()
   hasAnswered.value = false
   isRevealing.value = mode !== "inspect"
-  pixelData.value = data
-  resolution.value = Math.sqrt(data.length)
+  const flat = Array.isArray(data[0]) ? (data as number[][]).flat() : (data as number[])
+  pixelData.value = flat
+  resolution.value = Math.sqrt(flat.length) || 16
   hasAnsweredCorrectly.value = false
   timer.value = timerDuration
   startTimer()
 }
 
-const handleAnswer = (selectedAnswer) => {
+const handleAnswer = (selectedAnswer: { isCorrect?: boolean } | null) => {
   if (hasAnswered.value) return
   hasAnswered.value = true
   clearAllLocalTimers()
 
   if (playerStore.isCreatorMode) {
-    // Creator mode
   } else if (selectedAnswer?.isCorrect) {
     hasAnsweredCorrectly.value = true
     playerStore.addPoints(timer.value)
@@ -199,8 +226,9 @@ const handleAnswer = (selectedAnswer) => {
 
 const mousePos = ref({ x: 300, y: 300 })
 
-const updateMousePos = (event) => {
-  const rect = event.target.getBoundingClientRect()
+const updateMousePos = (event: MouseEvent) => {
+  const target = event.target as HTMLElement
+  const rect = target.getBoundingClientRect()
   const scaleX = 600 / rect.width
   const scaleY = 600 / rect.height
   mousePos.value = {
@@ -209,14 +237,17 @@ const updateMousePos = (event) => {
   }
 }
 
-const updateTouchPos = (event) => {
+const updateTouchPos = (event: TouchEvent) => {
   if (event.cancelable) event.preventDefault()
 
   const touch = event.touches[0]
-  const canvasElement = event.currentTarget.$el
-    ? event.currentTarget.$el.querySelector("canvas")
-    : event.target
+  const currentTarget = event.currentTarget as { $el?: HTMLElement } | HTMLElement | null
+  const canvasElement =
+    currentTarget && "$el" in currentTarget && currentTarget.$el
+      ? currentTarget.$el.querySelector("canvas")
+      : (event.target as HTMLElement)
 
+  if (!canvasElement) return
   const rect = canvasElement.getBoundingClientRect()
 
   const scaleX = 600 / rect.width
