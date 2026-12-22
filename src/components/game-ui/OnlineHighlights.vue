@@ -1,11 +1,23 @@
 <template>
   <section v-if="currentHighlight" class="online-highlights" aria-label="Game highlights" @mouseenter="isHovered = true" @mouseleave="isHovered = false" @focusin="hasFocus = true" @focusout="handleFocusOut">
+    <header class="highlights-head">
+      <h2 class="section-title">HIGHLIGHTS</h2>
+      <nav v-if="highlights.length > 1" class="highlight-navigation" aria-label="Highlight navigation">
+        <button type="button" class="highlight-arrow" aria-label="Previous highlight" @click="select(activeIndex - 1)">
+          <Icon icon="pixel:angle-left-solid" />
+        </button>
+        <span class="highlight-count">{{ activeIndex + 1 }} / {{ highlights.length }}</span>
+        <button type="button" class="highlight-arrow" aria-label="Next highlight" @click="select(activeIndex + 1)">
+          <Icon icon="pixel:angle-right-solid" />
+        </button>
+      </nav>
+    </header>
     <article class="highlight-card">
       <Transition name="highlight-fade" mode="out-in">
         <div :key="currentHighlight.key" class="highlight-content">
-          <div class="highlight-head">
-            <div v-if="!isGroupHighlight" class="mini-avatar" :class="currentHighlight.avatarEffect" :style="getAvatarStyle(currentHighlight.avatarIndex, currentHighlight.avatarSpriteSheet)" aria-hidden="true" />
-            <span v-if="!isGroupHighlight" class="player-name" :class="currentHighlight.nameEffect ? 'name-effect-' + currentHighlight.nameEffect : undefined">{{ currentHighlight.username }}</span>
+          <div v-if="!isGroupHighlight" class="highlight-head">
+            <div class="mini-avatar" :class="currentHighlight.avatarEffect" :style="getAvatarStyle(currentHighlight.avatarIndex, currentHighlight.avatarSpriteSheet)" aria-hidden="true" />
+            <span class="player-name" :class="currentHighlight.nameEffect ? 'name-effect-' + currentHighlight.nameEffect : undefined">{{ currentHighlight.username }}</span>
           </div>
           <div class="highlight-image">
             <PixelCanvas
@@ -35,15 +47,6 @@
           </ul>
         </div>
       </Transition>
-      <nav v-if="highlights.length > 1" class="highlight-navigation" aria-label="Highlight navigation">
-        <button type="button" class="highlight-arrow" aria-label="Previous highlight" @click="select(activeIndex - 1)">
-          <Icon icon="pixel:angle-left-solid" />
-        </button>
-        <span class="highlight-count">{{ activeIndex + 1 }} / {{ highlights.length }}</span>
-        <button type="button" class="highlight-arrow" aria-label="Next highlight" @click="select(activeIndex + 1)">
-          <Icon icon="pixel:angle-right-solid" />
-        </button>
-      </nav>
     </article>
   </section>
 </template>
@@ -117,8 +120,6 @@ onBeforeUnmount(() => workerClearInterval(intervalId));
   align-items: center;
   gap: 8px;
   min-width: 0;
-  min-height: 36px;
-  padding-right: 140px; /* room for the navigation */
 }
 .mini-avatar { width: 24px; height: 24px; flex-shrink: 0; border-radius: 3px; }
 .player-name {
@@ -165,11 +166,20 @@ h3 { margin: 0 0 10px; color: #fff; font-size: 17px; line-height: 1.3; overflow-
   line-height: 1.3;
 }
 
-/* Navigation sits in the card's top right corner */
+/* Title on the left, navigation on the right, one row */
+.highlights-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; margin-bottom: 12px; }
+.section-title {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  text-align: left;
+  text-shadow: none;
+  text-transform: uppercase;
+}
 .highlight-navigation {
-  position: absolute;
-  top: 0;
-  right: 0;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -196,8 +206,8 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .highlight-fade-enter-from, .highlight-fade-leave-to { opacity: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Wide card: picture left, story + facts right, facts aligned to the picture's bottom edge */
-@container (min-width: 460px) {
+/* Wide card: picture left, story + facts right, facts directly under the comment */
+@container (min-width: 400px) {
   .highlight-content {
     grid-template-columns: minmax(140px, 40%) minmax(0, 1fr);
     grid-template-rows: auto auto auto 1fr;
@@ -207,7 +217,7 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .highlight-image { grid-row: 2 / span 3; }
   .highlight-copy { grid-row: 2; }
   .message { grid-column: 2; grid-row: 3; margin-top: 8px; font-size: 14px; }
-  .highlight-facts { grid-column: 2; grid-row: 4; align-self: end; margin-top: 16px; }
+  .highlight-facts { grid-column: 2; grid-row: 4; align-self: start; margin-top: 16px; }
   h3 { font-size: 20px; }
   .answer-line { font-size: 16px; }
 }

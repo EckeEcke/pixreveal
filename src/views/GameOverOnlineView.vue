@@ -10,19 +10,18 @@
           <p class="eyebrow">{{ waitingForFinalResults ? "ALMOST DONE" : "FINAL RESULTS" }}</p>
           <h1 class="headline">Game <span>Over</span></h1>
         </div>
-        <Transition name="stage">
-          <div v-if="showOverview" class="gameover-actions">
+        <div class="gameover-actions" :class="{ 'is-hidden': !showOverview }" :inert="!showOverview ? true : undefined">
             <ButtonSecondary data-sfx="back" @mouseenter="soundStore.handleHoverSound" @clicked="goBackOnline">
-              <Icon icon="pixel:arrow-left" /> Leave
+              <Icon icon="pixel:arrow-left" /> Leave room
             </ButtonSecondary>
             <ButtonPrimary class="pulse-btn" data-sfx="click" @mouseenter="soundStore.handleHoverSound" @clicked="playAgainOnline">
               <Icon icon="pixel:refresh-solid" /> Play Again
             </ButtonPrimary>
-          </div>
-        </Transition>
+        </div>
       </header>
 
-      <Transition name="stage" mode="out-in" @after-leave="handleStageLeft">
+      <div ref="stageHost" class="stage-host">
+      <Transition name="stage" mode="out-in" @before-leave="onStageBeforeLeave" @after-leave="handleStageLeft" @enter="onStageEnter">
         <!-- Stage 0: waiting for the other players -->
         <div v-if="waitingForFinalResults" key="waiting" class="stage waiting-results">
           <div class="waiting-summary" role="status">
@@ -53,7 +52,8 @@
               v-for="(player, index) in playersSortedByPoints"
               :key="player.playerId"
               :size="rankingSize"
-              :position="index + 1"
+              :position="countingDone ? index + 1 : undefined"
+              :shiny="countingDone && index === 0"
               :name="player.username"
               :avatar-index="player.avatarIndex"
               :avatar-sprite-sheet="player.avatarSpriteSheet"
@@ -100,20 +100,30 @@
             </div>
           </section>
 
-          <section v-if="highlights.length > 0" class="highlights-section" aria-labelledby="highlights-heading">
-            <h2 id="highlights-heading" class="section-title">HIGHLIGHTS</h2>
+          <div v-if="highlights.length > 0" class="highlights-section">
             <OnlineHighlights :highlights="highlights" />
-          </section>
+          </div>
 
-          <details v-if="guessCount > 0" class="all-guesses" @toggle="galleryOpen = ($event.target as HTMLDetailsElement).open">
-            <summary>All guesses <span>{{ guessCount }}</span></summary>
-            <OnlineGuessesGallery v-if="galleryOpen" :players="playersOnline" :rounds="onlineStore.replayRounds" :game-mode="onlineStore.gameMode" />
-          </details>
+          <div v-if="guessCount > 0" class="all-guesses">
+            <button type="button" class="text-link" data-sfx="click" aria-haspopup="dialog" @mouseenter="soundStore.handleHoverSound" @click="galleryOpen = true">
+              Check what everybody guessed
+            </button>
+          </div>
+
         </div>
       </Transition>
+      </div>
 
       <ChatBar v-if="!showIntro" class="gameover-chat-bar" />
     </div>
+
+    <OnlineGuessesModal
+      v-if="galleryOpen"
+      :players="playersOnline"
+      :rounds="onlineStore.replayRounds"
+      :game-mode="onlineStore.gameMode"
+      @close="galleryOpen = false"
+    />
 
     <WinnerAnimation
       v-if="!waitingForFinalResults && winnerPlayer"
@@ -135,7 +145,7 @@ import { useRouter } from "vue-router";
 import { Icon } from "@iconify/vue";
 import PlayerDisplay from "@/components/game-ui/PlayerDisplay.vue";
 import OnlineHighlights from "@/components/game-ui/OnlineHighlights.vue";
-import OnlineGuessesGallery from "@/components/game-ui/OnlineGuessesGallery.vue";
+import OnlineGuessesModal from "@/components/modals/OnlineGuessesModal.vue";
 import LoadingAnimation from "@/components/page-layout/LoadingAnimation.vue";
 import WinnerAnimation from "@/components/game-ui/WinnerAnimation.vue";
 import GameTransition from "@/components/game-ui/GameTransition.vue";
@@ -171,6 +181,13 @@ const countingUpIds = ref<Set<string>>(new Set());
 let countUpTimer: number | null = null;
 let countUpDelayTimer: number | null = null;
 
+const countingDone = ref(false);
+const stageHost = ref<HTMLElement | null>(null);
+let heightLocked = false;
+let heightTimer: number | null = null;
+let heightReleaseTimer: number | null = null;
+let winnerTimer: number | null = null;
+
 const SCORE_STEP_MS = 50;
 // All scores count up in parallel and finish together. The duration follows the
 // highest score (low scores count slowly, high scores are capped).
@@ -181,6 +198,8 @@ let countUpTick = 0;
 let countUpDurationMs = COUNT_UP_MIN_MS;
 // Wait this long after the "GAME OVER" transition before the scores start counting
 const COUNT_UP_DELAY_MS = 1000;
+// Pause between the finished count-up (rows turn shiny) and the winner animation
+const WINNER_DELAY_MS = 1400;
 
 const isMe = (id: string) => id === channelStore.playerId;
 const playersOnline = computed(() => channelStore.playersOnline);
@@ -210,10 +229,47 @@ const checkAndTriggerWinnerAnimation = () => {
   winnerSoundPlayed.value = true;
   soundStore.playSound("winner");
 };
+const scheduleWinnerAnimation = () => {
+  workerClearTimeout(winnerTimer);
+  winnerTimer = workerSetTimeout(() => {
+    winnerTimer = null;
+    checkAndTriggerWinnerAnimation();
+  }, WINNER_DELAY_MS);
+};
 const handleWinnerDone = () => {
   if (!showWinnerAnimation.value) return;
   showWinnerAnimation.value = false;
   resultsReady.value = !waitingForFinalResults.value;
+};
+// The card keeps its height while one stage fades out, then glides to the height of the next
+// stage (after the width change has finished), so the container never collapses or snaps.
+const onStageBeforeLeave = () => {
+  const host = stageHost.value;
+  if (!host) return;
+  window.clearTimeout(heightTimer ?? undefined);
+  window.clearTimeout(heightReleaseTimer ?? undefined);
+  host.style.transition = "none";
+  host.style.height = `${host.offsetHeight}px`;
+  heightLocked = true;
+};
+const onStageEnter = (el: Element) => {
+  const host = stageHost.value;
+  if (!host || !heightLocked) return;
+  heightLocked = false;
+  const release = () => {
+    host.style.transition = "";
+    host.style.height = "";
+  };
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    release();
+    return;
+  }
+  heightTimer = window.setTimeout(() => {
+    const target = (el as HTMLElement).offsetHeight;
+    host.style.transition = "height 350ms ease";
+    host.style.height = `${target}px`;
+    heightReleaseTimer = window.setTimeout(release, 400);
+  }, 320);
 };
 // Widen the card only after the count-up stage has faded out, so nothing jumps
 const handleStageLeft = () => {
@@ -233,17 +289,22 @@ const tickPoints = () => {
   if (progress >= 1) {
     countingUpIds.value = new Set();
     stopCounting();
-    checkAndTriggerWinnerAnimation();
+    countingDone.value = true;
+    scheduleWinnerAnimation();
   }
 };
 const startCountUp = () => {
   resultsReady.value = false;
+  countingDone.value = false;
+  workerClearTimeout(winnerTimer);
+  winnerTimer = null;
   stopCounting();
   const players = playersSortedByPoints.value;
   animatedPoints.value = Object.fromEntries(players.map(player => [player.playerId, 0]));
   countingUpIds.value = new Set(players.filter(player => player.points > 0).map(player => player.playerId));
   if (countingUpIds.value.size === 0) {
-    checkAndTriggerWinnerAnimation();
+    countingDone.value = true;
+    scheduleWinnerAnimation();
     return;
   }
   const maxPoints = Math.max(0, ...players.map(player => player.points));
@@ -268,6 +329,9 @@ watch([() => showIntro.value, () => waitingForFinalResults.value], ([intro, wait
   countUpDelayTimer = null;
   if (waiting) {
     resultsReady.value = false;
+    countingDone.value = false;
+    workerClearTimeout(winnerTimer);
+    winnerTimer = null;
     stopCounting();
     return;
   }
@@ -306,6 +370,9 @@ onMounted(() => {
 onUnmounted(() => {
   workerClearTimeout(partySoundTimer);
   workerClearTimeout(countUpDelayTimer);
+  workerClearTimeout(winnerTimer);
+  window.clearTimeout(heightTimer ?? undefined);
+  window.clearTimeout(heightReleaseTimer ?? undefined);
   stopCounting();
   if (winnerSoundPlayed.value) soundStore.stopSound("winner");
   if (partySoundPlayed.value) soundStore.stopSound("party");
@@ -330,6 +397,7 @@ main { width: 600px; max-width: 100%; transition: width 300ms ease; }
 
 /* Header */
 .gameover-header {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -374,6 +442,7 @@ main { width: 600px; max-width: 100%; transition: width 300ms ease; }
   padding-top: 24px;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
+.stage-host { position: relative; }
 .stage-leave-active { transition: opacity 0.25s ease; }
 .stage-enter-active { transition: opacity 0.4s ease 0.3s; }
 .stage-enter-from, .stage-leave-to { opacity: 0; }
@@ -381,7 +450,7 @@ main { width: 600px; max-width: 100%; transition: width 300ms ease; }
 .section-title {
   margin: 0 0 12px;
   color: rgba(255, 255, 255, 0.55);
-  font-size: 12px;
+  font-size: 26px;
   font-weight: 800;
   letter-spacing: 0.08em;
   line-height: 1.4;
@@ -401,21 +470,14 @@ main { width: 600px; max-width: 100%; transition: width 300ms ease; }
 }
 .ranking-section, .highlights-section { min-width: 0; }
 
-.gameover-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; }
+.gameover-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; transition: opacity 0.4s ease 0.3s, visibility 0s linear 0.3s; }
+.gameover-actions.is-hidden { position: absolute; opacity: 0; visibility: hidden; transition: opacity 0.25s ease, visibility 0s linear 0.25s; }
 .gameover-actions :is(.btn-primary, .btn-secondary) { width: 100%; min-width: 0; min-height: 48px; padding: 10px 16px; box-sizing: border-box; font-size: 15px; }
 
-.all-guesses { padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.1); text-align: left; }
-.all-guesses summary {
-  padding: 8px 0;
-  color: rgba(255, 255, 255, 0.8);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.all-guesses summary span { margin-left: 8px; color: rgba(255, 255, 255, 0.5); }
-.all-guesses summary:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.all-guesses { text-align: left; }
+.text-link { padding: 0; border: 0; background: none; color: rgba(255, 255, 255, 0.75); font: inherit; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255, 255, 255, 0.35); cursor: pointer; transition: color 0.2s, text-decoration-color 0.2s; }
+.text-link:hover { color: #fff; text-decoration-color: #fff; }
+.text-link:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 2px; }
 
 /* Waiting */
 .waiting-results { display: flex; flex-direction: column; gap: 24px; }
@@ -432,11 +494,11 @@ main { width: 600px; max-width: 100%; transition: width 300ms ease; }
   .overview-layout.has-highlight-data { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .has-highlight-data .ranking-section { grid-column: 1; grid-row: 1; }
   .has-highlight-data .highlights-section { grid-column: 2; grid-row: 1; }
-  .has-highlight-data .all-guesses { grid-column: 1 / -1; grid-row: 2; }
+  .has-highlight-data .all-guesses { grid-column: 2; grid-row: 2; margin-top: -12px; }
 }
 @media (max-width: 768px) { .results-card { --pad-x: 20px; --pad-y: 24px; } }
 @media (max-width: 400px) { .results-card { --pad-x: 16px; } }
 @media (prefers-reduced-motion: reduce) {
-  main, .stage-enter-active, .stage-leave-active { transition: none; }
+  main, .stage-enter-active, .stage-leave-active, .gameover-actions { transition: none; }
 }
 </style>

@@ -10,19 +10,20 @@ defineEmits(["clicked"]);
 
 <style scoped>
 .btn-secondary {
-  --edge: 4px; /* Sockelhöhe, an den Primary-Button angleichen */
-
   display: flex;
   place-items: center;
   justify-content: center;
   gap: 4px;
-  margin-bottom: var(--edge); /* reserviert Platz für den Sockel */
   padding: 14px 18px;
   background: #29282d;
   color: rgba(255, 255, 255, 0.85);
   border: 2px solid rgba(255, 255, 255, 0.18);
   border-radius: 4px;
-  box-shadow: 0 var(--edge) 0 rgba(0, 0, 0, 0.45);
+  /* Same shadows as the primary button: soft outer shadow, inner edge at the bottom */
+  box-shadow:
+    rgba(45, 35, 66, 0.4) 0 2px 4px,
+    rgba(45, 35, 66, 0.3) 0 7px 13px -3px,
+    rgba(0, 0, 0, 0.3) 0 -3px 0 inset;
   text-transform: uppercase;
   font-family: inherit;
   font-weight: 900;
@@ -39,12 +40,13 @@ defineEmits(["clicked"]);
   color: #fff;
   border-color: var(--primary);
   transform: translateY(-2px);
-  box-shadow: 0 calc(var(--edge) + 2px) 0 rgba(0, 0, 0, 0.45);
 }
 
 .btn-secondary:active {
-  transform: translateY(calc(var(--edge) - 2px));
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  transform: translateY(0);
+  box-shadow:
+    rgba(45, 35, 66, 0.4) 0 1px 2px,
+    rgba(0, 0, 0, 0.3) 0 -1px 0 inset;
 }
 
 .btn-secondary:focus-visible {

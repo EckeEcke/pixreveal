@@ -1,5 +1,6 @@
 <template>
   <section class="guesses-gallery" aria-label="All guesses">
+    <div class="gallery-toolbar">
     <div class="gallery-navigation">
       <button type="button" aria-label="Previous round" :disabled="activeIndex <= 0" @click="activeRound = roundIndices[activeIndex - 1]!">
         <Icon icon="pixel:angle-left-solid" />
@@ -10,6 +11,7 @@
       </button>
     </div>
     <p class="round-summary">{{ correctCount }} / {{ guesses.length }} correct<span v-if="rounds[activeRound]"> &middot; {{ rounds[activeRound]!.answer }}</span></p>
+    </div>
     <div class="guesses-grid">
       <article v-for="guess in guesses" :key="guess.key" class="guess-card">
         <svg v-if="guess.highlight.pixels.length" class="guess-image" :viewBox="`0 0 ${guess.highlight.pixels[0]?.length || 16} ${guess.highlight.pixels.length}`" role="img" :aria-label="`Pixels visible for ${guess.username}'s guess`" shape-rendering="crispEdges">
@@ -63,13 +65,14 @@ watch(roundIndices, indices => {
 </script>
 
 <style scoped>
-.guesses-gallery { margin-top: 16px; }
-.gallery-navigation { display: flex; justify-content: center; align-items: center; gap: 16px; }
+.guesses-gallery { margin-top: 0; }
+.gallery-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-bottom: 16px; }
+.gallery-navigation { display: flex; align-items: center; gap: 16px; }
 .round-label { min-width: 96px; color: #fff; font-size: 13px; font-weight: 800; letter-spacing: 0.08em; text-align: center; text-transform: uppercase; }
 .gallery-navigation button { display: grid; place-items: center; width: 44px; height: 44px; border: 2px solid rgba(255, 255, 255, 0.18); border-radius: 6px; background: rgba(0, 0, 0, 0.25); color: #fff; font-size: 18px; flex-shrink: 0; cursor: pointer; transition: border-color 0.2s, background-color 0.2s; }
 .gallery-navigation button:hover:not(:disabled) { border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.08); }
 .gallery-navigation button:disabled { opacity: 0.3; cursor: default; }
-.round-summary { margin: 16px 0; text-align: center; font-size: 13px; color: rgba(255, 255, 255, 0.7); overflow-wrap: anywhere; }
+.round-summary { margin: 0; text-align: right; font-size: 13px; color: rgba(255, 255, 255, 0.7); overflow-wrap: anywhere; }
 .guesses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
 .guess-card { display: grid; grid-template-columns: minmax(64px, 28%) minmax(0, 1fr); align-items: start; gap: 12px; padding: 12px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; background: rgba(255, 255, 255, 0.04); }
 .guess-image { display: block; width: 100%; aspect-ratio: 1; background: rgba(255, 255, 255, 0.03); }

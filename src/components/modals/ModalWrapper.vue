@@ -1,12 +1,17 @@
 <template>
-  <div class="modal-wrapper" @click.self="$emit('close')">
-    <div class="modal">
+  <div class="modal-wrapper" @click.self="emit('close')">
+    <div class="modal" :class="{ 'modal--wide': size === 'wide' }">
       <div class="modal-content">
         <slot></slot>
       </div>
     </div>
   </div>
 </template>
+
+<script setup lang="ts">
+withDefaults(defineProps<{ size?: "default" | "wide" }>(), { size: "default" });
+const emit = defineEmits<{ close: [] }>();
+</script>
 
 <style scoped>
 .modal-wrapper {
@@ -30,7 +35,7 @@
   background: rgba(15, 12, 29, 0.99);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 
+  box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.15),
     0 8px 32px rgba(0, 0, 0, 0.4);
   padding: 48px 32px 32px;
@@ -41,6 +46,10 @@
   max-width: 468px;
   max-height: 90vh;
   box-sizing: border-box;
+}
+
+.modal--wide {
+  max-width: 760px;
 }
 
 .modal-content {
