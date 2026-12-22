@@ -18,11 +18,12 @@
     "@apinator/server": "^2.0.0",
     "@vercel/analytics": "^2.0.2-canary",
     "@vercel/kv": "^3.0.0",
+    "@vercel/speed-insights": "^2.1.1",
     "canvas-confetti": "^1.9.4",
     "pinia": "^3.0.4",
     "qrcode.vue": "^3.9.0",
     "redis": "^5.12.1",
-    "vue": "^3.5.29",
+    "vue": "^3.5.48",
     "vue-router": "^5.0.3",
     "vue3-toastify": "^0.2.9"
   },

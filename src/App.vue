@@ -4,6 +4,7 @@
     :endpoint="isProd ? '/_va' : undefined"
     :mode="isProd ? 'production' : 'development'"
   />
+  <SpeedInsights />
   <div>
     <div class="pixelCon">
       <div
@@ -34,6 +35,7 @@ import { useRoute } from "vue-router"
 import { useConfigStore } from "./stores/config"
 import { useDailyStore } from "./stores/daily"
 import { createGameDataBootstrap } from "./utils/gameDataBootstrap"
+import { SpeedInsights } from '@vercel/speed-insights/vue';
 
 const route = useRoute()
 
