@@ -105,18 +105,18 @@
                     :disabled="channelStore.isLoading"
                     @submit="submitJoin"
                   />
-
-                  <button
-                    class="terminal-btn"
+                   <ButtonPrimary
+                    class="terminal-btn primary-btn"
+                    size="lg"
                     :disabled="
                       !joinRoomId ||
                       joinRoomId.length !== ROOM_ID_LENGTH
                     "
                     data-sfx="click"
-                    @click="joinGame"
+                    @clicked="joinGame"
                   >
                     JOIN ROOM
-                  </button>
+                  </ButtonPrimary>
                 </div>
               </div>
             </section>
@@ -431,31 +431,14 @@ const joinGame = () => {
 }
 
 .terminal-btn {
-  background: var(--primary);
-  color: #000;
-  border: none;
-  border-radius: 4px;
-  padding: 12px 20px;
   margin-top: 16px;
-  font-family: inherit;
-  cursor: pointer;
   transition: all 0.2s;
-  font-weight: 900;
   animation: pulse 3s infinite;
-  min-height: 52px;
   width: 100%;
 }
 
 .terminal-btn:disabled {
-  background: #333;
-  color: #666;
-  cursor: not-allowed;
   animation: none;
-}
-
-.terminal-btn:not(:disabled):hover {
-  background: #fff;
-  box-shadow: -5px 0 15px var(--primary);
 }
 
 .setup-section {
