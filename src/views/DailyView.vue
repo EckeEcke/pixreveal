@@ -218,7 +218,9 @@ const handleAnswer = (selectedAnswer: { isCorrect?: boolean } | null) => {
       if (gameStore.isGameOver) {
         router.push("/gameover-daily")
       } else {
-        setDrawing(rounds.value[currentRoundIndex.value].data)
+        if (rounds.value[currentRoundIndex.value]?.data) {
+          setDrawing(rounds.value[currentRoundIndex.value]!.data)
+        }
       }
     }, 600)
   }, 1000)
@@ -253,15 +255,21 @@ const updateTouchPos = (event: TouchEvent) => {
   const scaleX = 600 / rect.width
   const scaleY = 600 / rect.height
 
-  mousePos.value = {
-    x: (touch.clientX - rect.left) * scaleX,
-    y: (touch.clientY - rect.top) * scaleY,
+  if (touch) {
+    mousePos.value = {
+      x: (touch.clientX - rect.left) * scaleX,
+      y: (touch.clientY - rect.top) * scaleY,
+    }
   }
+
+  
 }
 
 const start = () => {
   showTransition.value = false
-  setDrawing(rounds.value[currentRoundIndex.value].data)
+  if (rounds.value.length > 0) {
+    setDrawing(rounds.value[currentRoundIndex.value]!.data)
+  }
 }
 
 dailyStore.markAsPlayed()
