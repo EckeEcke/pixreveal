@@ -25,7 +25,7 @@
       <PixelCanvasGravity
         v-if="mode === 'gravity'"
         ref="pixelCanvasRef"
-        :pixel-array="gravityPixelData"
+        :pixel-array="pixelGrid"
         :is-revealing="true"
         :randomize-within-rows="true"
         :reveal-seed="dailyRevealSeed(dailyStore.date, currentRoundIndex)"
@@ -34,13 +34,13 @@
       <PixelCanvas
         v-else
         ref="pixelCanvasRef"
-        :pixel-array="pixelData"
+        :pixel-array="pixelGrid"
         :resolution="resolution"
         :is-revealing="isRevealing"
         :is-status-icon="hasAnswered && !hasAnsweredCorrectly"
         :timer-duration="timerDuration"
         :reveal-seed="dailyRevealSeed(dailyStore.date, currentRoundIndex)"
-        :is-magnifier-mode="mode === 'inspect'"
+        :is-magnifier-mode="mode === 'inspect' && !hasAnswered"
         :mouse-pos="mousePos"
         @mousemove="updateMousePos"
         @touchstart="updateTouchPos"
@@ -148,7 +148,7 @@ const toGrid = (data: number[] | number[][]): number[][] => {
   return grid
 }
 
-const gravityPixelData = computed(() => toGrid(pixelData.value))
+const pixelGrid = computed(() => toGrid(pixelData.value))
 
 const nextRound = gameStore.nextRound
 const maxRounds = configStore.maxRounds
