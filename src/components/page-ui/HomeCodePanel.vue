@@ -150,7 +150,7 @@ const submit = () => {
 
 @media (min-width: 576px) {
   .title {
-    font-size: 18px;
+    font-size: 26px;
   }
 }
 </style>

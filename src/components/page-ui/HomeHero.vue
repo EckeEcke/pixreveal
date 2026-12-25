@@ -61,6 +61,12 @@ const emit = defineEmits(["play"])
   transition: all 0.3s ease;
 }
 
+.hero:hover {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 20px color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
 .hero:hover::before {
   opacity: 1;
 }
