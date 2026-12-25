@@ -28,6 +28,13 @@
         <p class="desc">Add bots in the lobby to play solo or fill empty spots in your group.</p>
       </div>
     </li>
+    <li class="item">
+      <Icon icon="streamline-pixel:interface-essential-flash" class="icon" aria-hidden="true" />
+      <div>
+        <h2 class="name">Use Powerups</h2>
+        <p class="desc">Receive powerups to mix up the answers, turn the drawing upside down and more.</p>
+      </div>
+    </li>
   </ul>
 </template>
 

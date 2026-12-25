@@ -10,50 +10,48 @@
       <section class="setup-card">
         <div class="content-wrapper">
           <div class="mode-section">
-            <div class="classic-mode-buttons">
-            <SelectionTile
-              size="lg"
-              :btn-function="startClassic"
-              data-sfx="click"
-              icon-name="pixel:play-solid"
-              btn-text="PLAY NOW"
-              sub-title="Guess what it is as the drawing is revealed"
-              btn-color="var(--primary)"
-              :max-players="1"
-              :feature-badges="['~1 min per game', '10 rounds']"
-            >
-              <template #visual>
-                <PlayNowDemo />
-              </template>
-            </SelectionTile>
+            <!-- Hero: Play now + Code-Eingabe -->
+            <HomeHero class="o1" @play="startClassic" />
 
-                <router-link to="/play-party" data-sfx="click" class="tile-link">
-                  <SelectionTile
-                    size="lg"
-                    icon-name="pixel:users-solid"
-                    btn-text="PARTY MULTIPLAYER"
-                    sub-title="Jackbox style party game for your group"
-                    btn-color="var(--neon-yellow)"
-                    :max-players="10"
-                    :feature-badges="['No app', 'Phone as controller']"
-                  />
-                </router-link>
-            </div>
-            <div class="trailer-bento">
-              <YoutubeEmbed video-id="YQl5jOqm2n0" thumbnail-url="/assets/images/trailer-preview.webp" badge="Trailer" />
-              <div class="tiles-column">
-                <router-link to="/play-online" data-sfx="click" class="tile-link">
-                  <SelectionTile
-                    icon-name="pixel:globe-solid"
-                    btn-text="ONLINE MULTIPLAYER"
-                    sub-title="Play online together from anywhere"
-                    btn-color="var(--neon-cyan)"
-                    :feature-badges="['Private rooms', 'Join via link']"
-                    :max-players="10"
-                  />
-                </router-link>
-
+            <!-- Reihe 1: Online | Party -->
+            <div class="mp">
+              <router-link to="/play-online" data-sfx="click" class="tile-link o3">
                 <SelectionTile
+                  size="lg"
+                  icon-name="pixel:globe-solid"
+                  btn-text="ONLINE MULTIPLAYER"
+                  sub-title="Play online together from anywhere"
+                  btn-color="var(--neon-cyan)"
+                  :feature-badges="['Private rooms', 'Join via link']"
+                  :max-players="10"
+                />
+              </router-link>
+
+              <router-link to="/play-party" data-sfx="click" class="tile-link o4">
+                <SelectionTile
+                  size="lg"
+                  icon-name="pixel:users-solid"
+                  btn-text="PARTY MULTIPLAYER"
+                  sub-title="Jackbox style party game for your group"
+                  btn-color="var(--neon-yellow)"
+                  :max-players="10"
+                  :feature-badges="['No app', 'Phone as controller']"
+                />
+              </router-link>
+            </div>
+
+            <!-- Reihe 2: Trailer | Daily + Singleplayer modes -->
+            <div class="row2">
+              <YoutubeEmbed
+                class="o7"
+                video-id="YQl5jOqm2n0"
+                thumbnail-url="/assets/images/trailer-preview.webp"
+                badge="Trailer"
+              />
+
+              <div class="stack">
+                <SelectionTile
+                  class="o5"
                   data-sfx="click"
                   :icon-name="
                     dailyStore.hasPlayedToday
@@ -72,19 +70,11 @@
                   :loading="isDailyPending"
                   :corner-text="timeLeft"
                 />
-              </div>
-            </div>
-            <div class="trailer-bento">
-              <div class="bento-card">
-                <TopPlayer />
-                <QuickLinks />
-              </div>
 
-              <div class="tiles-column">
                 <router-link
                   to="/singleplayer"
                   data-sfx="click"
-                  class="tile-link"
+                  class="tile-link o6"
                 >
                   <SelectionTile
                     icon-name="pixel:user-solid"
@@ -95,7 +85,18 @@
                     :max-players="1"
                   />
                 </router-link>
-                <router-link to="/editor" data-sfx="click" class="tile-link">
+              </div>
+            </div>
+
+            <!-- Reihe 3: Top player + Quick links | Editor + Streamer mode -->
+            <div class="row3">
+              <div class="bento-card o10">
+                <TopPlayer />
+                <QuickLinks />
+              </div>
+
+              <div class="stack">
+                <router-link to="/editor" data-sfx="click" class="tile-link o8">
                   <SelectionTile
                     icon-name="pixel:image-solid"
                     btn-text="PIXEL ART EDITOR"
@@ -103,6 +104,16 @@
                     btn-color="var(--neon-pink)"
                     :feature-badges="['Get your art into the game']"
                     :max-players="1"
+                  />
+                </router-link>
+
+                <router-link to="/stream" data-sfx="click" class="tile-link o9">
+                  <SelectionTile
+                    icon-name="fa6-brands:twitch"
+                    btn-text="STREAMER MODE"
+                    sub-title="Let your chat play along on Twitch or YouTube"
+                    btn-color="#a970ff"
+                    :feature-badges="['Twitch & YouTube', 'Chat plays along']"
                   />
                 </router-link>
               </div>
@@ -134,7 +145,7 @@ import QuickLinks from "@/components/page-ui/QuickLinks.vue";
 import { useDailyStore } from "@/stores/daily";
 import { useRouter } from "vue-router";
 import { useDailyCountDown } from "@/composables/useDailyCountDown";
-import PlayNowDemo from "@/components/page-ui/PlayNowDemo.vue";
+import HomeHero from "@/components/page-ui/HomeHero.vue";
 
 const channelStore = useChannelStore();
 const playerStore = usePlayerStore();
@@ -307,39 +318,6 @@ h2 {
   }
 }
 
-.classic-mode-buttons {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
-  @media (min-width: 576px) {
-    gap: 16px;
-  }
-}
-
-@media (min-width: 800px) {
-  .classic-mode-buttons {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.trailer-bento {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 8px;
-  .video-wrapper {
-    order: 3;
-  }
-  @media (min-width: 576px) {
-    gap: 16px;
-  }
-  @media (min-width: 1024px) {
-    grid-template-columns: 600px 1fr;
-    .video-wrapper {
-      order: 0;
-    }
-  }
-}
-
 .bento-card {
   display: flex;
   flex-direction: column;
@@ -357,29 +335,54 @@ h2 {
   );
   backdrop-filter: blur(12px);
   padding: 24px;
-  order: 1;
   border-radius: 8px;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     inset 0 -1px 0 rgba(0, 0, 0, 0.35),
     0 8px 24px rgba(0, 0, 0, 0.35);
-  @media(min-width: 1024px) {
-    order: 0;
-  }
 }
 
-.tiles-column {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  @media (min-width: 576px) {
+/* Mobil: die Reihen lösen sich auf, die Kacheln stehen einzeln in dieser Reihenfolge:
+   Play now + Code, Online, Party, Daily, Modes, Trailer, Editor, Streamer, Quick links */
+@media (max-width: 1023px) {
+  .mp,
+  .row2,
+  .row3,
+  .stack {
+    display: contents;
+  }
+
+  .o1 { order: 1; }
+  .o3 { order: 3; }
+  .o4 { order: 4; }
+  .o5 { order: 5; }
+  .o6 { order: 6; }
+  .o7 { order: 7; }
+  .o8 { order: 8; }
+  .o9 { order: 9; }
+  .o10 { order: 10; }
+}
+
+/* Desktop: Bento-Layout */
+@media (min-width: 1024px) {
+  .mp {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 16px;
   }
-  @media (min-width: 1024px) {
-    grid-template-columns: 1fr;
+
+  .row2,
+  .row3 {
+    display: grid;
+    grid-template-columns: 600px 1fr;
+    gap: 16px;
   }
-  @media (max-width: 800px) {
+
+  .stack {
+    display: grid;
     grid-template-columns: 1fr;
+    grid-template-rows: repeat(2, 1fr);
+    gap: 16px;
   }
 }
 </style>

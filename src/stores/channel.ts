@@ -353,7 +353,8 @@ export const useChannelStore = defineStore("channel", () => {
     clientInstance.bind("state_change", handler as any);
     clientInstance.connect();
 
-    const roomId = generateRoomId(cluster);
+    const roomMode = mode.value === "party" ? "party" : "online";
+    const roomId = generateRoomId(cluster, roomMode);
     const channelInstance = clientInstance.subscribe(
       `presence-pixreveal-${roomId}`,
     );

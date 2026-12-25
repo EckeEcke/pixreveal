@@ -10,9 +10,9 @@
       </div>
 
       <main class="page">
-        <div class="setup-card card">
+        <div class="setup-card card" :class="{ 'card-join': selectedRole === 'join' }">
           <MinimalSettings :hide-keyboard="true" />
-          <p class="eyebrow">CREATE OR JOIN A GAME</p>
+          <p class="eyebrow">{{ selectedRole === "host" ? "CREATE A GAME" : "JOIN A GAME" }}</p>
           <h1 class="headline">Online Multiplayer</h1>
 
           <div class="card-grid">
@@ -20,27 +20,6 @@
               class="panel panel-left"
               aria-label="Online game setup"
             >
-              <div
-                class="role-toggle"
-                :class="`role-${selectedRole}`"
-              >
-                <button
-                  :class="{ active: selectedRole === 'host' }"
-                  @click="setRole('host')"
-                  data-sfx="click"
-                >
-                  HOST
-                </button>
-
-                <button
-                  :class="{ active: selectedRole === 'join' }"
-                  @click="setRole('join')"
-                  data-sfx="click"
-                >
-                  JOIN
-                </button>
-              </div>
-
               <div
                 v-if="selectedRole === 'host'"
                 class="host-settings"
@@ -119,9 +98,18 @@
                   </ButtonPrimary>
                 </div>
               </div>
+
+              <p v-if="selectedRole === 'host'" class="switch-link">
+                Already got a code?
+                <RouterLink to="/play-online/join" data-sfx="click">Join here</RouterLink>
+              </p>
+              <p v-else class="switch-link">
+                Want to create a room instead?
+                <RouterLink to="/play-online" data-sfx="click">Create one here</RouterLink>
+              </p>
             </section>
 
-            <section>
+            <section v-if="selectedRole === 'host'">
               <OnlineModeInfo class="online-info" />
             </section>
           </div>
@@ -176,15 +164,19 @@ const { prepareGame } = useGameStore();
 const route = useRoute();
 
 const joinRoomId = ref("");
-const selectedRole = ref("host");
+// Die Rolle kommt aus der Route (/play-online = Create, /play-online/join = Join).
+const selectedRole = computed(() => (route.meta.role === "join" ? "join" : "host"));
 const setGameMode = (mode) => {
   onlineStore.gameMode = mode;
 };
 
-const setRole = (role) => {
-  selectedRole.value = role;
-  channelStore.isHost = role === "host";
-};
+watch(
+  selectedRole,
+  (role) => {
+    channelStore.isHost = role === "host";
+  },
+  { immediate: true },
+);
 
 onMounted(() => {
   channelStore.setMode("regular");
@@ -195,16 +187,6 @@ watch(
   (value) => {
     if (typeof value === "string") {
       joinRoomId.value = value;
-    }
-  },
-  { immediate: true },
-);
-
-watch(
-  () => route.query.role,
-  (value) => {
-    if (value === "host" || value === "join") {
-      setRole(value);
     }
   },
   { immediate: true },
@@ -244,6 +226,12 @@ const hostGame = async () => {
     rounds: configStore.maxRounds,
     revealTime: configStore.revealTime,
   });
+};
+
+const joinError = ref("");
+
+const submitJoin = () => {
+  if (joinRoomId.value.length === ROOM_ID_LENGTH) joinGame();
 };
 
 const joinGame = () => {
@@ -511,105 +499,6 @@ const joinGame = () => {
 
 
 /* =========================================================
-   HOST / JOIN TOGGLE
-   ========================================================= */
-
-.role-toggle {
-  position: relative;
-  display: flex;
-
-  background: #111;
-  border: 2px solid var(--border-color);
-  border-radius: 4px;
-
-  margin-bottom: 16px;
-  padding: 3px;
-  gap: 3px;
-
-  overflow: hidden;
-}
-
-/* Sliding selection indicator */
-.role-toggle::before {
-  content: "";
-
-  position: absolute;
-  z-index: 0;
-
-  top: 3px;
-  bottom: 3px;
-  left: 2px;
-
-  width: calc(50% - 6px);
-
-  background: #29282d;
-
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 2px;
-
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 2px 6px rgba(0, 0, 0, 0.35);
-
-  transition:
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.2s ease;
-}
-
-/* Move indicator to JOIN */
-.role-toggle.role-join::before {
-  transform: translateX(calc(100% + 3px));
-}
-
-.role-toggle button {
-  position: relative;
-  z-index: 1;
-
-  flex: 1;
-
-  text-align: center;
-
-  padding: 10px 0;
-
-  background: transparent;
-  border: none;
-  border-radius: 2px;
-
-  color: rgba(255, 255, 255, 0.38);
-
-  font-size: 14px;
-  font-family: inherit;
-  font-weight: 900;
-  letter-spacing: 2px;
-  text-transform: uppercase;
-
-  cursor: pointer;
-
-  transition:
-    color 0.2s ease,
-    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.role-toggle button:hover {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.role-toggle button.active {
-  color: #fff;
-  transform: scale(1.03);
-}
-
-.role-toggle button:active {
-  transform: scale(0.97);
-}
-
-.role-toggle button:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
-}
-
-
-/* =========================================================
    RESPONSIVE
    ========================================================= */
 
@@ -629,5 +518,37 @@ const joinGame = () => {
     gap: 64px;
     align-items: start;
   }
+}
+
+/* =========================================================
+   SWITCH LINK (Create <-> Join)
+   ========================================================= */
+
+.switch-link {
+  margin: 16px 0 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.switch-link a {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.switch-link a:hover,
+.switch-link a:focus-visible {
+  text-decoration: underline;
+}
+
+/* Join-Seite: schmal und einspaltig */
+.card.card-join {
+  max-width: 500px;
+}
+
+.card-join .card-grid {
+  grid-template-columns: 1fr;
 }
 </style>

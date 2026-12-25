@@ -197,7 +197,7 @@ const router = createRouter({
     {
       path: "/play-party",
       name: "play-party",
-      component: () => import("@/views/PlayPartyView.vue"),
+      component: () => import("@/views/CreatePartyView.vue"),
       meta: {
         robots: "index, follow",
         title: "Play Local Party Game – Use Phones as Controllers | PixReveal",
@@ -207,15 +207,33 @@ const router = createRouter({
       },
     },
     {
+      path: "/play-party/join",
+      name: "play-party-join",
+      component: () => import("@/views/JoinPartyView.vue"),
+      meta: {
+        robots: "noindex",
+        title: "Join a Party Game | PixReveal",
+      },
+    },
+    {
       path: "/play-online",
       name: "play-online",
-      component: () => import("@/views/PlayOnlineView.vue"),
+      component: () => import("@/views/CreateOnlineView.vue"),
       meta: {
         robots: "index, follow",
         title: "Online Pixel Art Multiplayer Game | PixReveal",
         description:
           "Play a free online pixel art multiplayer game. Host or join private lobbies, compete with friends worldwide, and guess pixel art in real time from any device.",
         canonical: "https://www.pixreveal.com/play-online",
+      },
+    },
+    {
+      path: "/play-online/join",
+      name: "play-online-join",
+      component: () => import("@/views/JoinOnlineView.vue"),
+      meta: {
+        robots: "noindex",
+        title: "Join an Online Game | PixReveal",
       },
     },
     {
@@ -334,20 +352,27 @@ router.beforeEach((to, from) => {
   const partyStore = usePartyStore();
   const onlineStore = useOnlineStore();
 
+  // Alte Links mit ?role=join|host auf die neuen Seiten umleiten.
+  const legacyJoinPaths: Record<string, string> = {
+    "/play-party": "/play-party/join",
+    "/play-online": "/play-online/join",
+  };
+  if (legacyJoinPaths[to.path] && typeof to.query.role === "string") {
+    const { role, ...query } = to.query;
+    return {
+      path: role === "join" ? legacyJoinPaths[to.path] : to.path,
+      query,
+    };
+  }
+
   if (to.path === "/" && typeof to.query?.id === "string") {
     const inviteMode = String(to.query?.mode || "");
-    const inviteRole = String(to.query?.role || "join");
+    const joinSuffix = String(to.query?.role || "join") === "host" ? "" : "/join";
     if (inviteMode === "party") {
-      return {
-        path: "/play-party",
-        query: { id: to.query.id, role: inviteRole },
-      };
+      return { path: `/play-party${joinSuffix}`, query: { id: to.query.id } };
     }
     if (inviteMode === "online") {
-      return {
-        path: "/play-online",
-        query: { id: to.query.id, role: inviteRole },
-      };
+      return { path: `/play-online${joinSuffix}`, query: { id: to.query.id } };
     }
   }
 

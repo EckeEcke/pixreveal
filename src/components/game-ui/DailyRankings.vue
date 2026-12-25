@@ -1,9 +1,15 @@
 <template>
   <div>
     <div class="card">
-      <h2 class="heading">DAILY <span>RANKINGS</span></h2>
+      <h2 class="heading" :class="{ 'no-toggle': !hasYesterdayRankings }">
+        DAILY <span>RANKINGS</span>
+      </h2>
 
-      <div class="role-toggle" :class="`role-${selectedDay}`">
+      <div
+        v-if="hasYesterdayRankings"
+        class="role-toggle"
+        :class="`role-${selectedDay}`"
+      >
         <button
           :class="{ active: selectedDay === 'today' }"
           @click="selectedDay = 'today'"
@@ -119,7 +125,17 @@ watch(
   },
 )
 
-const isShowingYesterday = computed(() => selectedDay.value === "yesterday")
+const hasYesterdayRankings = computed(
+  () => dailyStore.yesterdayRankings.length > 0,
+)
+
+// Without yesterday rankings there is no toggle, so always fall back to today.
+// While loading we keep the selection to avoid flicker on /rankings-yesterday.
+const isShowingYesterday = computed(
+  () =>
+    selectedDay.value === "yesterday" &&
+    (dailyStore.isLoading || hasYesterdayRankings.value),
+)
 
 const playerStore = usePlayerStore()
 const dailyStore = useDailyStore()
@@ -323,6 +339,8 @@ p {
   text-transform: none;
   text-shadow: none;
 }
+
+.heading.no-toggle { margin-bottom: 24px; }
 
 .heading > span { color: var(--primary); }
 </style>

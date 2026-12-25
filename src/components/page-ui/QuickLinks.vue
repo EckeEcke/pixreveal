@@ -20,12 +20,12 @@
         <span>User Art Gallery</span>
       </router-link>
 
-      <router-link class="quick-link" data-sfx="click" to="/stream">
+      <router-link class="quick-link" data-sfx="click" to="/blog">
         <Icon
-          icon="pixel:twitch"
+          icon="pixel:bullhorn"
           class="quick-link-icon icon-social"
         />
-        <span>Streamer Mode</span>
+        <span>Blog</span>
       </router-link>
     </div>
   </div>
