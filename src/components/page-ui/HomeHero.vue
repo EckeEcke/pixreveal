@@ -1,5 +1,5 @@
+
 <template>
-  <!-- Wrapper = Container: Der Aufbau richtet sich nach der Breite der Kachel, nicht nach der des Fensters -->
   <div class="hero-wrap">
     <section class="hero" aria-label="Play now or join with a code">
       <div class="left">
@@ -33,10 +33,6 @@ const emit = defineEmits(["play"])
 </script>
 
 <style scoped>
-/*
-  Container "hero": HomeCodePanel fragt denselben Container ab (Titelgröße),
-  damit beide Überschriften immer gemeinsam umschalten.
-*/
 .hero-wrap {
   container: hero / inline-size;
   width: 100%;
@@ -44,6 +40,7 @@ const emit = defineEmits(["play"])
 
 .hero {
   --left-block-width: 10px;
+
   position: relative;
   overflow: hidden;
   display: grid;
@@ -51,26 +48,61 @@ const emit = defineEmits(["play"])
   gap: 28px;
   box-sizing: border-box;
   padding: 20px 16px 20px calc(16px + var(--left-block-width));
+
   background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(12px);
   border-radius: 8px;
+
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
     inset 0 -1px 0 rgba(0, 0, 0, 0.35),
     0 8px 24px rgba(0, 0, 0, 0.35);
+
   text-align: left;
 }
 
 .hero::before {
   content: "";
   position: absolute;
+  z-index: 0;
   top: 0;
   left: 0;
   height: 100%;
   width: var(--left-block-width);
+
   background-color: var(--primary);
   opacity: 0.7;
   transition: all 0.3s ease;
+}
+
+/* Pixel background */
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+
+  background-color: var(--primary);
+
+  -webkit-mask-image: url("/assets/images/pixel-background.svg");
+  mask-image: url("/assets/images/pixel-background.svg");
+
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+
+  -webkit-mask-position: calc(100% + 60px) calc(100% + 60px);
+  mask-position: calc(100% + 60px) calc(100% + 60px);
+
+  -webkit-mask-size: min(70%, 420px) auto;
+  mask-size: min(70%, 420px) auto;
+
+  opacity: 0.08;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.hero:hover::after {
+  opacity: 0.2;
 }
 
 .hero:hover {
@@ -81,6 +113,12 @@ const emit = defineEmits(["play"])
 
 .hero:hover::before {
   opacity: 1;
+}
+
+.left,
+.code {
+  position: relative;
+  z-index: 1;
 }
 
 .left {
@@ -95,6 +133,7 @@ const emit = defineEmits(["play"])
 
 .demo {
   --demo-size: 96px;
+
   grid-column: 1;
   grid-row: 1;
   flex: 0 0 auto;
@@ -144,7 +183,7 @@ const emit = defineEmits(["play"])
   min-width: 0;
 }
 
-/* Kachel ab 500px: Demo links, Text und Button daneben */
+/* Kachel ab 500px */
 @container hero (min-width: 500px) {
   .left {
     grid-template-columns: auto minmax(0, 1fr);
@@ -156,6 +195,7 @@ const emit = defineEmits(["play"])
 
   .demo {
     --demo-size: 112px;
+
     grid-column: 1;
     grid-row: 1 / -1;
     align-self: stretch;
@@ -183,10 +223,11 @@ const emit = defineEmits(["play"])
   }
 }
 
-/* Kachel ab 840px: zwei Spalten (Quick Game | Code) */
+/* Kachel ab 840px */
 @container hero (min-width: 840px) {
   .hero {
     --left-block-width: 12px;
+
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 28px;
     padding: 24px 28px 24px calc(28px + var(--left-block-width));
@@ -202,7 +243,7 @@ const emit = defineEmits(["play"])
   }
 }
 
-/* Sehr breite Kachel: mehr Luft zwischen den Spalten */
+/* Sehr breite Kachel */
 @container hero (min-width: 1040px) {
   .hero {
     gap: 48px;
