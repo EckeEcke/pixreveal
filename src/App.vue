@@ -283,7 +283,7 @@ onBeforeUnmount(() => {
 }
 
 /* Auf kleinen Screens bleibt der Verlauf, nur die Kacheln entfallen */
-@media (max-width: 480px) {
+@media (max-width: 576px) {
   .pixel {
     display: none;
   }

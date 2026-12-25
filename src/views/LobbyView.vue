@@ -318,11 +318,6 @@ const shareNative = async () => {
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
-  padding: 32px 32px 0;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  background: linear-gradient(135deg, rgba(32, 16, 46, 0.92), rgba(18, 9, 28, 0.96));
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
 }
 
 /* Header */
@@ -626,6 +621,17 @@ const shareNative = async () => {
 }
 
 /* Desktop */
+
+@media (min-width: 576px) {
+  .lobby-card {
+    padding: 32px 32px 0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(32, 16, 46, 0.92), rgba(18, 9, 28, 0.96));
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+  }
+}
+
 @media (min-width: 769px) {
   .players-grid--two {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -723,11 +729,6 @@ const shareNative = async () => {
 }
 
 @media (max-width: 768px) {
-  .lobby-card {
-    --pad-x: 20px;
-    padding: 24px 20px 0;
-  }
-
   .lobby-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "invite" "players";

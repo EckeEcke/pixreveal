@@ -1,8 +1,6 @@
 <template>
   <div class="gallery-container">
-    <button class="back-btn" aria-label="Go back" @click="$router.back()" data-sfx="back">
-      <Icon icon="pixel:angle-left-solid" />
-    </button>
+    <Backlink class="back-link" />
     <header class="gallery-header">
       <div class="gallery-header-copy">
         <p class="eyebrow">MADE BY THE COMMUNITY</p>
@@ -208,6 +206,7 @@ import ButtonPrimary from "@/components/page-ui/ButtonPrimary.vue"
 import ButtonSecondary from "@/components/page-ui/ButtonSecondary.vue"
 import LoadingAnimation from "@/components/page-layout/LoadingAnimation.vue"
 import SettingsSelect from "@/components/page-ui/SettingsSelect.vue"
+import Backlink from "@/components/page-ui/BackLink.vue"
 
 const configStore = useConfigStore()
 const isLoading = ref(false)

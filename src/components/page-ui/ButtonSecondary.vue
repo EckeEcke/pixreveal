@@ -31,18 +31,19 @@ defineEmits(["clicked"]);
   cursor: pointer;
   transition:
     color 0.2s ease,
+    background 0.2s ease,
     border-color 0.2s ease,
     transform 0.15s ease,
     box-shadow 0.15s ease;
 }
 
-.btn-secondary:hover {
+.btn-secondary:hover:not(:disabled) {
   color: #fff;
   border-color: var(--primary);
   transform: translateY(-2px);
 }
 
-.btn-secondary:active {
+.btn-secondary:active:not(:disabled) {
   transform: translateY(0);
   box-shadow:
     rgba(45, 35, 66, 0.4) 0 1px 2px,
@@ -52,5 +53,14 @@ defineEmits(["clicked"]);
 .btn-secondary:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* Disabled: flach (kein Schatten, kein Lift), Text und Rand bleiben lesbar */
+.btn-secondary:disabled {
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.45);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+  cursor: not-allowed;
 }
 </style>

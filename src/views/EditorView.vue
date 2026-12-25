@@ -1,8 +1,6 @@
 <template>
   <div class="app-container editor-page">
-    <button class="back-btn" @click="$router.back()" data-sfx="back">
-      <Icon icon="pixel:angle-left-solid" />
-    </button>
+    <BackLink class="back-link" />
 
     <main class="game-layout">
       <section class="canvas-section">
@@ -311,6 +309,7 @@ import { allCategoryNames } from "@/stores/config";
 import { Icon } from "@iconify/vue";
 import { toast } from "vue3-toastify";
 import ButtonPrimary from "@/components/page-ui/ButtonPrimary.vue";
+import BackLink from "@/components/page-ui/BackLink.vue";
 import { useConfetti } from "@/composables/useConfetti";
 
 const DEFAULT_RESOLUTION = 16;
@@ -1225,5 +1224,9 @@ h3 {
 
 .gallery-link:hover {
   opacity: 1;
+}
+
+.back-link {
+  align-self: flex-start;
 }
 </style>

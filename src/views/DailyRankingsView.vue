@@ -1,9 +1,7 @@
 <template>
   <main>
     <div class="back-btn-wrapper">
-      <button class="back-btn" @click="$router.back()" data-sfx="back">
-        <Icon icon="pixel:angle-left-solid" />
-      </button>
+      <Backlink class="back-link" />
     </div>
     <DailyRankings class="rankings" />
   </main>
@@ -12,6 +10,7 @@
 <script setup>
 import { Icon } from "@iconify/vue";
 import DailyRankings from "@/components/game-ui/DailyRankings.vue";
+import Backlink from "@/components/page-ui/BackLink.vue";
 </script>
 
 <style scoped>

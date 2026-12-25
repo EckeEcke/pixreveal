@@ -1,9 +1,9 @@
 <template>
   <section class="code-panel" aria-label="Join with a room code">
     <div class="intro">
-      <h2 class="title">Already got a code?</h2>
+      <h2 class="title">Join with a code</h2>
       <p class="sub-title" :class="{ 'is-error': !!error }" :role="error ? 'alert' : undefined">
-        {{ error || "Enter your room code to join a party or online game." }}
+        {{ error || "Got a room code from a friend? Enter it here." }}
       </p>
     </div>
 
@@ -15,14 +15,14 @@
         @submit="submit"
       />
 
-      <ButtonPrimary
+      <ButtonSecondary
         class="join-btn"
         :disabled="!canSubmit"
         data-sfx="click"
         @clicked="submit"
       >
         Join
-      </ButtonPrimary>
+      </ButtonSecondary>
     </div>
   </section>
 </template>
@@ -32,7 +32,7 @@ import { computed, ref, watch } from "vue"
 import { useRouter } from "vue-router"
 import { ROOM_ID_LENGTH, parseModeFromRoomId } from "@/utils/crypto"
 import RoomIdInput from "@/components/page-ui/RoomIdInput.vue"
-import ButtonPrimary from "@/components/page-ui/ButtonPrimary.vue"
+import ButtonSecondary from "@/components/page-ui/ButtonSecondary.vue"
 
 const router = useRouter()
 
@@ -57,7 +57,7 @@ const submit = () => {
   const mode = parseModeFromRoomId(id)
 
   if (!mode) {
-    error.value = "Code not recognized"
+    error.value = "Invalid code. Check it and try again."
     return
   }
 
@@ -66,7 +66,9 @@ const submit = () => {
 </script>
 
 <style scoped>
+/* Das Panel ist selbst ein Container: Eingabereihe und Button richten sich nach seiner Breite */
 .code-panel {
+  container: code-panel / inline-size;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
@@ -104,15 +106,16 @@ const submit = () => {
   color: var(--neon-pink);
 }
 
+/* Basis (schmal): Boxen verteilen sich über die Breite und bleiben quadratisch, Button darunter */
 .entry {
   display: flex;
-  flex-direction: row;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: stretch;
   gap: 12px;
 }
 
 .entry :deep(.boxes) {
-  grid-template-columns: repeat(var(--len), minmax(0, 44px));
+  grid-template-columns: repeat(var(--len), minmax(0, 1fr));
   justify-content: start;
   gap: 8px;
 }
@@ -124,31 +127,32 @@ const submit = () => {
 }
 
 .join-btn {
+  width: 100%;
+  min-width: 0;
   height: 44px;
-  min-width: 96px;
   padding: 0 24px;
   font-size: 14px;
 }
 
-.join-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-@media (max-width: 459px) {
+/* Panel ab 360px: Boxen fix 44px und Button daneben in einer Reihe */
+@container code-panel (min-width: 360px) {
   .entry {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .entry :deep(.boxes) {
+    grid-template-columns: repeat(var(--len), minmax(0, 44px));
   }
 
   .join-btn {
-    width: 100%;
-    min-width: 0;
+    width: auto;
+    min-width: 96px;
   }
 }
 
-@media (min-width: 576px) {
+/* Titelgröße schaltet mit der Hero-Kachel um (Container "hero" aus HomeHero.vue) */
+@container hero (min-width: 576px) {
   .title {
     font-size: 26px;
   }

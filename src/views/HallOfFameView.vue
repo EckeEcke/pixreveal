@@ -1,9 +1,7 @@
 <template>
   <main>
     <div class="back-btn-wrapper">
-      <button class="back-btn" @click="$router.back()" data-sfx="back">
-        <Icon icon="pixel:angle-left-solid" />
-      </button>
+      <Backlink class="back-link" />
     </div>
     <div class="card">
       <header class="hall-header">
@@ -114,7 +112,7 @@ import TopPlayerDisplay from "@/components/game-ui/TopPlayerDisplay.vue"
 import PositionInfo from "@/components/game-ui/PositionInfo.vue"
 import LoadingAnimation from "@/components/page-layout/LoadingAnimation.vue"
 import ButtonSecondary from "@/components/page-ui/ButtonSecondary.vue"
-
+import Backlink from "@/components/page-ui/BackLink.vue"
 import ButtonLinkPrimary from "@/components/page-ui/ButtonLinkPrimary.vue"
 import { usePlayerStore } from "@/stores/player"
 import { getTopChampions, getWinnerProfileId } from "@/utils/championStats"
@@ -128,7 +126,6 @@ const isOwnWinner = entry => {
 
 const winners = computed(() => dailyStore.winners.filter(entry => entry.winner).slice().sort((a, b) => b.date.localeCompare(a.date)))
 
-// Top 3 zählt nur die letzten 30 Tage (UTC-Tage wie bei der Daily Challenge)
 const TOP_RANGE_DAYS = 30
 const rangeStart = computed(() =>
   new Date(Date.now() - TOP_RANGE_DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
@@ -292,7 +289,7 @@ main {
 .back-btn-wrapper {
   min-width: 32px;
   width: 100%;
-  max-width: 1280px;
+  max-width: 1100px;
   margin-bottom: 16px;
 }
 
@@ -312,20 +309,30 @@ h1 {
   display: flex;
   flex-direction: column;
   place-items: center;
-  border-radius: 8px;
-  padding: 24px;
-  background: rgba(15, 12, 29, 0.75);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.15),
-    0 8px 32px rgba(0, 0, 0, 0.4);
   width: 100%;
-  max-width: 1280px;
+  max-width: 1100px;
   box-sizing: border-box;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
-/* Monatsbereich */
+@media (min-width: 576px) {
+  .card {
+    border-radius: 8px;
+    padding: 24px;
+    background: rgba(15, 12, 29, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.15),
+      0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+}
+
 .months { width: 100%; box-sizing: border-box; padding-top: 36px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
 .months-header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: 28px; }
 .months h2 {
@@ -350,7 +357,6 @@ h1 {
 .daily-link { margin-bottom: 32px; }
 .desc { max-width: 65ch; line-height: 1.6; margin-bottom: 20px; }
 
-/* Gewinner-Karten */
 .player-grid {
   width: 100%;
   display: grid;
@@ -404,14 +410,12 @@ h1 {
 .player-card :deep(.player-score) { flex-shrink: 0; margin-left: 0; font-size: 14px; gap: 4px; }
 .player-card :deep(.score-divider) { display: none; }
 @media (max-width: 640px) {
-  .card { padding: 20px 16px; }
   .months-header { align-items: flex-start; }
   .trophy-tile { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 12px; }
   .day-badge { font-size: 12px; }
   .player-card :deep(.avatar-container) { width: 44px; height: 44px; }
 }
 
-.card, .back-btn-wrapper { max-width: 1100px; }
 .hall-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 32px; width: 100%; }
 .hall-header > div { min-width: 0; }
 .eyebrow { margin: 0 0 6px; color: var(--primary); font-size: 11px; font-weight: 800; line-height: 1.5; letter-spacing: 0.12em; text-align: left; }

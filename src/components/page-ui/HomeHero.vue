@@ -1,24 +1,27 @@
 <template>
-  <section class="hero" aria-label="Play now or join with a code">
-    <div class="left">
-      <div class="demo">
-        <PlayNowDemo />
+  <!-- Wrapper = Container: Der Aufbau richtet sich nach der Breite der Kachel, nicht nach der des Fensters -->
+  <div class="hero-wrap">
+    <section class="hero" aria-label="Play now or join with a code">
+      <div class="left">
+        <div class="demo">
+          <PlayNowDemo />
+        </div>
+
+        <div class="play-text">
+          <h2 class="title">Quick Game</h2>
+          <p class="sub-title">Guess what it is as the pixels pop up</p>
+        </div>
+
+        <ButtonPrimary class="play-btn" data-sfx="click" @clicked="emit('play')">
+          Play Now
+        </ButtonPrimary>
       </div>
 
-      <div class="play-text">
-        <h2 class="title">Quick Game</h2>
-        <p class="sub-title">Guess what it is as the pixels pop up</p>
+      <div class="code">
+        <HomeCodePanel />
       </div>
-
-      <ButtonPrimary class="play-btn" data-sfx="click" @clicked="emit('play')">
-        Play Now
-      </ButtonPrimary>
-    </div>
-
-    <div class="code">
-      <HomeCodePanel />
-    </div>
-  </section>
+    </section>
+  </div>
 </template>
 
 <script setup>
@@ -30,6 +33,15 @@ const emit = defineEmits(["play"])
 </script>
 
 <style scoped>
+/*
+  Container "hero": HomeCodePanel fragt denselben Container ab (Titelgröße),
+  damit beide Überschriften immer gemeinsam umschalten.
+*/
+.hero-wrap {
+  container: hero / inline-size;
+  width: 100%;
+}
+
 .hero {
   --left-block-width: 10px;
   position: relative;
@@ -132,7 +144,8 @@ const emit = defineEmits(["play"])
   min-width: 0;
 }
 
-@media (min-width: 500px) {
+/* Kachel ab 500px: Demo links, Text und Button daneben */
+@container hero (min-width: 500px) {
   .left {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-rows: auto auto;
@@ -164,17 +177,18 @@ const emit = defineEmits(["play"])
   }
 }
 
-@media (min-width: 576px) {
+@container hero (min-width: 576px) {
   .title {
     font-size: 26px;
   }
 }
 
-@media (min-width: 1024px) {
+/* Kachel ab 840px: zwei Spalten (Quick Game | Code) */
+@container hero (min-width: 840px) {
   .hero {
     --left-block-width: 12px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 48px;
+    gap: 28px;
     padding: 24px 28px 24px calc(28px + var(--left-block-width));
   }
 
@@ -185,6 +199,13 @@ const emit = defineEmits(["play"])
 
   .demo {
     --demo-size: 120px;
+  }
+}
+
+/* Sehr breite Kachel: mehr Luft zwischen den Spalten */
+@container hero (min-width: 1040px) {
+  .hero {
+    gap: 48px;
   }
 }
 </style>

@@ -40,7 +40,7 @@ const partyImage = {
 };
 
 const soloAction: LandingAction = { kind: "solo", label: "Play now" };
-const hostAction: LandingAction = { kind: "link", label: "Host a game", to: "/play-party?role=host" };
+const hostAction: LandingAction = { kind: "link", label: "Host a game", to: "/play-party" };
 const soloWay: PlayWay = {
   title: "A quick solo game",
   icon: "pixel:user-solid",
@@ -281,7 +281,7 @@ export const phoneControllerLanding: SeoLandingContent = {
       "Open PixReveal in a wide browser window on a computer. Connect the computer to your TV with HDMI, or mirror its display so everyone can see the game. Create a Party room to display its QR code and room ID.",
       "Each player scans the code with their phone camera or opens the invite link, then enters a nickname. The controller runs in the phone browser. Both the host and the phones need internet access, but they do not have to use the same Wi-Fi. There is no controller app to install.",
     ],
-    link: { label: "Open the Party host setup", to: "/play-party?role=host" },
+    link: { label: "Open the Party host setup", to: "/play-party" },
   },
   faqs: [
     { question: "Is PixReveal a free AirConsole alternative?", answer: "PixReveal is a free party game that uses a shared host screen and phones as controllers. Its gameplay centers on recognizing pixel art as it appears. You can host and join without an account or a controller app." },
@@ -306,7 +306,7 @@ export const afterworkLanding: SeoLandingContent = {
     width: 1374,
     height: 768,
   },
-  primaryAction: { kind: "link", label: "Host a team game", to: "/play-party?role=host" },
+  primaryAction: { kind: "link", label: "Host a team game", to: "/play-party" },
   secondaryAction: { label: "Remote team", to: "/play-online" },
   howEyebrow: "HOST. INVITE. PLAY.",
   howHeading: "How to play with your team",

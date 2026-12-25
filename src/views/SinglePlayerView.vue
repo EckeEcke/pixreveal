@@ -299,7 +299,7 @@ h2 {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 24px 0;
+  padding: 12px 0 24px;
   margin-bottom: 24px;
   box-sizing: border-box;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
