@@ -253,33 +253,40 @@ p {
 
 .ranking-card {
   position: relative;
-  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 32px;
-  background: rgba(15, 12, 29, 0.75);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 
-    inset 0 1px 1px rgba(255, 255, 255, 0.15),
-    0 8px 32px rgba(0, 0, 0, 0.4);
-  padding: 2rem;
-  border-radius: 8px;
+  padding: 16px 0 24px;
   width: 100%;
   box-sizing: border-box;
 }
 
-.ranking-card::after {
-  content: "";
-  position: absolute;
-  top: -50%;
-  left: -60%;
-  width: 30%;
-  height: 300%;
-  background: rgba(255, 255, 255, 0.2);
-  transform: rotate(30deg);
-  animation: shine 4s infinite;
+/* Ab 576px: Karte mit Hintergrund, Rand und Glanz-Effekt (mobil nur der Inhalt) */
+@media (min-width: 576px) {
+  .ranking-card {
+    overflow: hidden;
+    background: rgba(15, 12, 29, 0.75);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.15),
+      0 8px 32px rgba(0, 0, 0, 0.4);
+    padding: 2rem;
+    border-radius: 8px;
+  }
+
+  .ranking-card::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 30%;
+    height: 300%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: rotate(30deg);
+    animation: shine 4s infinite;
+  }
 }
 
 .btn-primary {
