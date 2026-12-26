@@ -1,8 +1,5 @@
 <template>
   <main>
-    <div class="back-btn-wrapper">
-      <Backlink class="back-link" />
-    </div>
     <DailyRankings class="rankings" />
   </main>
 </template>

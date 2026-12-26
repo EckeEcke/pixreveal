@@ -204,20 +204,39 @@ max-width: 600px;
 
 .results-card {
   position: relative;
-  overflow: hidden;
   width: 100%;
   box-sizing: border-box;
-  border-radius: 8px;
-  background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.12), transparent 50%), linear-gradient(135deg, rgba(32, 16, 46, 0.95), rgba(18, 9, 28, 0.98));
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.15),
-    0 8px 32px rgba(0, 0, 0, 0.4);
-  padding: clamp(16px, 5vw, 32px);
+  padding: 16px 0 8px;
   text-align: center;
   .rank-prophet {
     margin: 0 auto 16px;
+  }
+}
+
+/* Ab 576px: Karte mit Hintergrund, Rand und Glanz-Effekt (mobil nur der Inhalt) */
+@media (min-width: 576px) {
+  .results-card {
+    overflow: hidden;
+    border-radius: 8px;
+    background: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.12), transparent 50%), linear-gradient(135deg, rgba(32, 16, 46, 0.95), rgba(18, 9, 28, 0.98));
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 255, 255, 0.15),
+      0 8px 32px rgba(0, 0, 0, 0.4);
+    padding: clamp(16px, 5vw, 32px);
+  }
+
+  .results-card::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 30%;
+    height: 300%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: rotate(30deg);
+    animation: shine 4s 1 forwards;
   }
 }
 
@@ -261,18 +280,6 @@ max-width: 600px;
   animation: floating 2s ease-in-out infinite;
   font-weight: bold;
   font-size: 24px;
-}
-
-.results-card::after {
-  content: "";
-  position: absolute;
-  top: -50%;
-  left: -60%;
-  width: 30%;
-  height: 300%;
-  background: rgba(255, 255, 255, 0.2);
-  transform: rotate(30deg);
-  animation: shine 4s 1 forwards;
 }
 
 .logo {

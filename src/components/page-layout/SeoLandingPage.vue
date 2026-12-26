@@ -241,11 +241,8 @@ main :is(a, button, summary):focus-visible { outline: 2px solid var(--primary); 
   .final-invite > :is(button, a) { flex-shrink: 0; min-width: 170px; }
 }
 @media (max-width: 1023px) {
-  .seo-landing :deep(.content-view) { padding: 52px 20px 24px; }
-  .seo-landing :deep(.close-btn-wrapper) { top: -52px; right: -20px; }
   .hero { gap: 28px; }
   .hero-description { margin-top: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { main :is(a, button, summary svg) { transition: none; } }
 </style>
-

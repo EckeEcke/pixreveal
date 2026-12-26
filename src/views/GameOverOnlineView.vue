@@ -370,16 +370,13 @@ onUnmounted(() => {
 <style scoped>
 main { width: 600px; max-width: 100%; transition: width 300ms ease; }
 
+/* Basis (mobil): keine Karte, nur der Inhalt */
 .results-card {
-  --pad-x: 32px;
-  --pad-y: 32px;
+  --pad-x: 0px;
+  --pad-y: 16px;
   box-sizing: border-box;
   margin-bottom: 32px;
   padding: var(--pad-y) var(--pad-x);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  background: linear-gradient(135deg, rgba(32, 16, 46, 0.92), rgba(18, 9, 28, 0.96));
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
   text-align: left;
 }
 
@@ -418,7 +415,6 @@ main { width: 600px; max-width: 100%; transition: width 300ms ease; }
   z-index: 2;
   width: calc(100% + 2 * var(--pad-x));
   margin: 24px calc(-1 * var(--pad-x)) calc(-1 * var(--pad-y));
-  border-radius: 0 0 8px 8px;
   background: rgba(22, 11, 33, 0.8);
   backdrop-filter: blur(12px);
 }
@@ -478,8 +474,19 @@ main { width: 600px; max-width: 100%; transition: width 300ms ease; }
   .has-highlight-data .highlights-section { grid-column: 2; grid-row: 1; }
   .has-highlight-data .all-guesses { grid-column: 2; grid-row: 2; margin-top: -12px; }
 }
-@media (max-width: 768px) { .results-card { --pad-x: 20px; --pad-y: 24px; } }
-@media (max-width: 400px) { .results-card { --pad-x: 16px; } }
+/* Ab 576px: Karte mit Hintergrund und Rand, Chat-Leiste mit runden unteren Ecken */
+@media (min-width: 576px) {
+  .results-card {
+    --pad-x: 20px;
+    --pad-y: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(32, 16, 46, 0.92), rgba(18, 9, 28, 0.96));
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+  }
+  .gameover-chat-bar { border-radius: 0 0 8px 8px; }
+}
+@media (min-width: 769px) { .results-card { --pad-x: 32px; --pad-y: 32px; } }
 @media (prefers-reduced-motion: reduce) {
   main, .stage-enter-active, .stage-leave-active, .gameover-actions { transition: none; }
 }

@@ -87,6 +87,14 @@
       >
         OPEN HALL OF FAME
       </ButtonSecondary>
+
+      <ButtonSecondary
+        data-sfx="back"
+        class="btn-secondary"
+        @clicked="$router.push('/')"
+      >
+        GO BACK
+      </ButtonSecondary>
     </div>
   </div>
 </template>
