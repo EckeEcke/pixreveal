@@ -1,6 +1,13 @@
 <template>
   <ul class="mode-info-list">
     <li class="item">
+      <Icon icon="streamline-pixel:interface-essential-question-help-square" class="icon" aria-hidden="true" />
+      <div>
+        <h2 class="name">Guess what it is</h2>
+        <p class="desc">The faster you answer, the more points you score. Score the most points to win!</p>
+      </div>
+    </li>
+    <li class="item">
       <Icon icon="streamline-pixel:phone-scan-qr-code-1" class="icon" aria-hidden="true" />
       <div>
         <h2 class="name">quick join, no login needed</h2>
