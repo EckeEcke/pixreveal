@@ -9,6 +9,7 @@ import {
 } from "@/data/seoLandingPages";
 import { blogRoute, seoLandingRoutes } from "@/data/seoLandingMeta";
 import type { SeoLandingContent } from "@/data/seoLandingPages";
+import { createPinia } from "pinia";
 
 const pages: Record<string, SeoLandingContent> = {
   "/free-pixel-guessr-alternative": pixelGuessrLanding,
@@ -43,6 +44,10 @@ export async function renderPage(path: string) {
       h("div", { class: "app-container" }, [page ? h(SeoLandingPage, { page }) : h(BlogView)]),
     ]),
   });
+  
+  const pinia = createPinia();
+
+  app.use(pinia);
   app.use(router);
   await router.push(path);
   await router.isReady();
