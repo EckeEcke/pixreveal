@@ -122,10 +122,15 @@ header {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 16px 0;
+  padding-bottom: 16px;
+  margin: 0 auto;
   width: 100%;
   max-width: 700px;
   box-sizing: border-box;
+  /* Hintergrundband: nach links, rechts und oben bis zum Rand, unten bleibt es an der Header-Kante */
+  background: var(--header-band, #130a20);
+  box-shadow: 0 0 0 100vmax var(--header-band, #130a20);
+  clip-path: inset(-100vmax -100vmax 0 -100vmax);
   @media (min-width: 1024px) {
     max-width: 1000px;
   }

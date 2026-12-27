@@ -1,17 +1,7 @@
 <template>
+  <div>
+  <HeaderApp />
   <div class="content-page">
-    <header class="content-header">
-      <router-link
-        to="/"
-        class="logo-link"
-        aria-label="PixReveal – back to the start page"
-        data-sfx="back"
-      >
-        <!-- bewusst kein h1: die Inhaltsseiten haben ihr eigenes h1 im Slot -->
-        <div class="logo">Pix<span>Reveal</span></div>
-      </router-link>
-    </header>
-
     <div class="content-view">
       <div class="content-wrapper">
         <slot></slot>
@@ -19,10 +9,13 @@
     </div>
     <FooterApp />
   </div>
+
+  </div>
 </template>
 
 <script setup>
 import FooterApp from "@/components/page-layout/FooterApp.vue";
+import HeaderApp from "@/components/page-layout/HeaderApp.vue";
 </script>
 
 <style scoped>
@@ -30,41 +23,12 @@ import FooterApp from "@/components/page-layout/FooterApp.vue";
   width: 100%;
 }
 
-/* Gleiche Breite wie die Karte, damit das Logo links bündig mit ihr beginnt */
-.content-header {
-  display: flex;
-  align-items: center;
-  max-width: 600px;
-  margin: 0 auto;
-  padding: 16px 0 24px;
-  box-sizing: border-box;
-  @media (min-width: 576px) {
-    padding: 28px 0 32px;
-  }
-  @media (min-width: 1024px) {
-    max-width: 1000px;
-  }
-}
-
-.logo-link {
-  text-decoration: none;
-}
-
-.logo {
-  margin: 0;
-  font-family: "8bit";
-  text-align: start;
-  @media (max-width: 575px) {
-    font-size: 18px;
-  }
-}
-
 .content-view {
   position: relative;
   display: flex;
   flex-direction: column;
-  max-width: 600px;
-  margin: 0 auto;
+  max-width: 700px;
+  margin: 32px auto;
   line-height: 1.6;
   padding: 8px 0 24px;
   width: 100%;

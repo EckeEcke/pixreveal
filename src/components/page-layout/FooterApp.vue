@@ -155,8 +155,13 @@ const toggle = (id) => {
 footer {
   display: grid;
   gap: 32px;
-  margin: 64px auto 32px;
+  margin: 64px auto 0;
+  padding: 40px 0 32px;
   width: min(100% - 32px, 700px);
+  /* Hintergrundband: nach links, rechts und unten bis zum Rand, oben bleibt es an der Footer-Kante */
+  background: var(--footer-band, var(--header-band, #130a20));
+  box-shadow: 0 0 0 100vmax var(--footer-band, var(--header-band, #130a20));
+  clip-path: inset(0 -100vmax -100vmax -100vmax);
   @media (min-width: 1024px) {
     width: min(100% - 32px, 1000px);
   }
