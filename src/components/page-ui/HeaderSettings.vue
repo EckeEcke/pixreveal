@@ -1,3 +1,4 @@
+
 <template>
   <div class="header-settings">
     <button @click="toggleSound" title="Toggle Sound">
@@ -21,46 +22,58 @@
 </template>
 
 <script setup>
-import { useSoundStore } from "@/stores/sound"
-import { Icon } from "@iconify/vue"
-import { ref, onMounted, onUnmounted } from "vue"
+import { useSoundStore } from "@/stores/sound";
+import { Icon } from "@iconify/vue";
+import { ref, onMounted, onUnmounted } from "vue";
 
-const soundStore = useSoundStore()
+const soundStore = useSoundStore();
+const isBrowser = typeof document !== "undefined";
 
-const isFullscreen = ref(!!document.fullscreenElement)
+const isFullscreen = ref(
+  isBrowser ? !!document.fullscreenElement : false,
+);
 
 const handleFullscreenChange = () => {
-  isFullscreen.value = !!document.fullscreenElement
-}
+  if (!isBrowser) return;
+  isFullscreen.value = !!document.fullscreenElement;
+};
 
 onMounted(() => {
-  document.addEventListener("fullscreenchange", handleFullscreenChange)
-})
+  if (!isBrowser) return;
+
+  document.addEventListener("fullscreenchange", handleFullscreenChange);
+});
 
 onUnmounted(() => {
-  document.removeEventListener("fullscreenchange", handleFullscreenChange)
-})
+  if (!isBrowser) return;
+
+  document.removeEventListener("fullscreenchange", handleFullscreenChange);
+});
 
 const toggleSound = () => {
-  soundStore.isAudioEnabled = !soundStore.isAudioEnabled
-  soundStore.playSound("click")
-}
+  soundStore.isAudioEnabled = !soundStore.isAudioEnabled;
+  soundStore.playSound("click");
+};
 
 const toggleFullscreen = () => {
-  const elem = document.documentElement
-  soundStore.playSound("click")
+  if (!isBrowser) return;
+
+  const elem = document.documentElement;
+
+  soundStore.playSound("click");
+
   if (!document.fullscreenElement) {
     if (elem.requestFullscreen) {
-      elem.requestFullscreen()
+      void elem.requestFullscreen();
     } else if (elem.webkitRequestFullscreen) {
-      elem.webkitRequestFullscreen()
+      void elem.webkitRequestFullscreen();
     }
   } else {
     if (document.exitFullscreen) {
-      document.exitFullscreen()
+      void document.exitFullscreen();
     }
   }
-}
+};
 </script>
 
 <style scoped>
@@ -68,6 +81,7 @@ const toggleFullscreen = () => {
   display: flex;
   align-items: center;
   gap: 8px;
+
   @media (max-width: 375px) {
     gap: 0;
   }
@@ -99,5 +113,4 @@ button:hover {
 button:active {
   transform: scale(0.9);
 }
-
 </style>
