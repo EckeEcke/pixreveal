@@ -1,3 +1,4 @@
+
 import { defineStore } from "pinia";
 import { ref, watch } from "vue";
 import correctSound from "@/assets/audio/correct.mp3";
@@ -27,11 +28,20 @@ import robot3Sound from "@/assets/audio/robot-talk3.mp3";
 import robot4Sound from "@/assets/audio/robot-talk4.mp3";
 
 const partyOverSound = "/assets/audio/party-over.mp3";
+const isBrowser = typeof window !== "undefined";
 
 export const useSoundStore = defineStore("sound", () => {
-  const isAudioEnabled = ref(
-    localStorage.getItem("pixreveal_audio") !== "false",
-  );
+  const getSavedAudioSetting = () => {
+    if (!isBrowser) return true;
+
+    try {
+      return window.localStorage.getItem("pixreveal_audio") !== "false";
+    } catch {
+      return true;
+    }
+  };
+
+  const isAudioEnabled = ref(getSavedAudioSetting());
 
   const sources = {
     correct: correctSound,
@@ -86,10 +96,14 @@ export const useSoundStore = defineStore("sound", () => {
   const active: Partial<Record<SoundName, Set<AudioBufferSourceNode>>> = {};
 
   const getContext = (): AudioContext | null => {
+    if (!isBrowser) return null;
     if (ctx) return ctx;
+
     const Ctor: typeof AudioContext | undefined =
       window.AudioContext ?? (window as any).webkitAudioContext;
+
     if (!Ctor) return null;
+
     try {
       ctx = new Ctor({ latencyHint: "interactive" });
       master = ctx.createGain();
@@ -99,19 +113,24 @@ export const useSoundStore = defineStore("sound", () => {
       ctx = null;
       master = null;
     }
+
     return ctx;
   };
 
   const resumeContext = () => {
     const c = getContext();
+
     if (c && c.state !== "running") {
       c.resume().catch(() => {});
     }
   };
 
   const fetchRaw = (name: SoundName): Promise<ArrayBuffer | null> => {
+    if (!isBrowser) return Promise.resolve(null);
+
     const cached = rawCache[name];
     if (cached) return cached;
+
     const promise = fetch(sources[name])
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -122,21 +141,27 @@ export const useSoundStore = defineStore("sound", () => {
         delete rawCache[name];
         return null;
       });
+
     rawCache[name] = promise;
     return promise;
   };
 
   const loadBuffer = (name: SoundName): Promise<AudioBuffer | null> => {
+    if (!isBrowser) return Promise.resolve(null);
+
     const ready = buffers[name];
     if (ready) return Promise.resolve(ready);
+
     const pending = decoding[name];
     if (pending) return pending;
 
     const promise = (async () => {
       const c = getContext();
       if (!c) return null;
+
       const raw = await fetchRaw(name);
       if (!raw) return null;
+
       try {
         const buffer = await c.decodeAudioData(raw.slice(0));
         buffers[name] = buffer;
@@ -148,15 +173,24 @@ export const useSoundStore = defineStore("sound", () => {
         delete decoding[name];
       }
     })();
+
     decoding[name] = promise;
     return promise;
   };
 
   const prefetchRaw = () => {
+    if (!isBrowser) return;
+
     PRIORITY_SOUNDS.forEach((name) => void fetchRaw(name));
 
-    const rest = ALL_SOUNDS.filter((n) => !PRIORITY_SOUNDS.includes(n));
-    const loadRest = () => rest.forEach((name) => void fetchRaw(name));
+    const rest = ALL_SOUNDS.filter(
+      (name) => !PRIORITY_SOUNDS.includes(name),
+    );
+
+    const loadRest = () => {
+      rest.forEach((name) => void fetchRaw(name));
+    };
+
     if (typeof window.requestIdleCallback === "function") {
       window.requestIdleCallback(loadRest, { timeout: 4000 });
     } else {
@@ -166,18 +200,25 @@ export const useSoundStore = defineStore("sound", () => {
   };
 
   let warmedUp = false;
+
   const warmUp = async () => {
-    if (warmedUp) return;
+    if (!isBrowser || warmedUp) return;
+
     warmedUp = true;
+
     await Promise.all(PRIORITY_SOUNDS.map(loadBuffer));
+
     await Promise.all(
-      ALL_SOUNDS.filter((n) => !PRIORITY_SOUNDS.includes(n)).map(loadBuffer),
+      ALL_SOUNDS.filter(
+        (name) => !PRIORITY_SOUNDS.includes(name),
+      ).map(loadBuffer),
     );
   };
 
   const stopSound = (name: SoundName) => {
     const set = active[name];
     if (!set) return;
+
     for (const node of Array.from(set)) {
       try {
         node.stop();
@@ -185,6 +226,7 @@ export const useSoundStore = defineStore("sound", () => {
         // bereits beendet
       }
     }
+
     set.clear();
   };
 
@@ -202,6 +244,7 @@ export const useSoundStore = defineStore("sound", () => {
 
     const set = (active[name] ??= new Set());
     set.add(node);
+
     node.onended = () => {
       set.delete(node);
       node.disconnect();
@@ -211,83 +254,124 @@ export const useSoundStore = defineStore("sound", () => {
   };
 
   const playSound = (name: SoundName) => {
-    if (!isAudioEnabled.value) return;
+    if (!isBrowser || !isAudioEnabled.value) return;
     if (!getContext()) return;
+
     resumeContext();
 
     const buffer = buffers[name];
+
     if (buffer) {
       start(name, buffer);
       return;
     }
 
     void loadBuffer(name).then((loaded) => {
-      if (loaded && isAudioEnabled.value) start(name, loaded);
+      if (loaded && isAudioEnabled.value) {
+        start(name, loaded);
+      }
     });
   };
 
   const handleHoverSound = () => {
-    if (window.matchMedia("(hover: hover)").matches) {
+    if (
+      isBrowser &&
+      window.matchMedia("(hover: hover)").matches
+    ) {
       playSound("hover");
     }
   };
 
   watch(isAudioEnabled, (newValue) => {
-    localStorage.setItem("pixreveal_audio", newValue.toString());
+    if (isBrowser) {
+      try {
+        window.localStorage.setItem(
+          "pixreveal_audio",
+          newValue.toString(),
+        );
+      } catch {
+        // localStorage kann im Browser nicht verfügbar sein
+      }
+    }
+
     if (!newValue) stopAll();
   });
-
-  prefetchRaw();
 
   const unlock = () => {
     resumeContext();
     void warmUp();
   };
-  (["pointerdown", "keydown", "touchend"] as const).forEach((type) =>
-    window.addEventListener(type, unlock, {
-      once: true,
-      capture: true,
-      passive: true,
-    }),
-  );
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && ctx) resumeContext();
-  });
+  if (isBrowser) {
+    prefetchRaw();
 
-  window.addEventListener(
-    "click",
-    (event: PointerEvent) => {
-      const target = (event.target as Element).closest<HTMLElement>(
-        "[data-sfx]",
-      );
+    (["pointerdown", "keydown", "touchend"] as const).forEach((type) =>
+      window.addEventListener(type, unlock, {
+        once: true,
+        capture: true,
+        passive: true,
+      }),
+    );
 
-      if (!target || (target as any).disabled || !isAudioEnabled.value) {
-        return;
+    document.addEventListener("visibilitychange", () => {
+      if (
+        document.visibilityState === "visible" &&
+        ctx
+      ) {
+        resumeContext();
       }
+    });
 
-      const sfxType = target.dataset.sfx;
-      if (sfxType) {
-        playSound(sfxType as SoundName);
-      }
-    },
-    { capture: true, passive: true },
-  );
+    window.addEventListener(
+      "click",
+      (event: PointerEvent) => {
+        const target = (event.target as Element | null)?.closest<HTMLElement>(
+          "[data-sfx]",
+        );
 
-  window.addEventListener(
-    "keydown",
-    (event: KeyboardEvent) => {
-      if (!isAudioEnabled.value) return;
-      if (event.key !== "Enter" && event.keyCode !== 13) return;
-      const target = (event.target as Element | null)?.closest?.<HTMLElement>(
-        "[data-sfx]",
-      );
-      if (!target || (target as any).disabled) return;
-      const sfxType = target.dataset.sfx;
-      if (sfxType) playSound(sfxType as SoundName);
-    },
-    { capture: true },
-  );
+        if (
+          !target ||
+          (target as any).disabled ||
+          !isAudioEnabled.value
+        ) {
+          return;
+        }
 
-  return { isAudioEnabled, playSound, stopSound, handleHoverSound };
+        const sfxType = target.dataset.sfx;
+
+        if (sfxType) {
+          playSound(sfxType as SoundName);
+        }
+      },
+      { capture: true, passive: true },
+    );
+
+    window.addEventListener(
+      "keydown",
+      (event: KeyboardEvent) => {
+        if (!isAudioEnabled.value) return;
+        if (event.key !== "Enter" && event.keyCode !== 13) return;
+
+        const target = (event.target as Element | null)?.closest?.<HTMLElement>(
+          "[data-sfx]",
+        );
+
+        if (!target || (target as any).disabled) return;
+
+        const sfxType = target.dataset.sfx;
+
+        if (sfxType) {
+          playSound(sfxType as SoundName);
+        }
+      },
+      { capture: true },
+    );
+  }
+
+  return {
+    isAudioEnabled,
+    playSound,
+    stopSound,
+    handleHoverSound,
+  };
 });
