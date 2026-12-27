@@ -4,7 +4,7 @@
       <Icon icon="streamline-pixel:interface-essential-question-help-square" class="icon" aria-hidden="true" />
       <div>
         <h2 class="name">Guess what it is</h2>
-        <p class="desc">The faster you answer, the more points you score. Score the most points to win!</p>
+        <p class="desc">Your task is to figure out the pixel art. Can you find the right answer?</p>
       </div>
     </li>
     <li class="item">
