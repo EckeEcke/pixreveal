@@ -98,7 +98,7 @@
               <div class="stack">
                 <router-link to="/editor" data-sfx="click" class="tile-link o8">
                   <SelectionTile
-                    icon-name="pixel:image-solid"
+                    icon-name="pixel:pencil-solid"
                     btn-text="PIXEL ART EDITOR"
                     sub-title="Create your own drawing and submit it to PixReveal"
                     btn-color="var(--neon-pink)"
@@ -272,7 +272,7 @@ h2 {
   flex-direction: column;
   place-items: center;
   width: 100%;
-  padding: 0 16px;
+  padding: 16px 16px 0;
 }
 
 .setup-card {

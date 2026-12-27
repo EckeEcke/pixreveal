@@ -1,5 +1,4 @@
 <template>
-  <!-- Wrapper = Container: Der Aufbau richtet sich nach der Breite der Kachel, nicht nach der des Fensters -->
   <div class="hero-wrap">
     <section class="hero" aria-label="Play now or join with a code">
       <div class="left">
@@ -7,15 +6,19 @@
           <PlayNowDemo />
         </div>
 
-        <div class="play-text">
-          <h2 class="title">Quick Game</h2>
-          <p class="sub-title">Guess what it is as the pixels pop up</p>
-        </div>
+        <div class="play-group">
+          <div class="play-text">
+            <h2 class="title">Quick Game</h2>
+            <p class="sub-title">Guess what it is as the pixels pop up</p>
+          </div>
 
-        <ButtonPrimary class="play-btn" data-sfx="click" @clicked="emit('play')">
-          Play Now
-        </ButtonPrimary>
+          <ButtonPrimary class="play-btn" data-sfx="click" @clicked="emit('play')">
+            Play Now
+          </ButtonPrimary>
+        </div>
       </div>
+
+      <div class="hero-divider" aria-hidden="true"></div>
 
       <div class="code">
         <HomeCodePanel />
@@ -33,57 +36,40 @@ const emit = defineEmits(["play"])
 </script>
 
 <style scoped>
-/*
-  Container "hero": HomeCodePanel fragt denselben Container ab (Titelgröße),
-  damit beide Überschriften immer gemeinsam umschalten.
-*/
 .hero-wrap {
   container: hero / inline-size;
   width: 100%;
 }
 
 .hero {
-  --left-block-width: 10px;
   position: relative;
   overflow: hidden;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
+  align-items: stretch;
+  gap: 24px;
   box-sizing: border-box;
-  padding: 20px 16px 20px calc(16px + var(--left-block-width));
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(12px);
+  padding: 20px 18px;
+  background: rgba(12, 8, 20, 0.72);
   border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-    0 8px 24px rgba(0, 0, 0, 0.35);
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.32);
   text-align: left;
-}
-
-.hero::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  width: var(--left-block-width);
-  background-color: var(--primary);
-  opacity: 0.7;
-  transition: all 0.3s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .hero:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, rgba(255, 255, 255, 0.18));
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 0 20px color-mix(in srgb, var(--primary) 55%, transparent);
-}
-
-.hero:hover::before {
-  opacity: 1;
+    0 10px 26px rgba(0, 0, 0, 0.38);
 }
 
 .left {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto auto;
@@ -99,6 +85,14 @@ const emit = defineEmits(["play"])
   grid-row: 1;
   flex: 0 0 auto;
   display: flex;
+  padding: 6px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.play-group {
+  display: contents;
 }
 
 .play-text {
@@ -115,15 +109,14 @@ const emit = defineEmits(["play"])
   font-family: var(--font-display);
   font-size: 22px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
-  text-shadow: none;
   color: #fff;
 }
 
 .sub-title {
   margin: 0;
-  color: #ffffffb0;
+  color: rgba(255, 255, 255, 0.65);
   font-size: 14px;
   font-family: var(--font-display);
   line-height: 1.35;
@@ -138,39 +131,48 @@ const emit = defineEmits(["play"])
   font-size: 16px;
 }
 
-.code {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
+.hero-divider {
+  display: none;
 }
 
-/* Kachel ab 500px: Demo links, Text und Button daneben */
+.code {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.code :first-child {
+  margin-top: 0;
+}
+
 @container hero (min-width: 500px) {
   .left {
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto auto;
-    column-gap: 18px;
-    row-gap: 12px;
-    align-items: start;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
   }
 
   .demo {
     --demo-size: 112px;
-    grid-column: 1;
-    grid-row: 1 / -1;
-    align-self: stretch;
-    align-items: center;
+    align-self: center;
   }
 
-  .play-text {
-    grid-column: 2;
-    grid-row: 1;
+  .play-group {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    min-width: 0;
+    flex: 1 1 auto;
   }
 
   .play-btn {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: end;
     width: fit-content;
     min-width: 152px;
     padding: 0 24px;
@@ -183,18 +185,23 @@ const emit = defineEmits(["play"])
   }
 }
 
-/* Kachel ab 680px: zwei Spalten (Quick Game | Code), Demo kompakt */
 @container hero (min-width: 680px) {
   .hero {
-    --left-block-width: 12px;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
     gap: 28px;
-    padding: 24px 28px 24px calc(28px + var(--left-block-width));
+    padding: 24px 28px;
   }
 
-  .left {
-    grid-template-rows: 1fr auto;
-    column-gap: 18px;
+  .hero-divider {
+    display: block;
+    width: 1px;
+    align-self: stretch;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .code {
+    padding-top: 0;
+    border-top: none;
   }
 
   .demo {
@@ -202,10 +209,9 @@ const emit = defineEmits(["play"])
   }
 }
 
-/* Kachel ab 840px: Demo groß */
 @container hero (min-width: 840px) {
   .left {
-    column-gap: 20px;
+    gap: 20px;
   }
 
   .demo {
@@ -213,10 +219,9 @@ const emit = defineEmits(["play"])
   }
 }
 
-/* Sehr breite Kachel: mehr Luft zwischen den Spalten */
 @container hero (min-width: 1040px) {
   .hero {
-    gap: 48px;
+    gap: 36px;
   }
 }
 </style>

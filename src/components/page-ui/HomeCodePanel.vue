@@ -66,13 +66,12 @@ const submit = () => {
 </script>
 
 <style scoped>
-/* Das Panel ist selbst ein Container: Eingabereihe und Button richten sich nach seiner Breite */
 .code-panel {
   container: code-panel / inline-size;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: center;
   gap: 12px;
   text-align: left;
 }
@@ -80,7 +79,7 @@ const submit = () => {
 .intro {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
 }
 
 .title {
@@ -88,7 +87,7 @@ const submit = () => {
   font-family: var(--font-display);
   font-size: 16px;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
   text-shadow: none;
   color: #fff;
@@ -96,22 +95,21 @@ const submit = () => {
 
 .sub-title {
   margin: 0;
-  color: #ffffffb0;
+  color: rgba(255, 255, 255, 0.65);
   font-size: 14px;
   font-family: var(--font-display);
   line-height: 1.35;
 }
 
 .sub-title.is-error {
-  color: var(--neon-pink);
+  color: #ff6b8b;
 }
 
-/* Basis (schmal): Boxen verteilen sich über die Breite und bleiben quadratisch, Button darunter */
 .entry {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 12px;
+  gap: 10px;
 }
 
 .entry :deep(.boxes) {
@@ -124,6 +122,17 @@ const submit = () => {
   height: auto;
   aspect-ratio: 1 / 1;
   font-size: 20px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  color: #fff;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.entry :deep(.box:focus-visible) {
+  outline: none;
+  background: rgba(255, 255, 255, 0.07);
+  border-color: color-mix(in srgb, var(--primary) 75%, #fff);
 }
 
 .join-btn {
@@ -134,11 +143,10 @@ const submit = () => {
   font-size: 14px;
 }
 
-/* Panel ab 360px: Boxen fix 44px und Button daneben in einer Reihe */
 @container code-panel (min-width: 360px) {
   .entry {
     flex-direction: row;
-    align-items: flex-start;
+    align-items: center;
   }
 
   .entry :deep(.boxes) {
@@ -151,10 +159,9 @@ const submit = () => {
   }
 }
 
-/* Titelgröße schaltet mit der Hero-Kachel um (Container "hero" aus HomeHero.vue) */
 @container hero (min-width: 576px) {
   .title {
-    font-size: 26px;
+    font-size: 22px;
   }
 }
 </style>

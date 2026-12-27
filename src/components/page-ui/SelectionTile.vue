@@ -8,7 +8,6 @@
     :disabled="disabled || loading"
   >
     <Icon :icon="iconName || ''" class="background-icon" />
-    <div class="glow-layer"></div>
 
     <div class="tile-main">
       <div class="visual-wrap">
@@ -24,9 +23,9 @@
     </div>
 
     <div v-if="hasInfo" class="tile-info">
-      <span v-if="highScore" class="info-chip info-chip--status"
-        ><Icon icon="fa6-solid:crown" /> {{ highScore }}</span
-      >
+      <span v-if="highScore" class="info-chip info-chip--status">
+        <Icon icon="fa6-solid:crown" /> {{ highScore }}
+      </span>
       <span
         v-if="highscorePossible && !highScore"
         class="info-chip info-chip--status tooltip-badge"
@@ -35,20 +34,20 @@
       >
         <Icon icon="fa6-solid:crown" />
       </span>
-      <span v-if="maxPlayers && maxPlayers > 1" class="info-chip info-chip--status"
-        ><Icon icon="heroicons:user-group-solid" /> 2-10</span
-      >
-      <span v-if="maxPlayers && maxPlayers === 1" class="info-chip info-chip--status"
-        ><Icon icon="heroicons:user-16-solid" /> 1</span
-      >
+      <span v-if="maxPlayers && maxPlayers > 1" class="info-chip info-chip--status">
+        <Icon icon="heroicons:user-group-solid" /> 2-10
+      </span>
+      <span v-if="maxPlayers && maxPlayers === 1" class="info-chip info-chip--status">
+        <Icon icon="heroicons:user-16-solid" /> 1
+      </span>
 
-      <span v-for="(badge, index) in featureBadges" :key="index" class="info-chip">
+      <span v-for="(badge, index) in featureBadges" :key="index" class="info-meta">
         {{ badge }}
       </span>
 
-      <span v-if="cornerText" class="info-chip info-chip--status info-chip--end"
-        ><Icon icon="pixel:clock" /> Ends in {{ cornerText }}</span
-      >
+      <span v-if="cornerText" class="info-chip info-chip--status info-chip--end">
+        <Icon icon="pixel:clock" /> Ends in {{ cornerText }}
+      </span>
     </div>
 
     <div v-if="loading" class="loading-overlay">
@@ -58,29 +57,29 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
-import { useSoundStore } from "@/stores/sound";
-import { Icon } from "@iconify/vue";
-import LoadingAnimation from "@/components/page-layout/LoadingAnimation.vue";
+import { computed } from "vue"
+import { useSoundStore } from "@/stores/sound"
+import { Icon } from "@iconify/vue"
+import LoadingAnimation from "@/components/page-layout/LoadingAnimation.vue"
 
 const props = defineProps<{
-  iconName?: string;
-  btnFunction?: (event: MouseEvent) => void;
-  btnText?: string;
-  subTitle?: string;
-  btnColor?: string;
-  disabled?: boolean;
-  loading?: boolean;
-  isShiny?: boolean;
-  maxPlayers?: number;
-  highScore?: number;
-  highscorePossible?: boolean;
-  cornerText?: string;
-  size?: "default" | "lg";
-  featureBadges?: string[];
-}>();
+  iconName?: string
+  btnFunction?: (event: MouseEvent) => void
+  btnText?: string
+  subTitle?: string
+  btnColor?: string
+  disabled?: boolean
+  loading?: boolean
+  isShiny?: boolean
+  maxPlayers?: number
+  highScore?: number
+  highscorePossible?: boolean
+  cornerText?: string
+  size?: "default" | "lg"
+  featureBadges?: string[]
+}>()
 
-const soundStore = useSoundStore();
+const soundStore = useSoundStore()
 
 const hasInfo = computed(
   () =>
@@ -89,54 +88,37 @@ const hasInfo = computed(
     !!props.highscorePossible ||
     !!props.cornerText ||
     !!props.featureBadges?.length,
-);
+)
 
 const handleClick = (event: MouseEvent) => {
-  props.btnFunction?.(event);
-};
+  props.btnFunction?.(event)
+}
 </script>
 
 <style scoped>
 .neon-btn {
-  --left-block-width: 10px;
-  /* Outer size of the icon box (also usable by slot content via var(--visual-size)) */
-  --visual-size: 58px;
+  --visual-size: 56px;
   --icon-pad: 8px;
   position: relative;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.4);
-  backdrop-filter: blur(12px);
+  background: rgba(12, 8, 20, 0.72);
   border-radius: 8px;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.09);
   padding: 0;
-  /* fill the grid cell, so tiles in the same row get the same height */
   height: 100%;
   cursor: pointer;
-  transition: all 0.3s ease;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
-    0 8px 24px rgba(0, 0, 0, 0.35);
-
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 100%;
-    width: var(--left-block-width);
-    background-color: var(--btn-color);
-    opacity: 0.7;
-    transition: all 0.3s ease;
-  }
-
-  &:hover::before {
-    opacity: 1;
-  }
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.32);
+  transition:
+    transform 0.14s ease,
+    border-color 0.2s ease,
+    box-shadow 0.14s ease,
+    background-color 0.2s ease;
 }
 
 .neon-btn.shiny::after,
@@ -150,35 +132,48 @@ const handleClick = (event: MouseEvent) => {
   background: rgba(255, 255, 255, 0.2);
   transform: rotate(30deg);
   animation: shine 4s infinite;
+  pointer-events: none;
+  z-index: 4;
 }
 
-.neon-btn:hover .background-icon {
-  opacity: 0.1;
+.neon-btn:hover {
+  transform: translateY(-2px);
+  background: rgba(18, 12, 28, 0.85);
+  border-color: color-mix(in srgb, var(--btn-color) 45%, rgba(255, 255, 255, 0.18));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 26px rgba(0, 0, 0, 0.38);
+}
+
+.neon-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
 .neon-btn:disabled {
   opacity: 0.3;
   box-shadow: none;
   pointer-events: none;
-  color: red;
 }
 
-.glow-layer {
+.background-icon {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(
-    circle at center,
-    var(--btn-color) 0%,
-    transparent 70%
-  );
-  opacity: 0.1;
-  transition: opacity 0.3s ease;
+  right: -12px;
+  bottom: -16px;
+  color: var(--btn-color);
+  font-size: 108px;
+  opacity: 0.04;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+  z-index: 0;
 }
 
-/* ---------- Top section: icon left, title + text right ---------- */
+.neon-btn:hover .background-icon {
+  opacity: 0.08;
+}
+
 .tile-main {
   position: relative;
   z-index: 2;
@@ -187,8 +182,8 @@ const handleClick = (event: MouseEvent) => {
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 18px;
-  padding: 18px 16px 16px calc(16px + var(--left-block-width));
+  gap: 16px;
+  padding: 18px 18px 16px;
   text-align: left;
 }
 
@@ -199,22 +194,19 @@ const handleClick = (event: MouseEvent) => {
 }
 
 .btn-icon {
-  background: linear-gradient(
-    135deg,
-    rgb(from var(--btn-color) r g b / 0.5) 0%,
-    rgba(0, 40, 40, 0.1) 40%,
-    rgba(0, 0, 0, 0.5) 100%
-  );
-  box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.2);
+  background: color-mix(in srgb, var(--btn-color) 12%, rgba(0, 0, 0, 0.45));
   flex: 0 0 auto;
-  /* outer size = font-size + 2 * padding + 2 * 1px border = --visual-size */
   font-size: calc(var(--visual-size) - 2px - 2 * var(--icon-pad));
   color: var(--btn-color);
   padding: var(--icon-pad);
-  border: 1px solid var(--btn-color);
+  border: 1px solid color-mix(in srgb, var(--btn-color) 40%, rgba(255, 255, 255, 0.1));
   border-radius: 8px;
-  transition: all 0.3s ease;
-  opacity: 0.7;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.neon-btn:hover .btn-icon {
+  background: color-mix(in srgb, var(--btn-color) 20%, rgba(0, 0, 0, 0.45));
+  border-color: var(--btn-color);
 }
 
 .text-wrapper {
@@ -231,8 +223,7 @@ const handleClick = (event: MouseEvent) => {
   font-size: 16px;
   font-weight: 700;
   color: #fff;
-  letter-spacing: 1px;
-  text-shadow: 1px 1px 0 rgba(0, 0, 0, 0.6);
+  letter-spacing: 0.8px;
 
   @media (min-width: 576px) {
     font-size: 18px;
@@ -240,58 +231,27 @@ const handleClick = (event: MouseEvent) => {
 }
 
 .sub-title {
-  color: #ffffffb0;
+  color: rgba(255, 255, 255, 0.65);
   font-size: 14px;
   font-family: var(--font-display);
   line-height: 1.35;
 }
 
-.neon-btn:hover {
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 0 20px color-mix(in srgb, var(--btn-color) 55%, transparent);
-  animation: 0.3s light-float forwards ease-in-out;
-
-  .btn-icon {
-    opacity: 1;
-  }
-}
-
-.neon-btn:hover .glow-layer {
-  opacity: 0.3;
-}
-
-.neon-btn:active {
-  transform: translateY(-2px);
-  filter: brightness(1.2);
-}
-
-.background-icon {
-  position: absolute;
-  right: -24px;
-  bottom: -24px;
-  color: var(--btn-color);
-  font-size: 120px;
-  opacity: 0.05;
-  transition: 0.3s all;
-}
-
-/* ---------- Bottom section: info row ---------- */
 .tile-info {
   position: relative;
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
-  min-height: 44px;
+  gap: 8px;
+  min-height: 42px;
   box-sizing: border-box;
-  padding: 8px 16px 8px calc(16px + var(--left-block-width));
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 9px 18px;
+  background: rgba(0, 0, 0, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
   text-align: left;
 }
 
-/* One style for every badge: same background, same border */
 .info-chip {
   display: inline-flex;
   align-items: center;
@@ -299,26 +259,47 @@ const handleClick = (event: MouseEvent) => {
   font-family: var(--font-display);
   font-size: 12px;
   line-height: 1;
-  color: #ffffffaa;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  padding: 6px 10px;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 5px 9px;
   border-radius: 6px;
   white-space: nowrap;
 }
 
-/* Status chips (players, highscore, timer) differ only by text color */
 .info-chip--status {
-  color: var(--color-secondary);
+  color: var(--btn-color);
   font-weight: 700;
+}
+
+.info-meta {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-display);
+  font-size: 12px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.58);
+  white-space: nowrap;
+}
+
+.info-chip + .info-meta {
+  margin-left: 6px;
+}
+
+.info-meta + .info-meta::before {
+  content: "·";
+  margin-right: 12px;
+  color: rgba(255, 255, 255, 0.25);
 }
 
 .info-chip--end {
   margin-left: auto;
   background: none;
   border: none;
+  color: var(--color-secondary);
   min-width: 112px;
   text-align: left;
+  padding-right: 0;
 }
 
 .tooltip-badge {
@@ -326,28 +307,25 @@ const handleClick = (event: MouseEvent) => {
   cursor: help;
 }
 
-/* Tooltip opens upwards, because the chip now sits at the bottom edge of the tile */
 .tooltip-badge::after {
   content: attr(data-tooltip);
   position: absolute;
   bottom: calc(100% + 8px);
   left: 0;
-  background: rgba(0, 0, 0, 0.9);
+  background: rgba(0, 0, 0, 0.92);
   color: #fff;
   font-family: var(--font-display);
   font-size: 11px;
   font-weight: 400;
   line-height: 1.3;
   padding: 6px 8px;
-  border-radius: 6px;
+  border-radius: 4px;
   border: 1px solid rgba(255, 255, 255, 0.15);
   white-space: nowrap;
   opacity: 0;
   transform: translateY(4px);
   pointer-events: none;
-  transition:
-    opacity 0.2s ease,
-    transform 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease;
   z-index: 5;
 }
 
@@ -368,40 +346,43 @@ const handleClick = (event: MouseEvent) => {
 
 @media (min-width: 1024px) {
   .neon-btn--lg {
-    /* wider color bar, so lg reads as the bigger tile */
-    --left-block-width: 12px;
-    --visual-size: 80px;
+    --visual-size: 76px;
     --icon-pad: 12px;
-    min-height: 210px;
+    min-height: 204px;
   }
 
   .neon-btn--lg .tile-main {
-    gap: 24px;
-    padding: 32px 28px 28px calc(28px + var(--left-block-width));
+    gap: 22px;
+    padding: 28px 26px 24px;
   }
 
   .neon-btn--lg .btn-text {
-    font-size: 28px;
+    font-size: clamp(20px, 2vw, 26px);
+    white-space: nowrap;
   }
 
   .neon-btn--lg .sub-title {
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .neon-btn--lg .background-icon {
-    font-size: 200px;
-    right: -32px;
-    bottom: -32px;
+    font-size: 168px;
+    right: -20px;
+    bottom: -24px;
   }
 
   .neon-btn--lg .tile-info {
-    min-height: 56px;
-    padding: 12px 28px 12px calc(28px + var(--left-block-width));
+    min-height: 52px;
+    padding: 11px 26px;
+  }
+
+  .neon-btn--lg .info-chip,
+  .neon-btn--lg .info-meta {
+    font-size: 13px;
   }
 
   .neon-btn--lg .info-chip {
-    font-size: 14px;
-    padding: 8px 14px;
+    padding: 7px 12px;
   }
 }
 </style>
