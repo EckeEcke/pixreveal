@@ -67,7 +67,7 @@
               <ButtonSecondary
                 data-sfx="back"
                 @mouseenter="soundStore.handleHoverSound"
-                @clicked="goBackSingleplayer"
+                @clicked="goBack"
               >
                 <Icon icon="pixel:arrow-left" /> Go back
               </ButtonSecondary>
@@ -200,10 +200,10 @@ const getShareMessage = (score, mode) => {
 
 const playAgainSingleplayer = () => startSingleplayer(playerStore.gameMode);
 
-const goBackSingleplayer = () => {
+const goBack = () => {
   survivalStore.reset();
   gameStore.reset();
-  router.push("/singleplayer");
+  router.push("/");
 };
 
 const submitSingleplayerScore = () => {
