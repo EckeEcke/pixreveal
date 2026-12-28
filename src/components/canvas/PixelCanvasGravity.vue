@@ -23,6 +23,8 @@ const props = defineProps({
   pauseReveal: Boolean,
   randomizeWithinRows: Boolean,
   revealSeed: [String, Number],
+  // Bonusrunde: Deckpixel fallen von oben nach unten herunter
+  isCoverMode: Boolean,
 });
 
 const internalSize = 600;
@@ -54,6 +56,80 @@ const shakeState = ref(null);
 const POP_DURATION = 350;
 const popState = ref(null);
 
+const COVER_COLOR = "#3b2a5c";
+const COVER_FALLING_COLOR = "#6d4fa3";
+
+// Ein Deckpixel pro Feld; coverGrid[y][x] für die schnelle Abfrage
+let covers = [];
+let coverGrid = [];
+
+// delay > 0 heißt: Das Deckpixel liegt noch auf seinem Feld
+const isCovered = (x, y) => coverGrid[y]?.[x]?.delay > 0;
+
+const clearCovers = () => {
+  covers = [];
+  coverGrid = [];
+};
+
+const initCovers = (resolution, maxDelayFrames) => {
+  // Alle Felder, auch leere, damit die Silhouette verborgen bleibt
+  const fullGrid = Array.from({ length: resolution }, () =>
+    Array(resolution).fill(1),
+  );
+  // Zufall innerhalb der Zeile; stabil nach Zeile sortiert = oben zuerst
+  const order = createGravityRevealOrder(fullGrid, props.revealSeed).sort(
+    (a, b) => a.y - b.y,
+  );
+  const delayPerCell = maxDelayFrames / (order.length - 1);
+
+  coverGrid = Array.from({ length: resolution }, () => Array(resolution));
+  covers = order.map(({ x, y }, index) => {
+    // 1 statt 0, damit auch das erste Feld im Startbild verdeckt ist
+    const cover = { x, y, delay: 1 + index * delayPerCell, offsetY: 0, velocity: 0 };
+    coverGrid[y][x] = cover;
+    return cover;
+  });
+};
+
+const updateAndDrawCovers = (ctx, cellSize, gap, baseSize, dt) => {
+  let uncoveredPixel = false;
+
+  // Erst die liegenden, dann die fallenden, damit diese vorne sind
+  const falling = [];
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = COVER_COLOR;
+
+  covers = covers.filter((cover) => {
+    if (cover.delay > 0) {
+      cover.delay -= dt;
+      if (cover.delay > 0) {
+        ctx.fillRect(cover.x * cellSize + gap, cover.y * cellSize + gap, baseSize, baseSize);
+        return true;
+      }
+      if (props.pixelArray[cover.y]?.[cover.x]) uncoveredPixel = true;
+    }
+
+    cover.velocity += gravity * dt;
+    cover.offsetY += cover.velocity * dt;
+    if (cover.y * cellSize + cover.offsetY > internalSize) return false;
+
+    falling.push(cover);
+    return true;
+  });
+
+  ctx.fillStyle = COVER_FALLING_COLOR;
+  falling.forEach((cover) => {
+    ctx.fillRect(
+      cover.x * cellSize + gap,
+      cover.y * cellSize + gap + cover.offsetY,
+      baseSize,
+      baseSize,
+    );
+  });
+
+  if (uncoveredPixel) playSound("reveal");
+};
+
 let lastFrameTime = null;
 const REFERENCE_FRAME_MS = 1000 / 60;
 const MAX_DT = 3;
@@ -75,12 +151,17 @@ const initGravityEffect = () => {
 
   showRoundResult.value = false;
   animatedPhysicsPixels.value = [];
+  clearCovers();
   const newList = [];
   const duration = configStore.revealTime || 15;
   const resolution = props.pixelArray.length;
   const { cellSize } = calculateGrid(resolution);
 
   const isInstant = !props.isRevealing || props.isStatusIcon;
+  // Im Cover-Modus liegt das Motiv fertig unter den Deckpixeln
+  const useCovers =
+    props.isCoverMode && !isInstant && Array.isArray(props.pixelArray[0]);
+  const isStatic = isInstant || useCovers;
 
   let totalPixelCount = 0;
   props.pixelArray.forEach((row) => {
@@ -115,16 +196,17 @@ const initGravityEffect = () => {
       val: value,
       x: x * cellSize,
       targetY: y * cellSize,
-      currentY: isInstant ? y * cellSize : -50,
+      currentY: isStatic ? y * cellSize : -50,
       velocity: 0,
-      landed: isInstant,
-      delay: isInstant ? 0 : Math.floor(sequenceIndex * delayPerPixel),
+      landed: isStatic,
+      delay: isStatic ? 0 : Math.floor(sequenceIndex * delayPerPixel),
       createdAt: Date.now(),
     });
     sequenceIndex++;
   });
 
   activePixels.value = newList;
+  if (useCovers) initCovers(resolution, maxDelayFrames);
   lastFrameTime = null;
 };
 
@@ -152,6 +234,7 @@ const preparePhysicsPixels = () => {
     }
   });
 
+  clearCovers();
   animatedPhysicsPixels.value = drops;
   activePixels.value = [];
 };
@@ -169,6 +252,7 @@ const getDisplayedPixelArray = () => {
 
     const x = Math.floor(pixel.x / cellSize);
     const y = Math.floor(pixel.targetY / cellSize);
+    if (isCovered(Math.round(pixel.x / cellSize), Math.round(pixel.targetY / cellSize))) return;
     if (pixels[y]?.[x] !== undefined) pixels[y][x] = pixel.val;
   });
 
@@ -188,6 +272,7 @@ const getRevealProgress = () => {
 
 const triggerCorrectAnswer = () => {
   showRoundResult.value = true;
+  clearCovers();
 
   // Alle Pixel sofort an ihre Ziel-Position setzen
   activePixels.value.forEach((p) => {
@@ -204,6 +289,7 @@ const triggerCorrectAnswer = () => {
 
 const triggerIncorrectAnswer = () => {
   showRoundResult.value = true;
+  clearCovers();
 
   // 1. Motiv sofort vollständig anzeigen
   activePixels.value.forEach((p) => {
@@ -328,6 +414,8 @@ const render = () => {
       p.delay -= dt;
       return;
     }
+    // Verdeckte Pixel gar nicht zeichnen, sonst scheint ihr Leuchten durch
+    if (isCovered(Math.round(p.x / cellSize), Math.round(p.targetY / cellSize))) return;
 
     let scale = 1;
     let drawY = p.currentY;
@@ -383,6 +471,10 @@ const render = () => {
     }
   });
 
+  if (covers.length > 0) {
+    updateAndDrawCovers(ctx, cellSize, gap, baseSize, dt);
+  }
+
   if (animatedPhysicsPixels.value.length > 0) {
     updateAndDrawPhysicsPixels(ctx, baseSize, dt);
   }
@@ -429,7 +521,7 @@ defineExpose({
 });
 
 watch(
-  [() => props.pixelArray, () => props.isRevealing],
+  [() => props.pixelArray, () => props.isRevealing, () => props.isCoverMode],
   () => initGravityEffect(),
   { deep: true },
 );

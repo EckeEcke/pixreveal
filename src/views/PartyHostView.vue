@@ -101,6 +101,7 @@
           :pause-reveal="!isRevealing || partyStore.buzzerState === 'answering'"
           :randomize-within-rows="true"
           :reveal-seed="currentRound?.revealSeed"
+          :is-cover-mode="!!bonusRoundType || isFinalRound"
         />
       </div>
     </div>

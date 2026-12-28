@@ -43,6 +43,7 @@
           :randomize-within-rows="true"
           :reveal-seed="currentRound?.revealSeed"
           :pauseReveal="showFinalRoundTransition || showBonusRoundTransition"
+          :is-cover-mode="!!bonusRoundType || isFinalRound"
         />
       </div>
     </section>
