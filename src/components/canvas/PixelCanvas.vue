@@ -19,6 +19,7 @@ import { useSoundStore } from "@/stores/sound"
 import { useConfigStore } from "@/stores/config"
 import { useCanvasBase } from "@/composables/useCanvasBase"
 import { createPixelReveal } from "@/utils/pixelReveal"
+import { createCellSplitReveal } from "@/utils/cellSplitReveal"
 
 const props = defineProps({
   pixelArray: Array,
@@ -30,7 +31,9 @@ const props = defineProps({
   pauseReveal: Boolean,
   mousePos: Object,
   isMagnifierMode: Boolean,
-  muteSound: Boolean
+  muteSound: Boolean,
+  // "pixels" (Standard) oder "cellSplit" (Bonusrunde)
+  revealMode: { type: String, default: "pixels" }
 })
 
 const getDisplayedPixelArray = () => {
@@ -40,8 +43,13 @@ const getDisplayedPixelArray = () => {
     Array(columnCount).fill(0),
   )
 
-  displayedPixels.value.forEach(({ x, y, val }) => {
-    if (pixels[y]?.[x] !== undefined) pixels[y][x] = val
+  // Zellen aus dem Cell-Split-Modus decken mehrere Pixel ab (w/h)
+  displayedPixels.value.forEach(({ x, y, val, w = 1, h = 1 }) => {
+    for (let row = y; row < y + h; row++) {
+      for (let col = x; col < x + w; col++) {
+        if (pixels[row]?.[col] !== undefined) pixels[row][col] = val
+      }
+    }
   })
 
   return pixels
@@ -65,6 +73,7 @@ const playerStore = usePlayerStore()
 let autoAngle = 0
 const offset = 90
 let pixelReveal = null
+let cellReveal = null
 
 const isPageHidden = ref(document.hidden)
 const handleVisibilityChange = () => {
@@ -86,6 +95,8 @@ const popState = ref(null)
 
 const POP_IN_MS = 220
 const POP_IN_START_SCALE = 0.6
+// Große Blöcke nur leicht und ohne Einblenden, sonst flackert die Teilung
+const SPLIT_START_SCALE = 0.85
 
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3)
 
@@ -133,8 +144,20 @@ const getAutoMousePos = () => {
   }
 }
 
+const updateCellSplit = () => {
+  const { cells, changed } = cellReveal.advance(performance.now())
+  const now = Date.now()
+
+  displayedPixels.value = cells
+    .filter((cell) => cell.val !== 0)
+    .map(({ ageMs, ...cell }) => ({ ...cell, createdAt: now - ageMs }))
+
+  return changed
+}
+
 const startReveal = () => {
   pixelReveal = null
+  cellReveal = null
   animatedPixels.value = []
   updateFlatPixelList()
   displayedPixels.value = []
@@ -151,8 +174,14 @@ const startReveal = () => {
 
   const totalDurationMs = props.isStatusIcon ? 500 : (props.timerDuration || 15) * 1000 - 2000
   const now = performance.now()
-  pixelReveal = createPixelReveal(allVisible, totalDurationMs, now, props.revealSeed)
-  pixelReveal.setPaused(!!props.pauseReveal, now)
+  if (props.revealMode === "cellSplit" && !props.isStatusIcon) {
+    cellReveal = createCellSplitReveal(props.pixelArray, totalDurationMs, now, props.revealSeed)
+    cellReveal.setPaused(!!props.pauseReveal, now)
+    updateCellSplit()
+  } else {
+    pixelReveal = createPixelReveal(allVisible, totalDurationMs, now, props.revealSeed)
+    pixelReveal.setPaused(!!props.pauseReveal, now)
+  }
 
   if (!getAnimationFrameId()) render()
 }
@@ -182,6 +211,7 @@ const preparePhysicsPixels = (type) => {
 
 const triggerCorrectAnswer = () => {
   pixelReveal = null
+  cellReveal = null
 
   displayedPixels.value = [...flatPixelList.value]
   playPop()
@@ -192,6 +222,7 @@ const triggerCorrectAnswer = () => {
 
 const triggerIncorrectAnswer = () => {
   pixelReveal = null
+  cellReveal = null
 
   displayedPixels.value = [...flatPixelList.value]
 
@@ -207,30 +238,36 @@ const triggerIncorrectAnswer = () => {
 const drawPixels = (ctx, pixels, baseSize, cellSize, gap, now) => {
   pixels.forEach((p) => {
     const color = colorPalette[p.val]
+    // Ein Einzelpixel ist 1x1, eine Cell-Split-Zelle kann größer sein
+    const isBlock = p.w > 1 || p.h > 1
+    const width = baseSize + ((p.w || 1) - 1) * cellSize
+    const height = baseSize + ((p.h || 1) - 1) * cellSize
+
     let scaleAmt = 1
     let alpha = 1
     if (props.isRevealing && p.createdAt) {
       const t = Math.min(1, (now - p.createdAt) / POP_IN_MS)
       const e = easeOutCubic(t)
-      scaleAmt = POP_IN_START_SCALE + (1 - POP_IN_START_SCALE) * e
-      alpha = e
+      const startScale = isBlock ? SPLIT_START_SCALE : POP_IN_START_SCALE
+      scaleAmt = startScale + (1 - startScale) * e
+      alpha = isBlock ? 1 : e
     }
-    const currentSize = baseSize * scaleAmt
-    const offsetPos = (baseSize - currentSize) / 2
-    const x = p.x * cellSize + gap + offsetPos
-    const y = p.y * cellSize + gap + offsetPos
+    const currentWidth = width * scaleAmt
+    const currentHeight = height * scaleAmt
+    const x = p.x * cellSize + gap + (width - currentWidth) / 2
+    const y = p.y * cellSize + gap + (height - currentHeight) / 2
 
     ctx.save()
     ctx.globalAlpha = alpha
     ctx.shadowColor = color
     ctx.shadowBlur = p.val === 1 ? 0 : 15
     ctx.fillStyle = color
-    ctx.fillRect(x, y, currentSize, currentSize)
+    ctx.fillRect(x, y, currentWidth, currentHeight)
 
     if (p.val === 1) {
       ctx.strokeStyle = "rgba(175, 175, 175, 0.5)"
       ctx.lineWidth = 0.5
-      ctx.strokeRect(x, y, currentSize, currentSize)
+      ctx.strokeRect(x, y, currentWidth, currentHeight)
     }
     ctx.restore()
   })
@@ -311,6 +348,11 @@ const render = () => {
     // One sound per frame avoids a burst of overlapping sounds after a stall.
     if (next.length > 0 && !props.muteSound) soundStore.playSound("reveal")
     if (pixelReveal.complete) pixelReveal = null
+  }
+
+  // Ein Sound pro Frame, in dem sich etwas geteilt hat
+  if (cellReveal && updateCellSplit() && !props.muteSound) {
+    soundStore.playSound("reveal")
   }
 
   ctx.clearRect(0, 0, internalSize, internalSize)
@@ -413,9 +455,13 @@ const playPop = () => {
 defineExpose({
   getImageUrl: () => canvasRef.value?.toDataURL("image/png") || null,
   getDisplayedPixelArray,
-  getRevealProgress: () => flatPixelList.value.length
-    ? displayedPixels.value.length / flatPixelList.value.length
-    : 0,
+  getRevealProgress: () => {
+    // Im Cell-Split-Modus zählt die verstrichene Zeit, nicht die Anzahl Zellen
+    if (cellReveal) return cellReveal.progress
+    return flatPixelList.value.length
+      ? displayedPixels.value.length / flatPixelList.value.length
+      : 0
+  },
   playShine,
   playShake,
   playPop,
@@ -427,12 +473,13 @@ defineExpose({
 })
 
 watch(
-  [() => props.pixelArray, () => props.isRevealing, () => props.revealSeed],
+  [() => props.pixelArray, () => props.isRevealing, () => props.revealSeed, () => props.revealMode],
   () => startReveal(),
   { deep: true },
 )
 watch(() => props.pauseReveal, (paused) => {
   pixelReveal?.setPaused(!!paused, performance.now())
+  cellReveal?.setPaused(!!paused, performance.now())
 })
 
 onMounted(() => {
@@ -442,6 +489,7 @@ onMounted(() => {
 onUnmounted(() => {
   document.removeEventListener("visibilitychange", handleVisibilityChange)
   pixelReveal = null
+  cellReveal = null
   stopAnimation()
 })
 </script>

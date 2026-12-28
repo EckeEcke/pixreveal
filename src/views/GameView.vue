@@ -44,6 +44,7 @@
           :timer-duration="timerDuration"
           :reveal-seed="currentRound?.revealSeed"
           :pauseReveal="showFinalRoundTransition || showBonusRoundTransition"
+          :reveal-mode="(!!bonusRoundType || isFinalRound) ? 'cellSplit' : 'pixels'"
         />
       </div>
     </section>
