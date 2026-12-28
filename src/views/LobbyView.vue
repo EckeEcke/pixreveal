@@ -1,12 +1,10 @@
 <template>
 <div class="lobby-page">
   <div class="lobby-wrapper">
-    <div class="back-btn-wrapper">
-      <button class="back-btn" @click="$router.back()" data-sfx="back" aria-label="Go back">
-        <Icon icon="pixel:angle-left-solid" />
-      </button>
-    </div>
     <div class="lobby-card" :class="{ 'party-lobby': isParty, 'is-guest': !channelStore.isHost }">
+      <div class="back-corner">
+        <BackLink />
+      </div>
       <header class="lobby-header">
         <p class="eyebrow">WAITING ROOM</p>
         <h1 class="lobby-title">
@@ -67,7 +65,10 @@
               <div
                 v-for="player in players"
                 :key="player.playerId"
-                :class="{ 'lobby-player-row': isParty }"
+                :class="{
+                  'lobby-player-row': isParty,
+                  'has-remove': isParty && channelStore.isHost && isBot(player.playerId),
+                }"
               >
                 <PlayerDisplay
                   :size="players.length > 5 ? 'compact' : 'small'"
@@ -80,6 +81,8 @@
                   :is-host="player.isHost"
                   :show-you-indicator="isMe(player.playerId)"
                   :is-own-player="isMe(player.playerId)"
+                  :is-bot="isBot(player.playerId)"
+                  role-icons
                   @click="isMe(player.playerId) && (showPlayerEditModal = true)"
                 />
                 <button
@@ -161,6 +164,7 @@ import { useChannelStore } from "@/stores/channel";
 import { usePartyStore } from "@/stores/party";
 import { usePlayerStore } from "@/stores/player";
 import { useSoundStore } from "@/stores/sound";
+import BackLink from "@/components/page-ui/BackLink.vue";
 import ChatBar from "@/components/game-ui/ChatBar.vue";
 import PlayerEditModal from "@/components/modals/PlayerEditModal.vue";
 import { Icon } from "@iconify/vue";
@@ -304,12 +308,20 @@ const shareNative = async () => {
 .lobby-wrapper {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+  /* Mobil: Platz für den fixierten Back-Link */
+  padding-top: 44px;
 }
 
-.back-btn-wrapper {
-  width: 100%;
-  max-width: 960px;
-  margin: 0 auto 16px;
+/* Back-Link oben links, wie in PlayPageLayout */
+.back-corner {
+  position: fixed;
+  top: 0;
+  left: 8px;
+  z-index: 100;
+}
+
+.back-corner :deep(.back-link) {
+  min-height: 40px;
 }
 
 .lobby-card {
@@ -318,6 +330,7 @@ const shareNative = async () => {
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
+  position: relative;
 }
 
 /* Header */
@@ -572,34 +585,41 @@ const shareNative = async () => {
 }
 
 .lobby-player-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+  position: relative;
   min-width: 0;
 }
 
 .lobby-player-row :deep(.player-hud) {
-  flex: 1;
   min-width: 0;
 }
 
+/* Platz für den Entfernen-Button innerhalb der Zeile */
+.lobby-player-row.has-remove :deep(.player-hud) {
+  padding-right: 56px;
+}
+
 .remove-bot-btn {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 4px;
-  background: #29282d;
-  color: rgba(255, 255, 255, 0.85);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 20px;
   cursor: pointer;
+  transition: color 0.15s ease;
 }
 
-.remove-bot-btn:hover {
+.remove-bot-btn:hover:not(:disabled),
+.remove-bot-btn:focus-visible {
   color: var(--neon-error);
-  border-color: var(--neon-error);
 }
 
 .remove-bot-btn:disabled {
@@ -623,8 +643,17 @@ const shareNative = async () => {
 /* Desktop */
 
 @media (min-width: 576px) {
+  .lobby-wrapper {
+    padding-top: 0;
+  }
+
+  .back-corner {
+    position: absolute;
+  }
+
   .lobby-card {
-    padding: 32px 32px 0;
+    /* oben Platz für die Zeile mit dem Back-Link */
+    padding: 56px 32px 0;
     border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 8px;
     background: linear-gradient(135deg, rgba(32, 16, 46, 0.92), rgba(18, 9, 28, 0.96));

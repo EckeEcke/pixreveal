@@ -100,10 +100,9 @@
                   <SelectionTile
                     icon-name="pixel:pencil-solid"
                     btn-text="PIXEL ART EDITOR"
-                    sub-title="Create your own drawing and submit it to PixReveal"
+                    sub-title="Draw your own pixel art and get it into the game"
                     btn-color="var(--neon-pink)"
-                    :feature-badges="['Get your art into the game']"
-                    :max-players="1"
+                    :feature-badges="['16×16 canvas', 'No login required']"
                   />
                 </router-link>
 

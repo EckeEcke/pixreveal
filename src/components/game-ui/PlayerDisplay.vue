@@ -9,7 +9,7 @@
         first: position === 1 || shiny,
         rounded: rounded,
         'emoji-pulse': showEmojiBurst,
-        'is-you': showYouIndicator,
+        'is-you': showYouIndicator && !roleIcons,
         'round-excluded': isRoundExcluded,
       },
     ]"
@@ -22,20 +22,33 @@
       :style="avatarStyle"
     ></div>
     <div class="hud-name-block">
-      <Transition name="emoji-swap" type="transition" mode="out-in">
-        <div v-if="showEmojiBurst" key="emoji" class="hud-username hud-emoji-burst">
-          {{ displayedEmoji }}
-        </div>
-        <div
-          v-else
-          key="name"
-          class="hud-username"
-          :title="size === 'compact' ? name : undefined"
-          :class="[{ first: position === 1 || shiny }, nameEffectClass, `name-effect-${nameEffect}`]"
-        >
-          {{ name }}
-        </div>
-      </Transition>
+      <div class="hud-name-row">
+        <Transition name="emoji-swap" type="transition" mode="out-in">
+          <div v-if="showEmojiBurst" key="emoji" class="hud-username hud-emoji-burst">
+            {{ displayedEmoji }}
+          </div>
+          <div
+            v-else
+            key="name"
+            class="hud-username"
+            :title="size === 'compact' ? name : undefined"
+            :class="[{ first: position === 1 || shiny }, nameEffectClass, `name-effect-${nameEffect}`]"
+          >
+            {{ name }}
+          </div>
+        </Transition>
+        <span v-if="roleIcons && (isHost || showYouIndicator || isBot)" class="role-icons">
+          <span v-if="isHost" class="role-icon role-icon--host" role="img" aria-label="Host" title="Host">
+            <Icon icon="pixel:crown-solid" />
+          </span>
+          <span v-if="showYouIndicator" class="role-icon role-icon--you" role="img" aria-label="You" title="You">
+            <Icon icon="pixel:user-solid" />
+          </span>
+          <span v-if="isBot" class="role-icon role-icon--bot" role="img" aria-label="Bot" title="Bot">
+            <Icon icon="pixel:robot-solid" />
+          </span>
+        </span>
+      </div>
       <div v-if="subline" class="hud-subline">{{ subline }}</div>
       <div v-if="sublineSmall" class="hud-subline-small">
         {{ sublineSmall }}
@@ -89,7 +102,7 @@
         </template>
       </div>
     </div>
-    <div v-if="isHost" class="host-info">
+    <div v-if="isHost && !roleIcons" class="host-info">
       <Icon icon="pixel:crown-solid" /> HOST
     </div>
     <div v-if="answerHistory?.length" class="hud-round-history">
@@ -130,6 +143,9 @@ const props = withDefaults(
     roundIndex?: number;
     maxRounds?: number;
     showYouIndicator?: boolean;
+    /** Host, eigener Spieler und Bot als Icons hinter dem Namen */
+    roleIcons?: boolean;
+    isBot?: boolean;
     rounded?: boolean;
     shiny?: boolean;
     size?: "medium" | "small" | "compact";
@@ -442,7 +458,33 @@ const avatarStyle = computed<CSSProperties>(() => {
     align-items: center;
   }
 }
+.hud-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.role-icons {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+}
+.role-icon {
+  display: inline-flex;
+}
+.role-icon--host {
+  color: var(--neon-yellow);
+}
+.role-icon--you {
+  color: var(--primary);
+}
+.role-icon--bot {
+  color: var(--neon-blue);
+}
 .hud-username {
+  min-width: 0;
   text-align: left;
   color: #fff;
   font-size: 14px;
