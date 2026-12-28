@@ -14,7 +14,7 @@
         <ButtonPrimary class="play-btn" data-sfx="click" @clicked="emit('play')">
           Play Quick Game
         </ButtonPrimary>
-        <p class="meta">Solo · 5 drawings · about 1 min</p>
+        <p class="meta">Solo · 10 drawings · about 1 min</p>
       </div>
 
       <div class="code">
