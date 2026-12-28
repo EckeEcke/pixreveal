@@ -1,28 +1,27 @@
 <template>
   <section class="code-panel" aria-label="Join with a room code">
-    <div class="intro">
-      <h2 class="title">Join with a code</h2>
-      <p class="sub-title" :class="{ 'is-error': !!error }" :role="error ? 'alert' : undefined">
-        {{ error || "Got a room code from a friend? Enter it here." }}
+    <div class="panel-inner">
+      <p class="label" :class="{ 'is-error': !!error }" :role="error ? 'alert' : undefined">
+        {{ error || "Got a room code?" }}
       </p>
-    </div>
 
-    <div class="entry">
-      <RoomIdInput
-        v-model="code"
-        :length="ROOM_ID_LENGTH"
-        :error="!!error"
-        @submit="submit"
-      />
+      <div class="entry">
+        <RoomIdInput
+          v-model="code"
+          :length="ROOM_ID_LENGTH"
+          :error="!!error"
+          @submit="submit"
+        />
 
-      <ButtonSecondary
-        class="join-btn"
-        :disabled="!canSubmit"
-        data-sfx="click"
-        @clicked="submit"
-      >
-        Join
-      </ButtonSecondary>
+        <ButtonSecondary
+          class="join-btn"
+          :disabled="!canSubmit"
+          data-sfx="click"
+          @clicked="submit"
+        >
+          Join
+        </ButtonSecondary>
+      </div>
     </div>
   </section>
 </template>
@@ -68,54 +67,47 @@ const submit = () => {
 <style scoped>
 .code-panel {
   container: code-panel / inline-size;
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 12px;
-  text-align: left;
+  width: 100%;
 }
 
-.intro {
+.panel-inner {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  align-items: inherit;
+  gap: 10px;
 }
 
-.title {
+.label {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  text-transform: uppercase;
-  text-shadow: none;
-  color: #fff;
-}
-
-.sub-title {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.65);
   font-size: 14px;
-  font-family: var(--font-display);
+  font-weight: 600;
   line-height: 1.35;
+  color: rgba(255, 255, 255, 0.75);
 }
 
-.sub-title.is-error {
+.label.is-error {
   color: #ff6b8b;
 }
 
+/* immer eine Zeile: Eingabefelder + Join, bündig mit dem Play-Button */
 .entry {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 10px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.entry > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .entry :deep(.boxes) {
   grid-template-columns: repeat(var(--len), minmax(0, 1fr));
-  justify-content: start;
-  gap: 8px;
+  gap: 6px;
 }
 
 .entry :deep(.box) {
@@ -136,32 +128,38 @@ const submit = () => {
 }
 
 .join-btn {
-  width: 100%;
-  min-width: 0;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 72px;
   height: 44px;
-  padding: 0 24px;
+  padding: 0 16px;
   font-size: 14px;
 }
 
-@container code-panel (min-width: 360px) {
-  .entry {
+/* Leiste auf Tablet und Desktop: Label und Eingabe nebeneinander */
+@container code-panel (min-width: 600px) {
+  .panel-inner {
     flex-direction: row;
+    justify-content: center;
     align-items: center;
+    gap: 20px;
+  }
+
+  .label {
+    font-size: 16px;
+  }
+
+  .entry {
+    width: auto;
+    margin: 0;
+  }
+
+  .entry > :first-child {
+    flex: 0 0 244px;
   }
 
   .entry :deep(.boxes) {
     grid-template-columns: repeat(var(--len), minmax(0, 44px));
-  }
-
-  .join-btn {
-    width: auto;
-    min-width: 96px;
-  }
-}
-
-@container hero (min-width: 576px) {
-  .title {
-    font-size: 22px;
   }
 }
 </style>
