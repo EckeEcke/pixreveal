@@ -23,6 +23,7 @@
             answer.isCorrect &&
             !(devilResult && selectedAnswer === answer),
           'is-devil': devilMode && index === devilIndex,
+          'is-long': hasLongWord(answer.title || answer.name),
         }"
         @mouseenter="!hasAnswered && soundStore.handleHoverSound()"
         @click="checkAnswer(answer, $event, index)"
@@ -76,6 +77,11 @@ const buttonColors = [
   { color: "var(--neon-yellow)", glow: "var(--yellow-glow)" },
   { color: "var(--neon-cyan)", glow: "var(--cyan-glow)" },
 ];
+
+// Ab dieser Wortlänge wird die Schrift auf Mobile kleiner
+const LONG_WORD_LENGTH = 10;
+const hasLongWord = (label = "") =>
+  label.split(" ").some((word) => word.length >= LONG_WORD_LENGTH);
 
 const configStore = useConfigStore();
 const soundStore = useSoundStore();
@@ -211,14 +217,15 @@ onUnmounted(() => {
 <style scoped>
 .answer-buttons {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, …): langer Text darf die Spalte nicht breiter drücken */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   width: 100%;
 }
 
 @media (min-width: 1024px) {
   .answer-buttons {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     margin-top: 32px;
   }
@@ -227,6 +234,7 @@ onUnmounted(() => {
 .button-wrapper {
   position: relative;
   width: 100%;
+  min-width: 0;
   display: flex;
 }
 
@@ -264,8 +272,13 @@ onUnmounted(() => {
   align-items: center;
   background: rgba(20, 16, 38, 0.85);
   backdrop-filter: blur(12px);
-  padding: 16px;
+  padding: 8px;
   height: 100%;
+  min-width: 0;
+  line-height: 1.3;
+  text-align: center;
+  /* Sicherheitsnetz: bricht nur, wenn ein Wort sonst nicht passt */
+  overflow-wrap: break-word;
   text-transform: uppercase;
   font-family: inherit;
   letter-spacing: 2px;
@@ -358,6 +371,20 @@ onUnmounted(() => {
 .answer-btn:disabled:not(.is-correct):not(.is-wrong) {
   opacity: 0.2;
   filter: grayscale(0.7);
+}
+
+/* Unter 1024px (2x2-Grid): immer Platz für zwei Zeilen */
+@media (max-width: 1023px) {
+  .answer-btn {
+    min-height: 72px;
+  }
+}
+
+@media (max-width: 768px) {
+  .answer-btn.is-long {
+    font-size: 13px;
+    letter-spacing: 0.5px;
+  }
 }
 
 @media (min-width: 769px) {
