@@ -344,7 +344,7 @@ const avatarStyle = computed<CSSProperties>(() => {
   min-width: 240px;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.2);
   background-size: 100% 4px;
-  background: rgba(10, 4, 20, 0.92);
+  background: #130a20;
   box-sizing: border-box;
 }
 .player-hud.is-you::before {
