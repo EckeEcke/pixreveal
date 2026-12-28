@@ -75,7 +75,7 @@ const pixels = Array.from({ length: 80 }, () => {
   return {
     animationDuration: `${duration.toFixed(2)}s`,
     animationDelay: `-${(random() * duration).toFixed(2)}s`,
-    "--peak": (0.12 + random() * 0.24).toFixed(2),
+    "--peak": (0.06 + random() * 0.12).toFixed(2),
   }
 })
 
