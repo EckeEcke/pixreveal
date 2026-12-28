@@ -31,6 +31,8 @@ const props = defineProps({
   pauseReveal: Boolean,
   mousePos: Object,
   isMagnifierMode: Boolean,
+  // Bonusrunde im Inspect-Modus: Scanline statt Lupe
+  isScanline: Boolean,
   muteSound: Boolean,
   // "pixels" (Standard) oder "cellSplit" (Bonusrunde)
   revealMode: { type: String, default: "pixels" }
@@ -142,6 +144,51 @@ const getAutoMousePos = () => {
     x: centerX + Math.sin(autoAngle) * 200,
     y: centerY + Math.cos(autoAngle * 0.5) * 200
   }
+}
+
+// Sichtbare Höhe der Scanline in Pixelreihen
+const SCAN_ROWS = 2
+
+// Vertikale Mitte der Scanline; der Streifen bleibt immer ganz im Canvas
+const getScanlineY = (halfHeight) => {
+  if (playerStore.isCreatorMode) {
+    autoAngle += 0.025
+    return internalSize / 2 + Math.sin(autoAngle) * (internalSize / 2 - halfHeight)
+  }
+  const y = props.mousePos?.y ?? internalSize / 2
+  return Math.min(Math.max(y, halfHeight), internalSize - halfHeight)
+}
+
+const drawScanline = (ctx, pixels, baseSize, cellSize, gap, now) => {
+  const height = cellSize * SCAN_ROWS
+  // Auf ganze Reihen einrasten, damit nie zwei halbe Zeilen zu sehen sind
+  const rawTop = getScanlineY(height / 2) - height / 2
+  const top = Math.round(rawTop / cellSize) * cellSize
+
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(0, top, internalSize, height)
+  ctx.clip()
+  ctx.fillStyle = "rgba(236, 72, 153, 0.08)"
+  ctx.fillRect(0, top, internalSize, height)
+  drawPixels(ctx, pixels, baseSize, cellSize, gap, now)
+  ctx.restore()
+
+  // Ober- und Unterkante im Stil der Lupe
+  ctx.save()
+  ctx.strokeStyle = "#ec4899"
+  ctx.lineWidth = 6
+  ctx.shadowColor = "#ec4899"
+  ctx.shadowBlur = 10
+  ctx.beginPath()
+  for (const edge of [top, top + height]) {
+    // am Canvasrand nicht abschneiden
+    const y = Math.min(Math.max(edge, 3), internalSize - 3)
+    ctx.moveTo(0, y)
+    ctx.lineTo(internalSize, y)
+  }
+  ctx.stroke()
+  ctx.restore()
 }
 
 const updateCellSplit = () => {
@@ -390,7 +437,9 @@ const render = () => {
 
   const pixelsToDraw = displayedPixels.value
 
-  if (props.isMagnifierMode && !props.isStatusIcon) {
+  if (props.isMagnifierMode && props.isScanline && !props.isStatusIcon) {
+    drawScanline(ctx, pixelsToDraw, baseSize, cellSize, gap, now)
+  } else if (props.isMagnifierMode && !props.isStatusIcon) {
     const activePos = playerStore.isCreatorMode ? getAutoMousePos() : props.mousePos
     const radius = 90
     const viewX = activePos.x - offset

@@ -6,6 +6,18 @@
         v-if="gameStore.gameState === 'starting'"
         @done="gameStore.setGameState('revealing')"
       />
+      <GameTransition
+        v-else-if="showFinalRoundTransition"
+        first="FINAL"
+        second="ROUND"
+        @done="handleFinalRoundDone"
+      />
+      <GameTransition
+        v-else-if="showBonusRoundTransition"
+        first="BONUS"
+        second="ROUND"
+        @done="handleBonusRoundDone"
+      />
     </transition>
 
     <section class="canvas-section">
@@ -15,6 +27,7 @@
         :count="timer"
         :is-correct="hasAnsweredCorrectly"
         :is-incorrect="hasAnswered && !hasAnsweredCorrectly"
+        :is-bonus="isSpecialRound && !hasAnswered"
         :total-score="playerStore.points"
         :currentRound="gameStore.currentRoundIndex + 1"
         :max-rounds="maxRounds"
@@ -29,6 +42,7 @@
         :is-status-icon="hasAnswered"
         :timer-duration="timerDuration"
         :is-magnifier-mode="gameStore.gameState === 'revealing'"
+        :is-scanline="isSpecialRound"
         :mouse-pos="mousePos"
         @mousemove="updateMousePos"
         @touchstart="updateTouchPos"
@@ -40,7 +54,11 @@
       <AnswerButtons
         :hasAnswered="hasAnswered && !playerStore.isCreatorMode"
         :answers="currentRound?.options || []"
-        :inputDisabled="gameStore.gameState !== 'revealing'"
+        :inputDisabled="
+          showFinalRoundTransition ||
+          showBonusRoundTransition ||
+          gameStore.gameState !== 'revealing'
+        "
         @answered="handleAnswer"
       />
     </section>
@@ -56,6 +74,8 @@ import CountdownTransition from "@/components/page-layout/CountdownTransition.vu
 import GameHeader from "@/components/game-ui/GameHeader.vue"
 import MinimalSettings from "@/components/page-ui/MinimalSettings.vue"
 import AnswerButtons from "@/components/game-ui/AnswerButtons.vue"
+import GameTransition from "@/components/game-ui/GameTransition.vue"
+import { useBonusRounds } from "@/composables/useBonusRounds"
 import { useGameStore } from "@/stores/game"
 import { usePlayerStore } from "@/stores/player"
 import { useConfigStore } from "@/stores/config"
@@ -111,6 +131,39 @@ let solutionTimeoutId = null
 
 const currentRound = computed(() => gameStore.currentRound)
 const maxRounds = computed(() => configStore.maxRounds)
+const isRevealing = ref(true)
+
+const {
+  bonusRoundType,
+  isFinalRound,
+  showFinalRoundTransition,
+  showBonusRoundTransition,
+  handleFinalRoundDone: markFinalRoundTransitionDone,
+  handleBonusRoundDone: markBonusRoundTransitionDone,
+  shouldShowTransitionOnRevealing,
+} = useBonusRounds({
+  currentRoundIndex: computed(() => gameStore.currentRoundIndex),
+  maxRounds: computed(() => Number(configStore.maxRounds)),
+  gameState: computed(() => gameStore.gameState),
+  timer,
+  timerDuration: computed(() => timerDuration),
+  baseRevealing: isRevealing,
+})
+
+// Bonus- und Finalrunde: Scanline statt Lupe, doppelte Punkte
+const isSpecialRound = computed(
+  () => !!bonusRoundType.value || isFinalRound.value,
+)
+
+const handleFinalRoundDone = () => {
+  markFinalRoundTransitionDone()
+  setupDrawing()
+}
+
+const handleBonusRoundDone = () => {
+  markBonusRoundTransitionDone()
+  setupDrawing()
+}
 
 const clearAllLocalTimers = () => {
   workerClearInterval(timerId)
@@ -163,7 +216,7 @@ const handleAnswer = (selectedOption) => {
     // Creator mode
   } else if (selectedOption?.isCorrect) {
     hasAnsweredCorrectly.value = true
-    playerStore.addPoints(timer.value)
+    playerStore.addPoints(timer.value * (isSpecialRound.value ? 2 : 1))
     soundStore.playSound("correct")
     pixelCanvasRef.value?.triggerCorrectAnswer()
   } else {
@@ -218,9 +271,19 @@ const updateTouchPos = (event) => {
 watch(
   () => gameStore.gameState,
   (newState) => {
-    if (newState === "revealing") {
+    if (newState !== "revealing") return
+
+    const transition = shouldShowTransitionOnRevealing()
+    if (!transition) {
       setupDrawing()
+      return
     }
+
+    hasAnswered.value = false
+    hasAnsweredCorrectly.value = false
+    clearAllLocalTimers()
+    if (transition === "final") showFinalRoundTransition.value = true
+    else showBonusRoundTransition.value = true
   },
   { immediate: true },
 )
