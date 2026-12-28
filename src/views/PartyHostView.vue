@@ -85,6 +85,7 @@
           :is-revealing="isRevealing"
           :is-status-icon="false"
           :timer-duration="Number(timerDuration)"
+          :reveal-mode="(!!bonusRoundType || isFinalRound) ? 'cellSplit' : 'pixels'"
           :pause-reveal="
             partyStore.buzzerState === 'answering' ||
             showFinalRoundTransition ||
