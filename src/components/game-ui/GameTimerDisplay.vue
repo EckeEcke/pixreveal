@@ -42,7 +42,7 @@
             >TIME UP</span
           >
           <span v-else class="timer-digits" :key="count"
-            >{{ count }}
+            >{{ displayCount }}
             <Icon
               v-if="!isSurvival &&!hideStar"
               icon="pixel:star-solid"
@@ -68,7 +68,16 @@ const props = defineProps<{
   isSuddenDeath?: boolean
   isCreatorMode?: boolean
   hideStar?: boolean
+  isBonus?: boolean
 }>()
+
+// In der Bonusrunde zeigt der Timer die doppelten Sterne.
+// Ohne Stern (Sekundenanzeige) bleibt es bei der echten Zeit.
+const displayCount = computed(() =>
+  props.isBonus && !props.isSurvival && !props.hideStar
+    ? props.count * 2
+    : props.count
+)
 
 const displayWidth = computed(() => {
   if (props.isSuddenDeath) return 100

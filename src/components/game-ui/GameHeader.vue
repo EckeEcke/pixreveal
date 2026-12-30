@@ -1,7 +1,11 @@
 <template>
   <header
+    ref="headerRef"
     class="game-header"
-    :class="!playerStore.isCreatorMode ? 'header-grid' : ''"
+    :class="{
+      'header-grid': !playerStore.isCreatorMode,
+      'is-flying': stars.length > 0,
+    }"
   >
     <div
       v-if="!playerStore.isCreatorMode && (isSurvival || maxRounds)"
@@ -24,7 +28,7 @@
       </div>
     </div>
 
-    <div class="header-section center">
+    <div ref="sourceRef" class="header-section center">
       <GameTimerDisplay
         :count="count"
         :max="max"
@@ -34,6 +38,7 @@
         :is-sudden-death="isSuddenDeath"
         :is-creator-mode="playerStore.isCreatorMode"
         :hide-star="hideStar"
+        :is-bonus="isBonus"
       />
     </div>
 
@@ -41,19 +46,29 @@
       v-if="!playerStore.isCreatorMode && totalScore !== undefined"
       class="header-section right"
     >
-      <div class="inset-pill gold-accent">
+      <div ref="pillRef" class="inset-pill gold-accent">
         <div class="pill-value">
-          <transition name="slide-up" mode="out-in">
-            <div :key="totalScore" class="score">
-              <span class="gold-text">
-                <Icon icon="pixel:star-solid" class="pill-icon" />
-              </span>
-              <span>{{ totalScore }}</span>
-            </div>
-          </transition>
+          <div class="score">
+            <span ref="targetRef" class="gold-text">
+              <Icon icon="pixel:star-solid" class="pill-icon" />
+            </span>
+            <span class="score-number" aria-hidden="true">{{ shownScore }}</span>
+            <span class="sr-only" aria-live="polite">{{ totalScore }}</span>
+          </div>
         </div>
       </div>
     </div>
+
+    <span
+      v-for="star in stars"
+      :key="star.id"
+      :data-star="star.id"
+      class="flying-star"
+      aria-hidden="true"
+    >
+      <Icon icon="pixel:star-solid" />
+    </span>
+
     <span
       v-if="!playerStore.isCreatorMode && props.isBonus"
       class="bonus-info"
@@ -65,6 +80,7 @@
 </template>
 
 <script setup lang="ts">
+import { nextTick, onBeforeUnmount, ref, watch } from "vue"
 import { Icon } from "@iconify/vue"
 import { usePlayerStore } from "@/stores/player"
 import GameTimerDisplay from "./GameTimerDisplay.vue"
@@ -84,7 +100,169 @@ const props = defineProps<{
   hideStar?: boolean
 }>()
 
+const emit = defineEmits<{
+  (e: "star-land", index: number): void
+}>()
+
 const playerStore = usePlayerStore()
+
+const MAX_STARS = 10
+const STAR_SIZE = 24
+const STAGGER_MS = 55
+const FLIGHT_MS = 600
+
+interface FlyingStar {
+  id: number
+  value: number
+}
+
+const headerRef = ref<HTMLElement | null>(null)
+const sourceRef = ref<HTMLElement | null>(null)
+const targetRef = ref<HTMLElement | null>(null)
+const pillRef = ref<HTMLElement | null>(null)
+
+const shownScore = ref(props.totalScore ?? 0)
+const stars = ref<FlyingStar[]>([])
+
+let animations: Animation[] = []
+let flightId = 0
+let starId = 0
+
+function stopFlight() {
+  flightId++
+  animations.forEach((animation) => animation.cancel())
+  animations = []
+  stars.value = []
+}
+
+function bumpPill() {
+  pillRef.value?.animate(
+    [
+      { transform: "scale(1.15)", borderColor: "#fbbf24" },
+      { transform: "scale(1)", borderColor: "rgba(255, 255, 255, 0.1)" },
+    ],
+    { duration: 180, easing: "ease-out" }
+  )
+}
+
+// Mittelpunkt eines Elements relativ zum Header, auch wenn ein Parent skaliert ist
+function getPosition(element: HTMLElement, header: HTMLElement) {
+  const headerRect = header.getBoundingClientRect()
+  const rect = element.getBoundingClientRect()
+  const scale = headerRect.width / header.offsetWidth || 1
+
+  return {
+    x: (rect.left + rect.width / 2 - headerRect.left) / scale - STAR_SIZE / 2,
+    y: (rect.top + rect.height / 2 - headerRect.top) / scale - STAR_SIZE / 2,
+  }
+}
+
+async function launchStars(from: number, to: number) {
+  const gained = to - from
+  const amount = Math.min(gained, MAX_STARS)
+  const currentFlight = flightId
+
+  // Bei mehr als 10 Punkten (Bonusrunde) trägt ein Stern mehrere Punkte
+  stars.value = Array.from({ length: amount }, (_, index) => ({
+    id: ++starId,
+    value: Math.floor(gained / amount) + (index < gained % amount ? 1 : 0),
+  }))
+
+  await nextTick()
+
+  const header = headerRef.value
+  const source = sourceRef.value
+  const target = targetRef.value
+
+  if (currentFlight !== flightId) return
+  if (!header || !source || !target) {
+    shownScore.value = to
+    stars.value = []
+    return
+  }
+
+  const start = getPosition(source, header)
+  const end = getPosition(target, header)
+  let landed = 0
+
+  stars.value.forEach((star, index) => {
+    const element = header.querySelector<HTMLElement>(
+      `[data-star="${star.id}"]`
+    )
+    if (!element) return
+
+    const spreadX = start.x + (index - (amount - 1) / 2) * 22
+    const spreadY = start.y + 50 + (index % 2) * 18
+
+    const animation = element.animate(
+      [
+        {
+          transform: `translate(${start.x}px, ${start.y}px) scale(0.4)`,
+          opacity: 1,
+        },
+        {
+          transform: `translate(${spreadX}px, ${spreadY}px) scale(1.2)`,
+          opacity: 1,
+          offset: 0.4,
+          easing: "cubic-bezier(0.6, 0, 0.9, 0.6)",
+        },
+        {
+          transform: `translate(${end.x}px, ${end.y}px) scale(0.9)`,
+          opacity: 1,
+        },
+      ],
+      {
+        duration: FLIGHT_MS,
+        delay: index * STAGGER_MS,
+        easing: "ease-out",
+        fill: "both",
+      }
+    )
+
+    animation.onfinish = () => {
+      element.style.visibility = "hidden"
+      shownScore.value += star.value
+      bumpPill()
+      emit("star-land", landed)
+      landed++
+
+      if (landed === amount) {
+        animations = []
+        stars.value = []
+      }
+    }
+
+    animations.push(animation)
+  })
+}
+
+watch(
+  () => props.totalScore,
+  (next, previous) => {
+    stopFlight()
+
+    const target = next ?? 0
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches
+
+    if (
+      previous === undefined ||
+      target <= previous ||
+      props.isSurvival ||
+      playerStore.isCreatorMode ||
+      reducedMotion
+    ) {
+      shownScore.value = target
+      return
+    }
+
+    shownScore.value = previous
+    launchStars(previous, target)
+  }
+)
+
+onBeforeUnmount(stopFlight)
 </script>
 
 <style scoped>
@@ -105,6 +283,11 @@ const playerStore = usePlayerStore()
   @media (min-width: 1024px) {
     background: none;
   }
+}
+
+/* Sterne fliegen im Bogen über das Canvas */
+.game-header.is-flying {
+  z-index: 20;
 }
 
 .header-grid {
@@ -129,6 +312,11 @@ const playerStore = usePlayerStore()
     align-items: center;
     gap: 8px;
   }
+}
+
+.score-number {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
 }
 
 .inset-pill {
@@ -173,6 +361,29 @@ const playerStore = usePlayerStore()
   filter: drop-shadow(1px 1px 1px black);
 }
 
+.flying-star {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+  line-height: 1;
+  color: #fbbf24;
+  filter: drop-shadow(1px 1px 1px black);
+  pointer-events: none;
+  opacity: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .slide-up-enter-active,
 .slide-up-leave-active {
   transition: all 0.2s ease;
@@ -198,5 +409,34 @@ const playerStore = usePlayerStore()
   text-shadow: 1px 1px 1px var(--primary);
   animation: pulse 1s infinite;
   z-index: 99;
+}
+
+/* Mobile: schmalere Pills, damit der Timer mehr Platz bekommt */
+@media (max-width: 480px) {
+  .game-header {
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .inset-pill {
+    padding: 8px 10px;
+  }
+
+  .pill-value {
+    font-size: 18px;
+    gap: 4px;
+  }
+
+  .header-section.right .score {
+    gap: 4px;
+  }
+
+  .pill-total {
+    font-size: 13px;
+  }
+
+  .pill-icon {
+    font-size: 18px;
+  }
 }
 </style>
