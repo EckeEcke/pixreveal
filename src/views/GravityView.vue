@@ -11,12 +11,14 @@
         v-else-if="showFinalRoundTransition"
         first="FINAL"
         second="ROUND"
+        text="Double points"
         @done="handleFinalRoundDone"
       />
       <GameTransition
         v-else-if="showBonusRoundTransition"
         first="BONUS"
         second="ROUND"
+        text="Cover drop · 2x points"
         @done="handleBonusRoundDone"
       />
     </transition>
