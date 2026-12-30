@@ -14,22 +14,24 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from "vue"
+import { computed, onMounted, onUnmounted, ref, shallowRef } from "vue"
 import PixelCanvas from "@/components/canvas/PixelCanvas.vue"
 import { demoDrawings } from "@/data/demoDrawings"
+import { christmasDrawings } from "@/data/christmasDrawings"
 
 const REVEAL_MS = 15000
 const HOLD_MS = 2500
-const TIMER_DURATION_S = REVEAL_MS / 1000 + 2
 const ROUND_MS = REVEAL_MS + HOLD_MS
 const TICK_MS = 250
+const DECEMBER = 11 // getMonth() zählt ab 0
 
 const mounted = ref(false)
 const reducedMotion = ref(false)
 const isHidden = ref(false)
 const round = ref(0)
+const drawings = shallowRef(demoDrawings)
 
-const current = computed(() => demoDrawings[round.value % demoDrawings.length])
+const current = computed(() => drawings.value[round.value % drawings.value.length])
 
 let elapsed = 0
 let intervalId: number | undefined
@@ -39,7 +41,12 @@ const onVisibility = () => {
 }
 
 onMounted(() => {
-  round.value = Math.floor(Math.random() * demoDrawings.length)
+  // Erst im Browser prüfen, sonst zählt beim Prerendering das Build-Datum
+  if (new Date().getMonth() === DECEMBER) {
+    drawings.value = christmasDrawings
+  }
+
+  round.value = Math.floor(Math.random() * drawings.value.length)
   reducedMotion.value = window.matchMedia("(prefers-reduced-motion: reduce)").matches
   isHidden.value = document.hidden
   document.addEventListener("visibilitychange", onVisibility)
