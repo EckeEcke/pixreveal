@@ -260,6 +260,7 @@ export const useAchievementsStore = defineStore("achievements", () => {
     hasNameEffects,
     hasAvatarEffects,
     isLoaded,
+    hasSpeedDemonCondition,
     loadAchievements,
     isUnlocked,
     unlock,
