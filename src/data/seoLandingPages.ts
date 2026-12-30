@@ -44,7 +44,7 @@ const hostAction: LandingAction = { kind: "link", label: "Host a game", to: "/pl
 const soloWay: PlayWay = {
   title: "A quick solo game",
   icon: "pixel:user-solid",
-  description: "Try Classic, Gravity, Inspect or Survival. Four different ways to uncover the picture.",
+  description: "Try Classic, Gravity, Inspect or Cell Split. Four different ways to uncover the picture.",
   action: "Explore solo modes",
   to: "/singleplayer",
 };
@@ -79,7 +79,7 @@ const freeQuestion: Question = {
 };
 const multiplayerQuestion: Question = {
   question: "Can I play alone or with friends?",
-  answer: "Both. Play Classic, Gravity, Inspect or Survival on your own. For a group, host a Party game on a shared screen with phones as controllers, or invite friends to a private online lobby.",
+  answer: "Both. Play Classic, Gravity, Inspect or Cell Split on your own. For a group, host a Party game on a shared screen with phones as controllers, or invite friends to a private online lobby.",
 };
 const phoneQuestion: Question = {
   question: "How do phones work as controllers?",
@@ -259,7 +259,7 @@ export const pictureRevealLanding: SeoLandingContent = {
     link: { label: "Choose a picture reveal mode", to: "/singleplayer" },
   },
   faqs: [
-    { question: "How does the picture reveal work?", answer: "In Classic mode, pixels appear randomly across the image until the drawing becomes recognizable. Gravity mode drops the pixels in from above. Inspect and Survival offer other ways to play with the same pixel art drawings." },
+    { question: "How does the picture reveal work?", answer: "In Classic mode, pixels appear randomly across the image until the drawing becomes recognizable. Gravity mode drops the pixels in from above. Inspect and Cell Split offer other ways to play with the same pixel art drawings." },
     { question: "How do I answer and earn points?", answer: "Choose from four possible answers before the timer runs out. In Classic, Gravity, Inspect and Online games, earlier correct answers earn more points. Party mode uses fixed points: 1 for a correct answer and -2 for a wrong answer, doubled in bonus and final rounds. Buzz in on your phone to get the chance to answer." },
     multiplayerQuestion,
     { question: "Is there a daily game?", answer: "Yes. Daily mode gives everyone the same drawings and settings for that day. You can submit your result to the daily leaderboard and compare your score with other players." },

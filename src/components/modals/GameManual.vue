@@ -115,7 +115,7 @@ const modes = [
   { name: "Classic Reveal", icon: "pixel:sparkles", color: "var(--primary)", description: "Identify the drawing as pixels appear at random. The more time remains when you answer correctly, the more stars you earn." },
   { name: "Gravity", icon: "pixelarticons:blocks", color: "var(--neon-mint)", description: "Pixels fall into place from above. Recognize the picture and choose the correct answer as early as you can to earn more points." },
   { name: "Inspect", icon: "pixel:search", color: "var(--neon-cyan)", description: "The complete drawing is hidden in darkness. Move your lens with a finger or mouse to inspect different parts of the image." },
-  { name: "Survival", icon: "pixel:hockey-mask-solid", color: "var(--neon-error)", description: "Start with 30 seconds. A correct answer adds 3 seconds; a wrong answer costs 5. Solve as many drawings as you can and beat your local highscore." },
+  { name: "Cell Split", icon: "pixelarticons:grid-2x2-2", color: "var(--neon-error)", description: "Pixels split up into smaller pixels, revealing more details of the pixel drawing." },
   { name: "Daily Challenge", icon: "pixel:star-solid", color: "var(--neon-yellow)", daily: true, description: "Play a new set of drawings every day. Everyone gets the same set, so you can compare your score on the daily leaderboard." },
 ]
 </script>

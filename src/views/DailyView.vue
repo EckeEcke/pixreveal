@@ -19,7 +19,6 @@
         :total-score="playerStore.points"
         :currentRound="gameStore.currentRoundIndex + 1"
         :max-rounds="maxRounds"
-        :is-survival="false"
       />
 
       <PixelCanvasGravity

@@ -1,7 +1,7 @@
 export type AchievementId =
   | "edit-player"
   | "play-singleplayer"
-  | "survivor"
+  | "speed-demon"
   | "perfect-round"
   | "play-daily"
   | "play-party"
@@ -31,10 +31,10 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: "👋",
   },
   {
-    id: "survivor",
-    title: "Survivor",
-    description: "Reach a Survival highscore of at least 20.",
-    icon: "💀",
+    id: "speed-demon",
+    title: "Speed Demon",
+    description: "Correctly identify a drawing within the first 2 seconds in a singleplayer game.",
+    icon: "💨",
   },
   {
     id: "perfect-round",

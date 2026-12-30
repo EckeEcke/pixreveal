@@ -86,7 +86,6 @@
               :total-score="undefined"
               :currentRound="undefined"
               :maxRounds="undefined"
-              :isSurvival="false"
             />
           </div>
         </div>

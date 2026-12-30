@@ -79,7 +79,7 @@
                   <SelectionTile
                     icon-name="pixel:user-solid"
                     btn-text="SINGLEPLAYER MODES"
-                    sub-title="More ways to reveal. Gravity, Inspect, Classic & Survival"
+                    sub-title="More ways to reveal. Gravity, Inspect, Classic & Cell Split"
                     btn-color="var(--neon-mint)"
                     :feature-badges="['4 game modes', 'Instant start']"
                     :max-players="1"

@@ -44,7 +44,7 @@
           <span v-else class="timer-digits" :key="count"
             >{{ displayCount }}
             <Icon
-              v-if="!isSurvival &&!hideStar"
+              v-if="!hideStar"
               icon="pixel:star-solid"
               class="pill-icon gold-text"
             /><template v-else>s</template></span
@@ -64,18 +64,18 @@ const props = defineProps<{
   max?: number
   isCorrect?: boolean
   isIncorrect?: boolean
-  isSurvival: boolean
   isSuddenDeath?: boolean
   isCreatorMode?: boolean
   hideStar?: boolean
   isBonus?: boolean
 }>()
 
-// In der Bonusrunde zeigt der Timer die doppelten Sterne.
+// In der Bonusrunde zeigt der Timer die doppelten Sterne, aber nie mehr
+// als max, weil addPoints die Gutschrift genau dort begrenzt.
 // Ohne Stern (Sekundenanzeige) bleibt es bei der echten Zeit.
 const displayCount = computed(() =>
-  props.isBonus && !props.isSurvival && !props.hideStar
-    ? props.count * 2
+  props.isBonus && !props.hideStar
+    ? Math.min(props.count * 2, props.max || 15)
     : props.count
 )
 

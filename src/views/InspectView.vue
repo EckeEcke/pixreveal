@@ -33,7 +33,6 @@
         :total-score="playerStore.points"
         :currentRound="gameStore.currentRoundIndex + 1"
         :max-rounds="maxRounds"
-        :is-survival="false"
       />
 
       <PixelCanvas
@@ -84,6 +83,7 @@ import { useConfigStore } from "@/stores/config"
 import { useOnlineStore } from "@/stores/online"
 import { useChannelStore } from "@/stores/channel"
 import { useSoundStore } from "@/stores/sound"
+import { useAchievementsStore } from "@/stores/achievements"
 import {
   workerClearInterval,
   workerClearTimeout,
@@ -117,6 +117,7 @@ const channelStore = useChannelStore()
 const configStore = useConfigStore()
 const gameStore = useGameStore()
 const soundStore = useSoundStore()
+const achievementsStore = useAchievementsStore()
 
 const pixelCanvasRef = ref(null)
 const resolution = ref(16)
@@ -220,6 +221,9 @@ const handleAnswer = (selectedOption) => {
     hasAnsweredCorrectly.value = true
     playerStore.addPoints(timer.value * (isSpecialRound.value ? 2 : 1))
     soundStore.playSound("correct")
+    if (timerDuration.value - timer.value < 2) {
+      achievementsStore.hasSpeedDemonCondition = true
+    }
     pixelCanvasRef.value?.triggerCorrectAnswer()
   } else {
     hasAnsweredCorrectly.value = false

@@ -81,7 +81,7 @@ export const usePlayerStore = defineStore("player", () => {
   const onlineAnswerSummaries = ref<OnlineAnswerSummary[]>([]);
 
   const gameMode = ref<
-    "classic" | "inspect" | "gravity" | "survival" | string
+    "classic" | "inspect" | "gravity" | "cell-split" | string
   >("classic");
 
   const isCreatorMode: Ref<boolean> = ref(false);

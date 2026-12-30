@@ -166,7 +166,6 @@
               :max="roundSeconds"
               :is-correct="false"
               :is-incorrect="false"
-              :is-survival="false"
             />
             <PixelCanvas
               :pixelArray="currentDrawing?.data"

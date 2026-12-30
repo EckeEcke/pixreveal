@@ -34,7 +34,6 @@
         :total-score="playerStore.points"
         :currentRound="gameStore.currentRoundIndex + 1"
         :max-rounds="maxRounds"
-        :is-survival="false"
       />
 
       <div class="canvas-effects">
@@ -80,6 +79,7 @@ import { useConfigStore } from "@/stores/config"
 import { useSoundStore } from "@/stores/sound"
 import { useOnlineStore } from "@/stores/online"
 import { useChannelStore } from "@/stores/channel"
+import { useAchievementsStore } from "@/stores/achievements"
 import GameTransition from "@/components/game-ui/GameTransition.vue"
 import { useBonusRounds } from "@/composables/useBonusRounds"
 import type { OnlineHighlight } from "@/types/player"
@@ -116,6 +116,7 @@ const channelStore = useChannelStore()
 const configStore = useConfigStore()
 const gameStore = useGameStore()
 const soundStore = useSoundStore()
+const achievementsStore = useAchievementsStore()
 
 const pixelCanvasRef = ref<{
   playShine: () => void
@@ -249,6 +250,10 @@ const handleAnswer = (selectedAnswer: any) => {
   if (selectedAnswer?.isCorrect) {
     hasAnsweredCorrectly.value = true
     pixelCanvasRef.value?.triggerCorrectAnswer()
+
+    if (timerDuration.value - timer.value < 2) {
+      achievementsStore.hasSpeedDemonCondition = true
+    }
 
     const multiplier = isFinalRound.value || !!bonusRoundType.value ? 2 : 1
     playerStore.addPoints(timer.value * multiplier)

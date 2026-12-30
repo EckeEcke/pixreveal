@@ -14,7 +14,6 @@ function setup(ready = async () => true) {
     '@/stores/player':{usePlayerStore:()=>player},
     '@/stores/config':{useConfigStore:()=>config},
     '@/stores/game':{useGameStore:()=>game},
-    '@/stores/survival':{useSurvivalStore:()=>({reset:()=>calls.push(['survival-reset'])})},
     '@/utils/random':{getRandomUserName:()=> 'Random'}
   };
   const code=ts.transpileModule(fs.readFileSync('src/composables/useSingleplayerStart.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
@@ -24,13 +23,13 @@ function setup(ready = async () => true) {
 }
 
 test('each normal mode resets old state and navigates with its own preparation',async()=>{
- for(const mode of ['classic','gravity','inspect','survival']) {
+ for(const mode of ['classic','gravity','inspect','cell-split']) {
   const h=setup(); assert.equal(await h.startSingleplayer(mode),true);
   assert.equal(h.player.gameMode,mode); assert.equal(h.player.points,0); assert.deepEqual(h.player.answerHistory,[]);
   assert.equal(h.game.currentRoundIndex,0); assert.equal(h.game.gameState,'starting');
   assert.deepEqual(h.calls.at(-1),['route','/'+mode]);
-  assert.equal(h.calls.filter(x=>x[0]==='prepare').length,mode==='survival'?0:1);
-  if(mode!=='survival') assert.deepEqual(h.game.rounds,['new']);
+  assert.equal(h.calls.filter(x=>x[0]==='prepare').length,1);
+  assert.deepEqual(h.game.rounds,['new']);
   assert.equal(h.config.revealTime,15); assert.equal(h.config.maxRounds,10); assert.equal(h.config.includeUgc,true);
   assert.equal(h.isStarting.value,false);
  }
@@ -54,11 +53,11 @@ test('daily mode cannot enter normal singleplayer preparation',async()=>{
 
 test('mode selection connects all four tile handlers to the shared starter',async()=>{
  const view=fs.readFileSync('src/views/SinglePlayerView.vue','utf8');
- const script=view.match(/<script setup>([\s\S]*?)<\/script>/)[1].replace(/^import .*;\r?$/gm,'');
+ const script=view.match(/<script setup>([\s\S]*?)<\/script>/)[1].replace(/^import .*\r?$/gm,'');
  const calls=[];
- const actions=new Function('computed','ref','useConfigStore','useSurvivalStore','useSingleplayerStart',script+';return [startClassic,startGravity,startInspect,startSurvival];')(
-  require('vue').computed,require('vue').ref,()=>({activePreset:'general'}),()=>({highscore:10}),()=>({isStarting:require('vue').ref(false),startSingleplayer:async mode=>{calls.push(mode);return true;}})
+ const actions=new Function('computed','ref','useConfigStore','useSoundStore','useSingleplayerStart',script+';return [startClassic,startGravity,startInspect,startCellSplit];')(
+  require('vue').computed,require('vue').ref,()=>({activePreset:'general'}),()=>({playSound(){}}),()=>({isStarting:require('vue').ref(false),startSingleplayer:async mode=>{calls.push(mode);return true;}})
  );
  for(const action of actions) await action();
- assert.deepEqual(calls,['classic','gravity','inspect','survival']);
+ assert.deepEqual(calls,['classic','gravity','inspect','cell-split']);
 });

@@ -63,6 +63,19 @@
         <div class="content-wrapper">
           <div class="mode-section">
             <div class="mode-buttons">
+            <SelectionTile
+                size="lg"
+                icon-name="pixelarticons:grid-2x2-2"
+                :btn-function="startCellSplit"
+                :loading="isStarting && startingMode === 'cell-split'"
+                :disabled="isStarting"
+                :aria-busy="isStarting && startingMode === 'cell-split'"
+                btn-text="CELL SPLIT"
+                sub-title="Blocks split until the picture appears"
+                btn-color="var(--neon-yellow)"
+                :max-players="1"
+                :feature-badges="['Blocky to sharp']"
+              />
               <SelectionTile
                 size="lg"
                 icon-name="pixelarticons:blocks"
@@ -88,21 +101,6 @@
                 btn-color="var(--neon-cyan)"
                 :max-players="1"
                 :feature-badges="['Control the Lens', 'Touch or Mouse']"
-              />
-              <SelectionTile
-                size="lg"
-                icon-name="pixel:hockey-mask-solid"
-                :btn-function="startSurvival"
-                :loading="isStarting && startingMode === 'survival'"
-                :disabled="isStarting"
-                :aria-busy="isStarting && startingMode === 'survival'"
-                btn-text="SURVIVAL"
-                sub-title="Answer correctly to gain more time"
-                btn-color="var(--neon-error)"
-                :max-players="1"
-                :high-score="survivalStore.highscore"
-                :highscore-possible="true"
-                :feature-badges="['Local Highscore']"
               />
               <SelectionTile
                 size="lg"
@@ -139,8 +137,8 @@
                 Watch pixels appear in <strong>Classic Reveal</strong>, recognize
                 falling blocks in <strong>Gravity</strong>, or search the dark canvas
                 with a movable lens in <strong>Inspect</strong>. In
-                <strong>Survival</strong>, correct answers add time as you try to beat
-                your personal best. Choose a drawing mix with everyday objects,
+                <strong>Cell Split</strong>, name the picture while big color blocks
+                divide into finer detail. Choose a drawing mix with everyday objects,
                 animals and food, or test your knowledge of movies, anime and gaming.
               </p>
             </div>
@@ -163,13 +161,11 @@ import GameManual from "@/components/modals/GameManual.vue"
 import GameSetupModal from "@/components/modals/GameSetupModal.vue"
 import HeaderApp from "@/components/page-layout/HeaderApp.vue"
 import LoadingAnimation from "@/components/page-layout/LoadingAnimation.vue"
-import { useSurvivalStore } from "@/stores/survival"
 import { useSingleplayerStart } from "@/composables/useSingleplayerStart"
 import { Icon } from "@iconify/vue"
 
 const configStore = useConfigStore()
 const soundStore = useSoundStore()
-const survivalStore = useSurvivalStore()
 const { startSingleplayer, isStarting } = useSingleplayerStart()
 const startingMode = ref("")
 const startError = ref("")
@@ -239,7 +235,7 @@ const startMode = async (mode) => {
 const startClassic = () => startMode("classic")
 const startGravity = () => startMode("gravity")
 const startInspect = () => startMode("inspect")
-const startSurvival = () => startMode("survival")
+const startCellSplit = () => startMode("cell-split")
 </script>
 
 <style scoped>

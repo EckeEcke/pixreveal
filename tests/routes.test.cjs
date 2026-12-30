@@ -44,7 +44,7 @@ test('old friend-duel links resolve to the regular not-found page', () => {
 test('singleplayer, multiplayer and daily routes remain available', () => {
   const router = routes();
   for (const path of [
-    '/', '/singleplayer', '/classic', '/gravity', '/inspect', '/survival', '/gameover',
+    '/', '/singleplayer', '/classic', '/gravity', '/inspect', '/cell-split', '/gameover',
     '/play-party', '/play-online', '/online', '/party-host', '/party-player',
     '/daily', '/rankings-daily', '/gameover-daily', '/hall-of-fame',
     '/free-kahoot-alternative',

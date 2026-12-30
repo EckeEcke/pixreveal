@@ -24,7 +24,7 @@ PixReveal provides 5 different singleplayer game modes:
 - Classic: pixels plopping up
 - Gravity: pixels dropping down Tetris style
 - Inspect: use a lens to inspect the dark canvas
-- Survival: highscore challenge, how many drawings can you guess before time runs out
+- Cell Split: pixels splitting up, revealing more and more details
 
 ## Daily challenge
 - new set of drawings every day

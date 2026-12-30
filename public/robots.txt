@@ -19,7 +19,7 @@ Allow: /partners
 Disallow: /classic
 Disallow: /online
 Disallow: /gameover
-Disallow: /survival
+Disallow: /cell-split
 Disallow: /inspect
 Disallow: /lobby
 Disallow: /party-lobby

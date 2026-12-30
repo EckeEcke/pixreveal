@@ -87,7 +87,7 @@ const MUSIC_ROUTES = new Set([
   "gravity",
   "party-host",
   "online",
-  "survival",
+  "cell-split",
   "daily",
 ])
 

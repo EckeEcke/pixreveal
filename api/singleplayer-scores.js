@@ -1,6 +1,6 @@
 import { createClient } from "redis";
 
-const ALLOWED_MODES = ["classic", "inspect", "gravity"];
+const ALLOWED_MODES = ["classic", "inspect", "gravity", "cell-split"];
 
 let client = null;
 

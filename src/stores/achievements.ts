@@ -75,6 +75,8 @@ export const useAchievementsStore = defineStore("achievements", () => {
   const retiredUnlockCount = ref(0);
   const isLoaded = ref(false);
 
+  const hasSpeedDemonCondition = ref(false)
+
   const unlockedCount = computed(
     () => Object.keys(unlockedAtById.value).length,
   );

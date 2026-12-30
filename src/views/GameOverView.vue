@@ -16,20 +16,8 @@
             <h1 class="logo">GAME <span>OVER</span></h1>
             <GameOverStar
               class="game-over-star"
-              :points="
-                playerStore.gameMode === 'survival'
-                  ? survivalStore.solvedCount
-                  : playerStore.points
-              "
+              :points="playerStore.points"
               @done="starDone = true"
-            />
-            <GameOverCrown
-              v-if="
-                playerStore.gameMode === 'survival' &&
-                !survivalStore.newHighscore
-              "
-              class="game-over-crown"
-              :highscore="survivalStore.highscore"
             />
             <div v-if="showSingleplayerRank">
               <SingleplayerRanks :percentile="percentile" :active="starDone" />
@@ -40,18 +28,6 @@
               :percentile="percentile"
               :active="starDone"
             />
-
-            <div
-              v-if="
-                playerStore.gameMode === 'survival' &&
-                survivalStore.newHighscore
-              "
-              class="rank-prophet highscore-message"
-            >
-              <Icon icon="pixel:sparkles" />
-              NEW HIGHSCORE!
-              <Icon icon="pixel:sparkles" />
-            </div>
 
             <div class="gameover-actions">
               <ButtonPrimary
@@ -86,9 +62,7 @@ import { usePlayerStore } from "@/stores/player";
 import { useSoundStore } from "@/stores/sound";
 import { useGameStore } from "@/stores/game";
 import { Icon } from "@iconify/vue";
-import { useSurvivalStore } from "@/stores/survival";
 import { useConfigStore } from "@/stores/config";
-import GameOverCrown from "@/components/game-ui/GameOverCrown.vue";
 import GameTransition from "@/components/game-ui/GameTransition.vue";
 import SingleplayerRanks from "@/components/game-ui/SingleplayerRanks.vue";
 import GameOverPercentile from "@/components/game-ui/GameOverPercentile.vue";
@@ -96,12 +70,10 @@ import { getRankData } from "@/utils/ranks";
 import ButtonPrimary from "@/components/page-ui/ButtonPrimary.vue";
 import GameOverStar from "@/components/game-ui/GameOverStar.vue";
 import ButtonSecondary from "@/components/page-ui/ButtonSecondary.vue";
-import { useConfetti } from "@/composables/useConfetti";
 import { useSingleplayerStart } from "@/composables/useSingleplayerStart";
 import { useAchievementsStore } from "@/stores/achievements";
 
 const playerStore = usePlayerStore();
-const survivalStore = useSurvivalStore();
 const configStore = useConfigStore();
 const gameStore = useGameStore();
 const soundStore = useSoundStore();
@@ -112,8 +84,6 @@ const showIntro = ref(true);
 const wrapperRef = ref(null);
 
 const starDone = ref(false);
-
-const { fireConfetti } = useConfetti();
 
 const resizeGame = () => {
   if (!wrapperRef.value) return;
@@ -133,14 +103,11 @@ onMounted(() => {
   resizeGame();
   window.addEventListener("resize", resizeGame);
   submitSingleplayerScore();
-  const allSingleplayerModes = ["classic", "inspect", "gravity", "survival"];
+  const allSingleplayerModes = ["classic", "inspect", "gravity", "cell-split"];
   if (allSingleplayerModes.includes(playerStore.gameMode)) {
     void achievementsStore.unlock("play-singleplayer");
   }
-  if (playerStore.gameMode === "survival" && survivalStore.highscore >= 20) {
-    void achievementsStore.unlock("survivor");
-  }
-  const singleplayerModes = ["classic", "inspect", "gravity"];
+  const singleplayerModes = ["classic", "inspect", "gravity", "cell-split"];
   const answerHistory = playerStore.answerHistory;
   if (
     singleplayerModes.includes(playerStore.gameMode) &&
@@ -150,33 +117,36 @@ onMounted(() => {
   ) {
     void achievementsStore.unlock("perfect-round");
   }
-  if (playerStore.gameMode === "survival" && survivalStore.newHighscore) {
-    fireConfetti();
+
+  if (achievementsStore.hasSpeedDemonCondition) {
+    void achievementsStore.unlock("speed-demon")
+    achievementsStore.hasSpeedDemonCondition = false
   }
-});
+})
 
 onUnmounted(() => {
   window.removeEventListener("resize", resizeGame);
-});
+})
 
 const showSingleplayerRank = computed(() => {
   return (
     playerStore.gameMode === "classic" ||
     playerStore.gameMode === "inspect" ||
-    playerStore.gameMode === "gravity"
-  );
-});
+    playerStore.gameMode === "gravity" ||
+    playerStore.gameMode === "cell-split"
+  )
+})
 
 const handleIntroDone = () => {
   showIntro.value = false;
   soundStore.playSound("complete");
-};
+}
 
 const getRankDataForShare = (score) =>
   getRankData(score, {
     maxRounds: gameStore.rounds.length,
     revealTime: configStore.revealTime,
-  });
+  })
 
 const percentile = computed(() => {
   const maxScore =
@@ -187,10 +157,7 @@ const percentile = computed(() => {
   return gameStore.getPercentile(normalizedScore);
 });
 
-const getShareMessage = (score, mode) => {
-  if (mode === "survival")
-    return `I scored ${survivalStore.solvedCount} in Survival mode on PIX REVEAL! Think you can beat my highscore?`;
-
+const getShareMessage = () => {
   if (percentile.value !== null) {
     return `I am in the top ${percentile.value}% of PixReveal players! 🏆 Think you can beat that?`;
   }
@@ -201,7 +168,6 @@ const getShareMessage = (score, mode) => {
 const playAgainSingleplayer = () => startSingleplayer(playerStore.gameMode);
 
 const goBack = () => {
-  survivalStore.reset();
   gameStore.reset();
   router.push("/");
 };
@@ -336,11 +302,6 @@ main {
     animation: shine 4s infinite;
     pointer-events: none;
   }
-}
-
-.rank-prophet.highscore-message {
-  margin: 16px 0 32px;
-  animation: pulse 2s infinite ease-in-out;
 }
 
 .rank-text {

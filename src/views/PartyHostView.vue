@@ -70,7 +70,6 @@
         :total-score="undefined"
         :current-round="gameStore.currentRoundIndex + 1"
         :max-rounds="Number(configStore.maxRounds)"
-        :is-survival="false"
         :is-sudden-death="partyStore.isSuddenDeath"
         :hide-star="true"
       />

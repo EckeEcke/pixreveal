@@ -8,22 +8,17 @@
     }"
   >
     <div
-      v-if="!playerStore.isCreatorMode && (isSurvival || maxRounds)"
+      v-if="!playerStore.isCreatorMode && maxRounds"
       class="header-section left"
     >
       <div class="inset-pill blue-accent">
         <div class="pill-value">
           <transition name="slide-up" mode="out-in">
-            <span :key="isSurvival ? highscore : currentRound">
-              <Icon
-                v-if="isSurvival"
-                icon="pixel:crown-solid"
-                class="pill-icon blue"
-              />
-              {{ isSurvival ? highscore : currentRound }}
+            <span :key="currentRound">
+              {{ currentRound }}
             </span>
           </transition>
-          <span v-if="!isSurvival" class="pill-total">/{{ maxRounds }}</span>
+          <span class="pill-total">/{{ maxRounds }}</span>
         </div>
       </div>
     </div>
@@ -34,7 +29,6 @@
         :max="max"
         :is-correct="isCorrect"
         :is-incorrect="isIncorrect"
-        :is-survival="isSurvival"
         :is-sudden-death="isSuddenDeath"
         :is-creator-mode="playerStore.isCreatorMode"
         :hide-star="hideStar"
@@ -94,7 +88,6 @@ const props = defineProps<{
   highscore?: number
   currentRound?: number
   maxRounds?: number
-  isSurvival: boolean
   isBonus?: boolean
   isSuddenDeath?: boolean
   hideStar?: boolean
@@ -249,7 +242,6 @@ watch(
     if (
       previous === undefined ||
       target <= previous ||
-      props.isSurvival ||
       playerStore.isCreatorMode ||
       reducedMotion
     ) {

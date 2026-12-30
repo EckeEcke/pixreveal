@@ -14,6 +14,26 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    "id": "2026-12-30-new-cell-split-mode",
+    "date": "2026-12-30",
+    "title": "New singleplayer mode: Cell Split!",
+    "content": [
+      {
+        "text": "Say hello to Cell Split! Every drawing starts as a few big color blocks, which keep splitting into smaller and smaller cells until the picture becomes sharp. Trust the colors and answer early to score more stars. "
+      },
+      {
+        "text": "To make room for the new mode, Survival had to go. As a solo developer, I would rather focus on fewer modes and make them really good. "
+      },
+      {
+        "text": "Try Cell Split",
+        "to": "/singleplayer"
+      },
+      {
+        "text": " and let me know how you like it!"
+      }
+    ]
+  },
+  {
     "id": "2026-12-11-100-user-generated-drawings",
     "date": "2026-12-11",
     "title": "100+ user drawings and a big thank you!",

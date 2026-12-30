@@ -33,7 +33,6 @@
         :total-score="playerStore.points"
         :currentRound="gameStore.currentRoundIndex + 1"
         :max-rounds="gameStore.rounds.length"
-        :is-survival="false"
       />
 
       <div class="canvas-effects">
@@ -75,6 +74,7 @@ import { useGameStore } from "@/stores/game";
 import { usePlayerStore } from "@/stores/player";
 import { useSoundStore } from "@/stores/sound";
 import { useChannelStore } from "@/stores/channel";
+import { useAchievementsStore } from "@/stores/achievements";
 import CountdownTransition from "@/components/page-layout/CountdownTransition.vue";
 import { useOnlineStore } from "@/stores/online";
 import AnswerButtons from "@/components/game-ui/AnswerButtons.vue";
@@ -117,6 +117,7 @@ const channelStore = useChannelStore();
 const configStore = useConfigStore();
 const gameStore = useGameStore();
 const soundStore = useSoundStore();
+const achievementsStore = useAchievementsStore();
 
 const pixelCanvasRef = ref<{
   playShine: () => void;
@@ -255,6 +256,10 @@ const handleAnswer = (selectedOption: any) => {
   if (selectedOption?.isCorrect) {
     hasAnsweredCorrectly.value = true;
     pixelCanvasRef.value?.triggerCorrectAnswer();
+
+    if (timerDuration.value - timer.value < 2) {
+      achievementsStore.hasSpeedDemonCondition = true
+    }
 
     const multiplier = isFinalRound.value || !!bonusRoundType.value ? 2 : 1;
     playerStore.addPoints(timer.value * multiplier);

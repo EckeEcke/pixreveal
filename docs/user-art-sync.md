@@ -21,7 +21,7 @@ Names, categories, palette indices, and 16x16 pixel matrices are checked before 
 
 ## Game settings
 
-The shared settings panel offers Original only / Include user art. Enabling art waits for the collection and reports failures. Singleplayer and multiplayer host entry points wait before preparing rounds. Survival uses the same opt-in collection. Prepared rounds are independent of subsequent snapshot updates. Daily challenges retain their existing curated built-in collection.
+The shared settings panel offers Original only / Include user art. Enabling art waits for the collection and reports failures. Singleplayer and multiplayer host entry points wait before preparing rounds. Prepared rounds are independent of subsequent snapshot updates. Daily challenges retain their existing curated built-in collection.
 
 ## Local verification
 

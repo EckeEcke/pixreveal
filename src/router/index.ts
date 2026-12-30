@@ -64,7 +64,7 @@ const router = createRouter({
         title:
           "Free Singleplayer Pixel Image Guessing Game | PixReveal",
         description:
-          "Play free browser pixel art guessing games: Classic, Gravity, Inspect & Survival. Test your visual recognition and beat your best score!",
+          "Play free browser pixel art guessing games: Classic, Gravity, Inspect & Cell Split. Test your visual recognition and beat your best score!",
         canonical: "https://www.pixreveal.com/singleplayer",
       },
     },
@@ -105,11 +105,13 @@ const router = createRouter({
       meta: { robots: "noindex" },
     },
     {
-      path: "/survival",
-      name: "survival",
-      component: () => import("@/views/SurvivalView.vue"),
+      path: "/cell-split",
+      name: "cell-split",
+      component: () => import("@/views/CellSplitView.vue"),
       meta: { robots: "noindex" },
     },
+    // Survival wurde durch Cell Split ersetzt
+    { path: "/survival", redirect: "/singleplayer" },
     {
       path: "/inspect",
       name: "inspect",
@@ -379,7 +381,7 @@ router.beforeEach((to, from) => {
   const validPathsForGameOver = [
     "/classic",
     "/online",
-    "/survival",
+    "/cell-split",
     "/inspect",
     "/gravity",
     "/party-host",
@@ -388,6 +390,7 @@ router.beforeEach((to, from) => {
 
   const needRounds = [
     "/classic",
+    "/cell-split",
     "/online",
     "/inspect",
     "/gravity",
@@ -441,7 +444,7 @@ router.beforeEach((to, from) => {
   ) {
     const isSingleplayerReplayNavigation =
       from.path === "/gameover" &&
-      ["/classic", "/gravity", "/inspect", "/survival"].includes(to.path) &&
+      ["/classic", "/gravity", "/inspect", "/cell-split"].includes(to.path) &&
       gameStore.gameState === "starting" &&
       !gameStore.isGameOver &&
       gameStore.currentRoundIndex === 0;
