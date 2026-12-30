@@ -75,7 +75,6 @@ import { useSoundStore } from "@/stores/sound";
 import { useChannelStore } from "@/stores/channel";
 import CountdownTransition from "@/components/page-layout/CountdownTransition.vue";
 import { useOnlineStore } from "@/stores/online";
-import { statusIcons } from "@/data/statusIcons";
 import AnswerButtons from "@/components/game-ui/AnswerButtons.vue";
 import { useConfigStore } from "@/stores/config";
 import GameHeader from "@/components/game-ui/GameHeader.vue";
@@ -251,9 +250,7 @@ const handleAnswer = (selectedOption: any) => {
     playerStore.recordHighlight(highlight);
   }
 
-  if (playerStore.isCreatorMode) {
-    pixelData.value = statusIcons.question;
-  } else if (selectedOption?.isCorrect) {
+  if (selectedOption?.isCorrect) {
     hasAnsweredCorrectly.value = true;
     pixelCanvasRef.value?.triggerCorrectAnswer();
 
