@@ -78,7 +78,12 @@ export interface UseSubscriptionLifecycleOptions {
   onResubscribed?(): void
   onPartyLobbySyncRequired?(): void
   onPartySyncRequired?(): void
+  isActiveChannel(): boolean
 }
+
+// So lange wird bei einem neuen Join auf den Host gewartet
+const JOIN_HOST_TIMEOUT_MS = 4000
+const JOIN_HOST_POLL_MS = 250
 
 const ENTRY_AND_JOIN_ROUTES = [
   "/",
@@ -169,7 +174,38 @@ export function useSubscriptionLifecycle({
   onResubscribed,
   onPartyLobbySyncRequired,
   onPartySyncRequired,
+  isActiveChannel,
 }: UseSubscriptionLifecycleOptions): void {
+  let waitingForHost = false
+
+  // Ein Presence-Channel lässt sich auch für erfundene Room-IDs abonnieren.
+  // Erst ein anwesender Host zeigt, dass es den Raum wirklich gibt.
+  const waitForHost = (onFound: () => void) => {
+    waitingForHost = true
+    const deadline = Date.now() + JOIN_HOST_TIMEOUT_MS
+
+    const check = () => {
+      // Session wurde inzwischen zurückgesetzt oder ersetzt
+      if (!isActiveChannel()) return
+
+      if (playerMgmt.playersOnline.value.some((p) => p.isHost)) {
+        waitingForHost = false
+        onFound()
+        return
+      }
+
+      if (Date.now() >= deadline) {
+        toast.error("Room not found. Please check the code.", { icon: "🚫" })
+        reset()
+        return
+      }
+
+      window.setTimeout(check, JOIN_HOST_POLL_MS)
+    }
+
+    window.setTimeout(check, JOIN_HOST_POLL_MS)
+  }
+
   channel.bind("realtime:subscription_succeeded", (members: any) => {
     if (subscribeTimeoutId.value) {
       window.clearTimeout(subscribeTimeoutId.value)
@@ -186,6 +222,23 @@ export function useSubscriptionLifecycle({
     }
 
     const hostPresent = hasHostInHash(hash)
+    const totalMembers = Object.keys(hash).length
+
+    // Neuer Join von der Startseite oder Join-Seite, kein Reconnect
+    const isNewJoin =
+      !isHost.value &&
+      !onlineGameRunning.value &&
+      !sessionPersistence.readSession()?.wasInGame &&
+      ENTRY_AND_JOIN_ROUTES.includes(router.currentRoute.value.path)
+
+    if (isNewJoin && !hostPresent) {
+      playerMgmt.playersOnline.value = syncPlayersFromHash(hash, configStore)
+      if (!waitingForHost) {
+        waitForHost(() => completeJoin(true, totalMembers + 1))
+      }
+      return
+    }
+
     if (!isHost.value && !hostPresent) {
       if (!loading.isReconnecting) loading.setReconnecting()
 
@@ -209,7 +262,10 @@ export function useSubscriptionLifecycle({
     }
 
     playerMgmt.playersOnline.value = syncPlayersFromHash(hash, configStore)
+    completeJoin(hostPresent, totalMembers)
+  })
 
+  function completeJoin(hostPresent: boolean, totalMembers: number) {
     if (isHost.value && onlineGameRunning.value) {
       playerMgmt.rehydrateAllowedIds()
     } else {
@@ -247,8 +303,6 @@ export function useSubscriptionLifecycle({
       }
     }
 
-    const totalMembers = Object.keys(hash).length
-
     if (mode.value === "party" && onlineGameRunning.value) {
       channel.trigger("client-party-state-request", {
         requestedBy: playerId.value,
@@ -266,7 +320,7 @@ export function useSubscriptionLifecycle({
       if (!needsPartySync) loading.clear()
       router.push(mode.value === "party" ? "/party-lobby" : "/lobby")
     }
-  })
+  }
 
   channel.bind("realtime:subscription_error", (err: any) => {
     if (subscribeTimeoutId.value) {

@@ -38,7 +38,6 @@ const emit = defineEmits(["play"])
   width: 100%;
 }
 
-/* Mobile: Demo neben der Überschrift, darunter Button und Code */
 .hero {
   position: relative;
   overflow: hidden;
@@ -120,13 +119,13 @@ const emit = defineEmits(["play"])
   border: 1px solid rgba(255, 255, 255, 0.09);
 }
 
-/* Button und Rundeninfo liegen mobil direkt im Grid */
 .cta {
   display: contents;
 }
 
 .play-btn {
   grid-area: btn;
+  justify-self: stretch;
   width: 100%;
   height: 48px;
   margin: 14px 0 0;
@@ -142,7 +141,36 @@ const emit = defineEmits(["play"])
   text-align: center;
 }
 
-/* Tablet und Desktop: Demo links, Join-Code als Leiste unten */
+@container hero (min-width: 485px) {
+  .hero {
+    grid-template-areas:
+      "demo head"
+      "demo cta"
+      "code code";
+    row-gap: 12px;
+  }
+
+  .cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    grid-area: cta;
+    align-self: start;
+  }
+
+  .meta {
+    margin-top: 0;
+  }
+
+  .play-btn {
+    justify-self: start;
+    width: auto;
+    min-width: 200px;
+    margin: 0;
+  }
+}
+
 @container hero (min-width: 680px) {
   .hero {
     grid-template-columns: auto minmax(0, 1fr);
@@ -161,9 +189,17 @@ const emit = defineEmits(["play"])
   }
 
   .cta {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
     grid-area: cta;
     align-self: start;
+  }
+
+  .meta {
+    margin-top: 0;
+    font-size: 14px;
   }
 
   .title {
@@ -176,18 +212,13 @@ const emit = defineEmits(["play"])
     font-size: 16px;
   }
 
-  .meta {
-    align-self: auto;
-    margin-top: 10px;
-    font-size: 14px;
-  }
-
   .demo {
     --demo-size: 234px;
     padding: 12px;
   }
 
   .play-btn {
+    justify-self: start;
     width: 240px;
     height: 52px;
     margin: 0;
@@ -210,8 +241,9 @@ const emit = defineEmits(["play"])
 
   .cta {
     display: flex;
-    align-items: center;
-    gap: 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
 
   .title {

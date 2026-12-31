@@ -5,7 +5,7 @@
         {{ error || "Got a room code?" }}
       </p>
 
-      <div class="entry">
+      <div ref="entryRef" class="entry" :class="{ 'is-party-egg': isPartyEasterEgg }">
         <RoomIdInput
           v-model="code"
           :length="ROOM_ID_LENGTH"
@@ -27,32 +27,74 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from "vue"
+import { computed, onBeforeUnmount, ref, watch } from "vue"
 import { useRouter } from "vue-router"
+import confetti from "canvas-confetti"
+import { useSoundStore } from "@/stores/sound"
 import { ROOM_ID_LENGTH, parseModeFromRoomId } from "@/utils/crypto"
 import RoomIdInput from "@/components/page-ui/RoomIdInput.vue"
 import ButtonSecondary from "@/components/page-ui/ButtonSecondary.vue"
 
 const router = useRouter()
+const soundStore = useSoundStore()
 
 const code = ref("")
 const error = ref("")
+const entryRef = ref(null)
 
 const JOIN_PATHS = {
   party: "/play-party/join",
   online: "/play-online/join",
 }
 
+const normalizedCode = computed(() => code.value.toUpperCase().trim())
 const canSubmit = computed(() => code.value.length === ROOM_ID_LENGTH)
+const isPartyEasterEgg = computed(() => normalizedCode.value === "PARTY")
+
+const triggerPartyConfetti = () => {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+
+  const rect = entryRef.value?.getBoundingClientRect()
+  const origin = rect
+    ? {
+        x: (rect.left + rect.width / 2) / window.innerWidth,
+        y: (rect.top + rect.height / 2) / window.innerHeight,
+      }
+    : { x: 0.5, y: 0.5 }
+
+  confetti({
+    particleCount: 36,
+    spread: 65,
+    startVelocity: 26,
+    scalar: 0.85,
+    ticks: 110,
+    colors: ["#ff2a85", "#00f5d4", "#fee440", "#ffffff"],
+    origin,
+    disableForReducedMotion: true,
+  })
+}
 
 watch(code, () => {
   error.value = ""
 })
 
+watch(isPartyEasterEgg, (active) => {
+  if (!active) return
+  soundStore.playSound("click")
+  triggerPartyConfetti()
+})
+
 const submit = () => {
   if (!canSubmit.value) return
 
-  const id = code.value.toUpperCase().trim()
+  // "PARTY" ist kein Raum, sondern nur das Easter Egg
+  if (isPartyEasterEgg.value) {
+    soundStore.playSound("click")
+    triggerPartyConfetti()
+    return
+  }
+
+  const id = normalizedCode.value
   const mode = parseModeFromRoomId(id)
 
   if (!mode) {
@@ -62,6 +104,10 @@ const submit = () => {
 
   router.push({ path: JOIN_PATHS[mode], query: { id } })
 }
+
+onBeforeUnmount(() => {
+  confetti.reset()
+})
 </script>
 
 <style scoped>
@@ -90,9 +136,9 @@ const submit = () => {
   color: #ff6b8b;
 }
 
-/* immer eine Zeile: Eingabefelder + Join, bündig mit dem Play-Button */
 .entry {
   display: flex;
+  justify-content: center;
   align-items: center;
   gap: 8px;
   width: 100%;
@@ -101,12 +147,12 @@ const submit = () => {
 }
 
 .entry > :first-child {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
 .entry :deep(.boxes) {
-  grid-template-columns: repeat(var(--len), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--len), minmax(0, 44px));
   gap: 6px;
 }
 
@@ -116,7 +162,6 @@ const submit = () => {
   font-size: 20px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 8px;
   color: #fff;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
@@ -125,6 +170,27 @@ const submit = () => {
   outline: none;
   background: rgba(255, 255, 255, 0.07);
   border-color: color-mix(in srgb, var(--primary) 75%, #fff);
+}
+
+.entry.is-party-egg :deep(.box) {
+  border-color: #ff2a85;
+  box-shadow: 0 0 0 2px rgba(255, 42, 133, 0.35), 0 0 18px rgba(0, 245, 212, 0.25);
+  animation: party-pop 0.35s ease;
+}
+
+@keyframes party-pop {
+  0% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-4px) rotate(-1.5deg);
+  }
+  70% {
+    transform: translateY(1px) rotate(1.5deg);
+  }
+  100% {
+    transform: translateY(0) rotate(0);
+  }
 }
 
 .join-btn {
@@ -136,7 +202,6 @@ const submit = () => {
   font-size: 14px;
 }
 
-/* Leiste auf Tablet und Desktop: Label und Eingabe nebeneinander */
 @container code-panel (min-width: 600px) {
   .panel-inner {
     flex-direction: row;
@@ -156,10 +221,6 @@ const submit = () => {
 
   .entry > :first-child {
     flex: 0 0 244px;
-  }
-
-  .entry :deep(.boxes) {
-    grid-template-columns: repeat(var(--len), minmax(0, 44px));
   }
 }
 </style>

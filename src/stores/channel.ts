@@ -298,6 +298,7 @@ export const useChannelStore = defineStore("channel", () => {
       setGameRunning,
       onPartyLobbySyncRequired: requestPartyLobbyBotSync,
       onPartySyncRequired: requestPartySync,
+      isActiveChannel: () => activeChannel.value === channel,
       onResubscribed: () => {
         if (isHost.value && mode.value === "party" && onlineGameRunning.value) {
           workerSetTimeout(() => {

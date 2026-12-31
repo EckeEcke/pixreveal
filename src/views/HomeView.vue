@@ -15,7 +15,11 @@
 
             <!-- Reihe 1: Online | Party -->
             <div class="mp">
-              <router-link to="/play-online" data-sfx="click" class="tile-link o3">
+              <router-link
+                to="/play-online"
+                data-sfx="click"
+                class="tile-link o3"
+              >
                 <SelectionTile
                   size="lg"
                   icon-name="pixel:globe-solid"
@@ -27,12 +31,16 @@
                 />
               </router-link>
 
-              <router-link to="/play-party" data-sfx="click" class="tile-link o4">
+              <router-link
+                to="/play-party"
+                data-sfx="click"
+                class="tile-link o4"
+              >
                 <SelectionTile
                   size="lg"
                   icon-name="pixel:users-solid"
                   btn-text="PARTY MULTIPLAYER"
-                  sub-title="Jackbox style party game for your group"
+                  sub-title="Local party game for your group"
                   btn-color="var(--neon-yellow)"
                   :max-players="10"
                   :feature-badges="['No app', 'Phone as controller']"
@@ -40,7 +48,7 @@
               </router-link>
             </div>
 
-            <!-- Reihe 2: Trailer | Daily + Singleplayer modes -->
+            <!-- Reihe 2: Trailer | Daily + Singleplayer -->
             <div class="row2">
               <YoutubeEmbed
                 class="o7"
@@ -64,7 +72,7 @@
                   :sub-title="
                     dailyStore.hasPlayedToday
                       ? 'Check today\'s leaderboard'
-                      : 'Compete for the top position on the global leaderboard'
+                      : 'New set and leaderboard daily'
                   "
                   btn-color="var(--neon-orange)"
                   :loading="isDailyPending"
@@ -79,7 +87,7 @@
                   <SelectionTile
                     icon-name="pixel:user-solid"
                     btn-text="SINGLEPLAYER MODES"
-                    sub-title="More ways to reveal. Gravity, Inspect, Classic & Cell Split"
+                    sub-title="More ways to play solo"
                     btn-color="var(--neon-mint)"
                     :feature-badges="['4 game modes', 'Instant start']"
                     :max-players="1"
@@ -96,7 +104,11 @@
               </div>
 
               <div class="stack">
-                <router-link to="/editor" data-sfx="click" class="tile-link o8">
+                <router-link
+                  to="/editor"
+                  data-sfx="click"
+                  class="tile-link o8"
+                >
                   <SelectionTile
                     icon-name="pixel:pencil-solid"
                     btn-text="PIXEL ART EDITOR"
@@ -106,7 +118,11 @@
                   />
                 </router-link>
 
-                <router-link to="/stream" data-sfx="click" class="tile-link o9">
+                <router-link
+                  to="/stream"
+                  data-sfx="click"
+                  class="tile-link o9"
+                >
                   <SelectionTile
                     icon-name="fa6-brands:twitch"
                     btn-text="STREAMER MODE"
@@ -246,6 +262,7 @@ onUnmounted(() => {
 h1 {
   margin-bottom: 0;
   font-size: 24px;
+
   @media (max-width: 360px) {
     font-size: 18px;
   }
@@ -278,16 +295,19 @@ h2 {
   position: relative;
   width: 100%;
   max-width: 700px;
+  box-sizing: border-box;
+
   h2 {
     color: var(--white);
   }
-  box-sizing: border-box;
+
   @media (min-width: 1024px) {
     max-width: 1000px;
   }
 }
 
 .tile-link {
+  min-width: 0;
   text-decoration: none;
 }
 
@@ -312,6 +332,7 @@ h2 {
   grid-template-columns: 1fr;
   gap: 8px;
   padding-top: 16px;
+
   @media (min-width: 576px) {
     gap: 16px;
   }
@@ -322,16 +343,17 @@ h2 {
   flex-direction: column;
   justify-content: space-between;
   gap: 24px;
-  background: radial-gradient(
-    circle at 50% 50%,
-    rgba(168, 85, 247, 0.12),
-    transparent 50%
-  ),
-  linear-gradient(
-    135deg,
-    rgba(32, 16, 46, 0.95),
-    rgba(18, 9, 28, 0.98)
-  );
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(168, 85, 247, 0.12),
+      transparent 50%
+    ),
+    linear-gradient(
+      135deg,
+      rgba(32, 16, 46, 0.95),
+      rgba(18, 9, 28, 0.98)
+    );
   backdrop-filter: blur(12px);
   padding: 24px;
   border-radius: 8px;
@@ -341,9 +363,8 @@ h2 {
     0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
-/* Mobil: die Reihen lösen sich auf, die Kacheln stehen einzeln in dieser Reihenfolge:
-   Play now + Code, Online, Party, Daily, Modes, Trailer, Editor, Streamer, Quick links */
-@media (max-width: 1023px) {
+/* Mobile: alle Inhalte einzeln untereinander */
+@media (max-width: 575px) {
   .mp,
   .row2,
   .row3,
@@ -360,6 +381,28 @@ h2 {
   .o8 { order: 8; }
   .o9 { order: 9; }
   .o10 { order: 10; }
+}
+
+/* Mittlere Breakpoints: äußere Reihen bleiben erhalten */
+@media (min-width: 576px) and (max-width: 1023px) {
+  .mp {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .row2,
+  .row3 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
 }
 
 /* Desktop: Bento-Layout */
