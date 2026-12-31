@@ -58,8 +58,22 @@
               />
 
               <div class="stack">
+              <router-link
+                  to="/singleplayer"
+                  data-sfx="click"
+                  class="tile-link o5"
+                >
+                  <SelectionTile
+                    icon-name="pixel:user-solid"
+                    btn-text="SINGLEPLAYER MODES"
+                    sub-title="More ways to play solo"
+                    btn-color="var(--neon-mint)"
+                    :feature-badges="['4 game modes', 'Instant start']"
+                    :max-players="1"
+                  />
+                </router-link>
                 <SelectionTile
-                  class="o5"
+                  class="o6"
                   data-sfx="click"
                   :icon-name="
                     dailyStore.hasPlayedToday
@@ -78,21 +92,6 @@
                   :loading="isDailyPending"
                   :corner-text="timeLeft"
                 />
-
-                <router-link
-                  to="/singleplayer"
-                  data-sfx="click"
-                  class="tile-link o6"
-                >
-                  <SelectionTile
-                    icon-name="pixel:user-solid"
-                    btn-text="SINGLEPLAYER MODES"
-                    sub-title="More ways to play solo"
-                    btn-color="var(--neon-mint)"
-                    :feature-badges="['4 game modes', 'Instant start']"
-                    :max-players="1"
-                  />
-                </router-link>
               </div>
             </div>
 

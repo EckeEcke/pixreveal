@@ -70,7 +70,7 @@
         <div class="setting-heading">
           <span class="selection-label">REVEAL STYLE</span>
         </div>
-        <div class="segment segment-2">
+        <div class="segment segment-3">
           <label
             v-for="option in partyRevealStyles"
             :key="option.value"
@@ -175,6 +175,7 @@ const onlineGameModes = [
 const partyRevealStyles = [
   { value: "classic", label: "CLASSIC" },
   { value: "gravity", label: "GRAVITY" },
+  { value: "cell-split", label: "CELL SPLIT" },
 ]
 
 const presets = [
@@ -297,10 +298,6 @@ const setRevealTime = (duration) => {
 
 .segment-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.segment-2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .segment-item {

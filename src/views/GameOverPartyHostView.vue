@@ -68,256 +68,256 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
-import { useRouter } from "vue-router";
-import { Icon } from "@iconify/vue";
-import PlayerDisplay from "@/components/game-ui/PlayerDisplay.vue";
-import PartyTitles from "@/components/game-ui/PartyTitles.vue";
-import GameTransition from "@/components/game-ui/GameTransition.vue";
-import ButtonPrimary from "@/components/page-ui/ButtonPrimary.vue";
-import ButtonSecondary from "@/components/page-ui/ButtonSecondary.vue";
-import { workerSetTimeout, workerClearTimeout } from "@/services/workerTimers";
-import { useChannelStore } from "@/stores/channel";
-import { useGameStore } from "@/stores/game";
-import { usePartyStore } from "@/stores/party";
-import { useSoundStore } from "@/stores/sound";
-import WinnerAnimation from "@/components/game-ui/WinnerAnimation.vue";
-import EmojiOverlay from "@/components/game-ui/EmojiOverlay.vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue"
+import { useRouter } from "vue-router"
+import { Icon } from "@iconify/vue"
+import PlayerDisplay from "@/components/game-ui/PlayerDisplay.vue"
+import PartyTitles from "@/components/game-ui/PartyTitles.vue"
+import GameTransition from "@/components/game-ui/GameTransition.vue"
+import ButtonPrimary from "@/components/page-ui/ButtonPrimary.vue"
+import ButtonSecondary from "@/components/page-ui/ButtonSecondary.vue"
+import { workerSetTimeout, workerClearTimeout } from "@/services/workerTimers"
+import { useChannelStore } from "@/stores/channel"
+import { useGameStore } from "@/stores/game"
+import { usePartyStore } from "@/stores/party"
+import { useSoundStore } from "@/stores/sound"
+import WinnerAnimation from "@/components/game-ui/WinnerAnimation.vue"
+import EmojiOverlay from "@/components/game-ui/EmojiOverlay.vue"
 
-const channelStore = useChannelStore();
-const partyStore = usePartyStore();
-const gameStore = useGameStore();
-const soundStore = useSoundStore();
-const router = useRouter();
+const channelStore = useChannelStore()
+const partyStore = usePartyStore()
+const gameStore = useGameStore()
+const soundStore = useSoundStore()
+const router = useRouter()
 
-const showIntro = ref(true);
-const partySoundPlayed = ref(false);
-const showWinnerAnimation = ref(false);
-const revealDone = ref(false);
+const showIntro = ref(true)
+const partySoundPlayed = ref(false)
+const showWinnerAnimation = ref(false)
+const revealDone = ref(false)
 
-const wrapperRef = ref(null);
-const contentRef = ref(null);
-const scale = ref(1);
+const wrapperRef = ref(null)
+const contentRef = ref(null)
+const scale = ref(1)
 
-const VIEWPORT_MARGIN = 24;
-const MIN_SCALE = 0.5;
-const MAX_SCALE = 1.8;
-const SCALE_BREAKPOINT = 1200;
+const VIEWPORT_MARGIN = 24
+const MIN_SCALE = 0.5
+const MAX_SCALE = 1.8
+const SCALE_BREAKPOINT = 1200
 
-let resizeObserver = null;
-let rafId = null;
+let resizeObserver = null
+let rafId = null
 
 const getViewportSize = () => {
-  const vv = window.visualViewport;
+  const vv = window.visualViewport
   return {
     width: vv ? vv.width : window.innerWidth,
     height: vv ? vv.height : window.innerHeight,
-  };
-};
+  }
+}
 
 const recomputeScale = () => {
-  if (rafId) cancelAnimationFrame(rafId);
+  if (rafId) cancelAnimationFrame(rafId)
   rafId = requestAnimationFrame(() => {
-    if (!contentRef.value) return;
+    if (!contentRef.value) return
 
-    const { width: viewportWidth, height: viewportHeight } = getViewportSize();
+    const { width: viewportWidth, height: viewportHeight } = getViewportSize()
 
     if (viewportWidth < SCALE_BREAKPOINT) {
-      scale.value = 1;
-      return;
+      scale.value = 1
+      return
     }
 
-    const naturalWidth = contentRef.value.offsetWidth;
-    const naturalHeight = contentRef.value.offsetHeight;
-    if (!naturalWidth || !naturalHeight) return;
+    const naturalWidth = contentRef.value.offsetWidth
+    const naturalHeight = contentRef.value.offsetHeight
+    if (!naturalWidth || !naturalHeight) return
 
-    const availableWidth = viewportWidth - VIEWPORT_MARGIN * 2;
-    const availableHeight = viewportHeight - VIEWPORT_MARGIN * 2;
+    const availableWidth = viewportWidth - VIEWPORT_MARGIN * 2
+    const availableHeight = viewportHeight - VIEWPORT_MARGIN * 2
 
     const nextScale = Math.min(
       availableWidth / naturalWidth,
       availableHeight / naturalHeight,
-    );
+    )
 
-    scale.value = Math.min(MAX_SCALE, Math.max(MIN_SCALE, nextScale));
-  });
-};
+    scale.value = Math.min(MAX_SCALE, Math.max(MIN_SCALE, nextScale))
+  })
+}
 
 onMounted(async () => {
-  await nextTick();
-  recomputeScale();
-  resizeObserver = new ResizeObserver(recomputeScale);
-  if (contentRef.value) resizeObserver.observe(contentRef.value);
+  await nextTick()
+  recomputeScale()
+  resizeObserver = new ResizeObserver(recomputeScale)
+  if (contentRef.value) resizeObserver.observe(contentRef.value)
 
-  window.addEventListener("resize", recomputeScale);
-  window.visualViewport?.addEventListener("resize", recomputeScale);
-});
+  window.addEventListener("resize", recomputeScale)
+  window.visualViewport?.addEventListener("resize", recomputeScale)
+})
 
 onUnmounted(() => {
-  if (rafId) cancelAnimationFrame(rafId);
-  resizeObserver?.disconnect();
-  window.removeEventListener("resize", recomputeScale);
-  window.visualViewport?.removeEventListener("resize", recomputeScale);
-});
+  if (rafId) cancelAnimationFrame(rafId)
+  resizeObserver?.disconnect()
+  window.removeEventListener("resize", recomputeScale)
+  window.visualViewport?.removeEventListener("resize", recomputeScale)
+})
 
-let partySoundTimer = null;
+let partySoundTimer = null
 
 const partyPlayersSorted = JSON.parse(
   JSON.stringify(
     [...partyStore.players].sort((a, b) => b.points - a.points),
   ),
-);
+)
 
-const winnerPlayer = partyPlayersSorted[0] ?? null;
+const winnerPlayer = partyPlayersSorted[0] ?? null
 
 const maxPartyPowerupsUsed = Math.max(
   0,
   ...partyPlayersSorted.map((p) => p.powerupsUsed ?? 0),
-);
+)
 const maxPartyEmojisSent = Math.max(
   0,
   ...partyPlayersSorted.map((p) => p.emojisSent ?? 0),
-);
+)
 const minPartyQuickestAnswer = (() => {
   const values = partyPlayersSorted
     .map((p) => p.quickestAnswer)
-    .filter((v) => typeof v === "number");
-  if (!values.length) return null;
-  return Math.min(...values);
-})();
+    .filter((v) => typeof v === "number")
+  if (!values.length) return null
+  return Math.min(...values)
+})()
 
 const getPartyTitleEmojis = (player, index) => {
-  if (!player) return undefined;
+  if (!player) return undefined
 
-  const badges = [];
+  const badges = []
 
-  if (player.isDecrypter) badges.push("🧠");
+  if (player.isDecrypter) badges.push("🧠")
 
-  if (player.devilVictim) badges.push("😈");
-  if (player.devilSurvivor) badges.push("👼");
+  if (player.devilVictim) badges.push("😈")
+  if (player.devilSurvivor) badges.push("👼")
 
-  const minQuick = minPartyQuickestAnswer;
+  const minQuick = minPartyQuickestAnswer
   if (typeof minQuick === "number" && player.quickestAnswer === minQuick) {
-    badges.push("⚡");
+    badges.push("⚡")
   }
 
   if ((player.correctAnswers ?? 0) > 0 && (player.wrongAnswers ?? 0) === 0) {
-    badges.push("🎯");
+    badges.push("🎯")
   }
 
-  const maxPowerups = maxPartyPowerupsUsed;
+  const maxPowerups = maxPartyPowerupsUsed
   if (maxPowerups > 0 && (player.powerupsUsed ?? 0) === maxPowerups) {
-    badges.push("💣");
+    badges.push("💣")
   }
 
-  const maxEmojis = maxPartyEmojisSent;
+  const maxEmojis = maxPartyEmojisSent
   if (maxEmojis >= 10 && (player.emojisSent ?? 0) === maxEmojis) {
-    badges.push("💬");
+    badges.push("💬")
   }
 
-  if ((player.emojisSent ?? 0) === 0) badges.push("🤫");
+  if ((player.emojisSent ?? 0) === 0) badges.push("🤫")
 
-  if ((player.powerupsUsed ?? 0) === 0) badges.push("🕊️");
+  if ((player.powerupsUsed ?? 0) === 0) badges.push("🕊️")
 
   if ((player.correctAnswers ?? 0) === 0 && (player.wrongAnswers ?? 0) > 0) {
-    badges.push("🥚");
+    badges.push("🥚")
   }
 
   if (partyStore.isSuddenDeath && index === 0) {
-    badges.push("☠️");
+    badges.push("☠️")
   }
 
-  const unique = [...new Set(badges)];
-  return unique.length ? unique.join("") : undefined;
-};
+  const unique = [...new Set(badges)]
+  return unique.length ? unique.join("") : undefined
+}
 
 const playPartySoundOnce = () => {
-  if (partySoundPlayed.value) return;
-  partySoundPlayed.value = true;
-  soundStore.playSound("party");
-};
+  if (partySoundPlayed.value) return
+  partySoundPlayed.value = true
+  soundStore.playSound("party")
+}
 
 const handleIntroDone = () => {
-  showIntro.value = false;
-  soundStore.playSound("complete");
+  showIntro.value = false
+  soundStore.playSound("complete")
   partySoundTimer = workerSetTimeout(() => {
-    partySoundTimer = null;
-    playPartySoundOnce();
-  }, 2000);
+    partySoundTimer = null
+    playPartySoundOnce()
+  }, 2000)
   if (winnerPlayer) {
-    showWinnerAnimation.value = true;
+    showWinnerAnimation.value = true
   } else {
-    revealDone.value = true;
+    revealDone.value = true
   }
-};
+}
 
 const handleWinnerDone = () => {
-  showWinnerAnimation.value = false;
-  revealDone.value = true;
-};
+  showWinnerAnimation.value = false
+  revealDone.value = true
+}
 
 onUnmounted(() => {
   if (partySoundTimer) {
-    workerClearTimeout(partySoundTimer);
-    partySoundTimer = null;
+    workerClearTimeout(partySoundTimer)
+    partySoundTimer = null
   }
-  soundStore.stopSound("party");
-});
+  soundStore.stopSound("party")
+})
 
 const playAgain = () => {
-  partyStore?.reset?.({ keepEvents: true });
-  gameStore.reset?.();
-  router.push("/party-lobby");
-};
+  partyStore?.reset?.({ keepEvents: true })
+  gameStore.reset?.()
+  router.push("/party-lobby")
+}
 
 const goBack = () => {
   if (channelStore.activeChannel && channelStore.playerId) {
     channelStore.activeChannel.trigger("client-host-inactive", {
       playerId: channelStore.playerId,
-    });
+    })
   }
-  partyStore?.reset?.();
-  channelStore.reset?.();
-  router.push("/");
-};
+  partyStore?.reset?.()
+  channelStore.reset?.()
+  router.push("/")
+}
 
 const activeMembersCount = computed(
   () => channelStore.playersOnline.filter((p) => p.isOnline).length,
-);
+)
 
 watch(
   () => activeMembersCount.value,
   (count) => {
-    if (!channelStore.activeChannel) return;
-    if (count > 1) return;
-    goBack();
+    if (!channelStore.activeChannel) return
+    if (count > 1) return
+    goBack()
   },
-);
+)
 
-const lastEmoji = ref("");
-const lastEmojiPlayerId = ref(null);
+const lastEmoji = ref("")
+const lastEmojiPlayerId = ref(null)
 
 const handleIncomingEmoji = (emojiChar, playerId) => {
-  lastEmoji.value = emojiChar;
-  lastEmojiPlayerId.value = playerId ?? null;
+  lastEmoji.value = emojiChar
+  lastEmojiPlayerId.value = playerId ?? null
 
   nextTick(() => {
-    lastEmoji.value = "";
-    lastEmojiPlayerId.value = null;
-  });
-};
+    lastEmoji.value = ""
+    lastEmojiPlayerId.value = null
+  })
+}
 
 const emojiListener = (event) => {
-  handleIncomingEmoji(event.detail?.emoji, event.detail?.playerId);
-};
+  handleIncomingEmoji(event.detail?.emoji, event.detail?.playerId)
+}
 
 onMounted(() => {
-  window.addEventListener("emoji-received", emojiListener);
-});
+  window.addEventListener("emoji-received", emojiListener)
+})
 
 onUnmounted(() => {
-  window.removeEventListener("emoji-received", emojiListener);
-});
+  window.removeEventListener("emoji-received", emojiListener)
+})
 </script>
 
 <style scoped>
@@ -447,18 +447,8 @@ main {
 
 .moderator-section, .final-rankings { min-width: 0; }
 .moderator-section { grid-area: moderator; }
-.moderator-section :deep(.party-titles) { margin: 0; }
 .final-rankings h2 { margin: 0 0 16px; text-align: left; font-size: 18px; }
 .final-rankings :deep(.player-hud) { min-width: 0; }
-
-@media (max-width: 575px) {
-  .moderator-section :deep(.party-titles) { grid-template-columns: 60px minmax(0, 1fr); }
-  .moderator-section :deep(.title-pill) { min-width: 0; overflow-wrap: anywhere; }
-  .moderator-section :deep(.snapshot-content) { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .moderator-section :deep(.snapshot-image) { max-width: 160px; height: auto; }
-  .moderator-section :deep(.player-pill) { max-width: 100%; box-sizing: border-box; }
-  .moderator-section :deep(.player-pill-name) { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
-}
 
 @media (min-width: 1200px) {
   .party-wrapper { width: 1280px; }
@@ -469,7 +459,6 @@ main {
   }
   .final-rankings { max-height: none; overflow-y: visible; }
 }
-
 
 .top-player {
   margin: 0px auto;

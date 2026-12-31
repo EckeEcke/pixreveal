@@ -4,10 +4,6 @@
       mode="party"
       :create-link="canHost ? '/play-party' : null"
     />
-
-    <template #aside>
-      <PartyModeInfo />
-    </template>
   </PlayPageLayout>
 </template>
 

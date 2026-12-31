@@ -12,12 +12,14 @@
         v-else-if="showFinalRoundTransition"
         first="FINAL"
         second="ROUND"
+        :text="specialRoundText"
         @done="handleFinalRoundDone"
       />
       <GameTransition
         v-else-if="showBonusRoundTransition"
         first="BONUS"
         second="ROUND"
+        :text="specialRoundText"
         @done="handleBonusRoundDone"
       />
       <GameTransition
@@ -76,7 +78,7 @@
 
       <div class="canvas-effects">
         <PixelCanvas
-          v-if="configStore.partyRevealStyle === 'classic'"
+          v-if="configStore.partyRevealStyle !== 'gravity'"
           ref="pixelCanvasRef"
           :class="{ dark: partyStore.isDarken, twisted: partyStore.isRotate }"
           :pixel-array="pixelData"
@@ -84,7 +86,8 @@
           :is-revealing="isRevealing"
           :is-status-icon="false"
           :timer-duration="Number(timerDuration)"
-          :reveal-mode="(!!bonusRoundType || isFinalRound) ? 'cellSplit' : 'pixels'"
+          :reveal-mode="canvasRevealMode"
+          :reveal-seed="isCellSplitStyle ? currentRound?.revealSeed : undefined"
           :pause-reveal="
             partyStore.buzzerState === 'answering' ||
             showFinalRoundTransition ||
@@ -232,6 +235,19 @@ const {
   timerDuration,
   baseRevealing: isRevealing,
 });
+
+const isCellSplitStyle = computed(
+  () => configStore.partyRevealStyle === "cell-split",
+);
+// Bonus- und Finalrunde: Classic wechselt zu Cell Split, Cell Split zum Kaleidoskop
+const canvasRevealMode = computed(() => {
+  const isSpecialRound = !!bonusRoundType.value || isFinalRound.value;
+  if (isCellSplitStyle.value) return isSpecialRound ? "kaleido" : "cellSplit";
+  return isSpecialRound ? "cellSplit" : "pixels";
+});
+const specialRoundText = computed(() =>
+  isCellSplitStyle.value ? "Kaleidoscope · watch it unfold" : undefined,
+);
 
 const isDoublePointsRound = computed(() =>
   isPartyDoublePointsRound(

@@ -184,9 +184,11 @@ const onlineGameModeLabel = computed(() => ({
   gravity: "Gravity",
   inspect: "Inspect",
 }[onlineStore.gameMode] || "Classic"));
-const partyRevealStyleLabel = computed(() =>
-  partyStore.lobbyRevealStyle === "gravity" ? "Gravity" : "Classic",
-);
+const partyRevealStyleLabel = computed(() => ({
+  classic: "Classic",
+  gravity: "Gravity",
+  "cell-split": "Cell Split",
+}[partyStore.lobbyRevealStyle] || "Classic"));
 
 const syncLobbyGameMode = () => {
   if (isParty.value || !channelStore.isHost || !channelStore.activeChannel || channelStore.onlineGameRunning) return;

@@ -19,7 +19,7 @@ import { useSoundStore } from "@/stores/sound"
 import { useConfigStore } from "@/stores/config"
 import { useCanvasBase } from "@/composables/useCanvasBase"
 import { createPixelReveal } from "@/utils/pixelReveal"
-import { createCellSplitReveal } from "@/utils/cellSplitReveal"
+import { createCellSplitReveal, createKaleidoReveal } from "@/utils/cellSplitReveal"
 
 const props = defineProps({
   pixelArray: Array,
@@ -34,7 +34,7 @@ const props = defineProps({
   // Bonusrunde im Inspect-Modus: Scanline statt Lupe
   isScanline: Boolean,
   muteSound: Boolean,
-  // "pixels" (Standard) oder "cellSplit" (Bonusrunde)
+  // "pixels" (Standard), "cellSplit" oder "kaleido" (Bonusrunde im Cell Split)
   revealMode: { type: String, default: "pixels" }
 })
 
@@ -221,8 +221,10 @@ const startReveal = () => {
 
   const totalDurationMs = props.isStatusIcon ? 500 : (props.timerDuration || 15) * 1000 - 2000
   const now = performance.now()
-  if (props.revealMode === "cellSplit" && !props.isStatusIcon) {
-    cellReveal = createCellSplitReveal(props.pixelArray, totalDurationMs, now, props.revealSeed)
+  if (["cellSplit", "kaleido"].includes(props.revealMode) && !props.isStatusIcon) {
+    const createReveal =
+      props.revealMode === "kaleido" ? createKaleidoReveal : createCellSplitReveal
+    cellReveal = createReveal(props.pixelArray, totalDurationMs, now, props.revealSeed)
     cellReveal.setPaused(!!props.pauseReveal, now)
     updateCellSplit()
   } else {

@@ -1,94 +1,79 @@
-import { createClient } from "redis";
+import { createClient } from "redis"
 
-const ALLOWED_MODES = ["classic", "inspect", "gravity", "cell-split"];
-// Dieselben Werte wie im Game-Setup
-const ALLOWED_REVEAL_TIMES = [5, 10, 15, 20];
-const ALLOWED_ROUNDS = [5, 10, 15, 20];
-
-// Hash: Ländercode -> Summe aller Sterne
-const COUNTRY_STARS_KEY = "stars:v1:countries";
-
-// Vercel setzt den Header anhand der IP. Lokal fehlt er.
-const getCountry = (req) => {
-  const country = req.headers["x-vercel-ip-country"];
-  return /^[A-Z]{2}$/.test(country ?? "") ? country : null;
-};
+const COUNTRY_STARS_V1_KEY = "stars:v1:countries"
+const COUNTRY_STARS_V2_KEY = "stars:v2:countries:sum"
+const COUNTRY_COUNT_V2_KEY = "stars:v2:countries:count"
 
 export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ error: "Method not allowed" });
+  if (req.method !== "GET") {
+    return res.status(405).json({ error: "Method not allowed" })
   }
 
-  const { mode, score, revealTime, rounds } = req.body;
-
-  if (!ALLOWED_MODES.includes(mode)) {
-    return res.status(400).json({ error: "Invalid mode" });
-  }
-
-  if (score === undefined || revealTime === undefined || rounds === undefined) {
-    return res.status(400).json({
-      error: "score, revealTime and rounds required",
-    });
-  }
-
-  const stars = Number(score);
-  const time = Number(revealTime);
-  const roundCount = Number(rounds);
-
-  // Ohne diese Prüfung könnte man mit erfundenen Rundenzahlen
-  // beliebig viele Sterne für ein Land einschicken
-  if (
-    !ALLOWED_REVEAL_TIMES.includes(time) ||
-    !ALLOWED_ROUNDS.includes(roundCount)
-  ) {
-    return res.status(400).json({ error: "Invalid game settings" });
-  }
-
-  const maxScore = time * roundCount;
-
-  if (!Number.isInteger(stars) || stars < 0 || stars > maxScore) {
-    return res.status(400).json({
-      error: "Invalid score",
-    });
-  }
-
-  // 0er-Runden (meist Abbruch oder AFK) zählen nirgends
-  if (stars === 0) {
-    return res.status(200).json({ success: true, skipped: true });
-  }
-
-  const normalizedScore = stars / maxScore;
-  const country = getCountry(req);
+  const minCount = Math.max(0, Number(req.query.minCount ?? 0) || 0)
+  const includeAllTime = req.query.includeAllTime === "1"
 
   const client = createClient({
     url: process.env.KV_REDIS_URL,
-  });
+  })
 
-  client.on("error", (err) => console.log("Redis Client Error", err));
+  client.on("error", (err) => console.log("Redis Client Error", err))
 
   try {
-    await client.connect();
+    await client.connect()
 
-    const key = `singleplayer:v1:${mode}`;
+    const queries = [
+      client.hGetAll(COUNTRY_STARS_V2_KEY),
+      client.hGetAll(COUNTRY_COUNT_V2_KEY),
+    ]
 
-    const transaction = client.multi().rPush(key, normalizedScore.toFixed(4));
-
-    if (country) {
-      transaction.hIncrBy(COUNTRY_STARS_KEY, country, stars);
+    if (includeAllTime) {
+      queries.push(client.hGetAll(COUNTRY_STARS_V1_KEY))
     }
 
-    await transaction.exec();
+    const [sums, counts, allTimeStars] = await Promise.all(queries)
 
-    await client.disconnect();
+    await client.disconnect()
 
-    return res.status(200).json({ success: true });
+    const codes = new Set([
+      ...Object.keys(counts ?? {}),
+      ...(includeAllTime ? Object.keys(allTimeStars ?? {}) : []),
+    ])
+
+    const countries = Array.from(codes)
+      .map((code) => {
+        const sum = Number(sums?.[code] ?? 0)
+        const count = Number(counts?.[code] ?? 0)
+        const avg = count > 0 ? Number((sum / count).toFixed(2)) : 0
+
+        const entry = {
+          country: code,
+          sum,
+          count,
+          avg,
+        }
+
+        if (includeAllTime) {
+          entry.allTimeStars = Number(allTimeStars?.[code] ?? 0)
+        }
+
+        return entry
+      })
+      .filter((entry) => entry.count >= minCount)
+      .sort((a, b) => b.avg - a.avg || b.count - a.count)
+
+    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300")
+
+    return res.status(200).json({
+      version: "v2",
+      countries,
+    })
   } catch (error) {
     if (client.isOpen) {
-      await client.disconnect();
+      await client.disconnect()
     }
 
     return res.status(500).json({
       error: error.message,
-    });
+    })
   }
 }

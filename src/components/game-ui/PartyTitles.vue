@@ -107,19 +107,23 @@ const avatarStyleFor = (
 <style scoped>
 .party-titles {
   display: grid;
-  grid-template-columns: 60px auto;
+  grid-template-columns: 60px minmax(0, 1fr);
   align-items: start;
   gap: 16px;
   width: 100%;
-  margin: 16px 0;
-  @media (min-width: 576px) {
-    grid-template-columns: 80px auto;
+  margin: 0;
+}
+
+@media (min-width: 576px) {
+  .party-titles {
+    grid-template-columns: 80px minmax(0, 1fr);
   }
 }
 
 .title-pill {
   cursor: pointer;
   min-height: 244px;
+  min-width: 0;
   box-sizing: border-box;
   padding: 16px;
   border-radius: 8px;
@@ -128,11 +132,14 @@ const avatarStyleFor = (
   font-size: 18px;
   letter-spacing: 1px;
   line-height: 1.5;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(4px);
-  border: 2px solid var(--primary);
+  background: rgba(18, 9, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   color: rgba(255, 255, 255, 0.92);
-  @media (min-width: 576px) {
+}
+
+@media (min-width: 576px) {
+  .title-pill {
     font-size: 20px;
   }
 }
@@ -143,8 +150,8 @@ const avatarStyleFor = (
 
 .snapshot-content {
   display: grid;
-  grid-template-columns: minmax(110px, 34%) 1fr;
-  gap: 32px;
+  grid-template-columns: minmax(110px, 34%) minmax(0, 1fr);
+  gap: 24px;
   height: 100%;
   align-items: start;
 }
@@ -163,10 +170,12 @@ const avatarStyleFor = (
 .snapshot-image {
   position: relative;
   width: 100%;
-  height: 100%;
-  margin: 0 auto;
   aspect-ratio: 1;
   box-sizing: border-box;
+  padding: 6px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .snapshot-image :deep(.canvas-wrapper),
@@ -197,8 +206,13 @@ const avatarStyleFor = (
   text-transform: uppercase;
 }
 
-.answer-correct { color: var(--neon-success); }
-.answer-wrong { color: var(--neon-error); }
+.answer-correct {
+  color: var(--neon-success);
+}
+
+.answer-wrong {
+  color: var(--neon-error);
+}
 
 .correct-answer-line {
   margin-top: 4px;
@@ -224,7 +238,10 @@ const avatarStyleFor = (
 
 .emoji {
   font-size: 22px;
-  @media (min-width: 576px) {
+}
+
+@media (min-width: 576px) {
+  .emoji {
     font-size: 26px;
   }
 }
@@ -232,7 +249,10 @@ const avatarStyleFor = (
 .title {
   font-size: 20px;
   letter-spacing: 1px;
-  @media (min-width: 576px) {
+}
+
+@media (min-width: 576px) {
+  .title {
     font-size: 22px;
     letter-spacing: 2px;
   }
@@ -258,8 +278,7 @@ const avatarStyleFor = (
   padding: 4px 10px 4px 4px;
   border-radius: 6px;
   background: rgba(0, 0, 0, 0.3);
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .mini-avatar {
@@ -268,7 +287,6 @@ const avatarStyleFor = (
   border-radius: 4px;
   background-color: #2d3748;
   flex-shrink: 0;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
 }
 
 .player-pill-name {
@@ -276,5 +294,37 @@ const avatarStyleFor = (
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
+}
+
+@media (max-width: 575px) {
+  .party-titles {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+
+  .title-pill {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .snapshot-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .snapshot-image {
+    max-width: 160px;
+    height: auto;
+  }
+
+  .player-pill {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .player-pill-name {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 </style>

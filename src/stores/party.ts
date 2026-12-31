@@ -64,7 +64,7 @@ export const usePartyStore = defineStore("party", () => {
   const lastAnswerElapsedMs = ref<number | null>(null)
   const replayNavAllowedUntilAt = ref<number>(0)
   const remoteLobbyBots = ref<PartyLobbyBot[]>([])
-  const remoteLobbyRevealStyle = ref<"classic" | "gravity">("classic")
+  const remoteLobbyRevealStyle = ref<"classic" | "gravity" | "cell-split">("classic")
 
   let buzzerTimer: number | null = null
   let answerTimer: number | null = null
@@ -1205,8 +1205,9 @@ export const usePartyStore = defineStore("party", () => {
     bindEvent(
       "client-party-lobby-reveal-style",
       (data?: { revealStyle?: string }) => {
-        if (isHost.value || (data?.revealStyle !== "classic" && data?.revealStyle !== "gravity")) return
-        remoteLobbyRevealStyle.value = data.revealStyle
+        const style = data?.revealStyle
+        if (isHost.value || (style !== "classic" && style !== "gravity" && style !== "cell-split")) return
+        remoteLobbyRevealStyle.value = style
       }
     )
 

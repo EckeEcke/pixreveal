@@ -237,3 +237,106 @@ export const createCellSplitReveal = (
     },
   }
 }
+
+// Zeitpunkte (Anteil der Gesamtdauer), an denen sich die gespiegelten Viertel auflösen
+const UNFOLD_AT = [0.45, 0.6, 0.75]
+
+/**
+ * Cell Split als Kaleidoskop: Zuerst wird das inhaltsreichste Viertel in alle
+ * vier Ecken gespiegelt. Nacheinander zeigen die anderen Viertel ihr echtes Bild.
+ */
+export const createKaleidoReveal = (
+  pixelArray: PixelArray,
+  durationMs: number,
+  startTime: number,
+  seed?: string | number | null,
+): CellSplitReveal => {
+  const rows = pixelArray.length
+  const columns = pixelArray[0]?.length ?? 0
+  const halfRows = Math.ceil(rows / 2)
+  const halfColumns = Math.ceil(columns / 2)
+
+  // Viertel: 0 oben links, 1 oben rechts, 2 unten links, 3 unten rechts
+  const quadrantOf = (x: number, y: number) =>
+    (y >= halfRows ? 2 : 0) + (x >= halfColumns ? 1 : 0)
+
+  const filled = [0, 0, 0, 0]
+
+  pixelArray.forEach((row, y) => {
+    row.forEach((val, x) => {
+      if (val !== 0) {
+        const quadrant = quadrantOf(x, y)
+        filled[quadrant] = (filled[quadrant] ?? 0) + 1
+      }
+    })
+  })
+
+  const source = filled.indexOf(Math.max(...filled))
+  const sourceBottom = source >= 2
+  const sourceRight = source % 2 === 1
+
+  // Das inhaltsreichste der übrigen Viertel löst sich zuletzt auf
+  const order = [0, 1, 2, 3]
+    .filter((quadrant) => quadrant !== source)
+    .sort((a, b) => (filled[a] ?? 0) - (filled[b] ?? 0))
+
+  const reveal = createCellSplitReveal(pixelArray, durationMs, startTime, seed)
+  let unfoldedCount = 0
+
+  return {
+    setPaused(value: boolean, now: number): void {
+      reveal.setPaused(value, now)
+    },
+
+    advance(now: number): CellSplitResult {
+      const result = reveal.advance(now)
+      const progress = reveal.progress
+
+      const count = UNFOLD_AT.filter((at) => progress >= at).length
+      const unfoldedNow = count !== unfoldedCount
+      unfoldedCount = count
+
+      const folded = order.slice(count)
+      const cells: VisibleCell[] = []
+
+      result.cells.forEach((cell) => {
+        // Ganz am Anfang ist eine Zelle noch größer als ein Viertel
+        if (cell.w > halfColumns || cell.h > halfRows) {
+          cells.push(cell)
+          return
+        }
+
+        const quadrant = quadrantOf(cell.x, cell.y)
+
+        // Noch gespiegelte Viertel zeigen ihr eigenes Bild nicht
+        if (folded.includes(quadrant)) return
+
+        if (quadrant !== source) {
+          // Frisch aufgelöste Zellen poppen neu auf
+          const sinceUnfold = (progress - (UNFOLD_AT[order.indexOf(quadrant)] ?? 0)) * durationMs
+          cells.push({ ...cell, ageMs: Math.min(cell.ageMs, sinceUnfold) })
+          return
+        }
+
+        cells.push(cell)
+
+        folded.forEach((target) => {
+          const flipX = target % 2 !== source % 2
+          const flipY = target >= 2 !== source >= 2
+
+          cells.push({
+            ...cell,
+            x: flipX ? columns - cell.x - cell.w : cell.x,
+            y: flipY ? rows - cell.y - cell.h : cell.y,
+          })
+        })
+      })
+
+      return { changed: result.changed || unfoldedNow, cells }
+    },
+
+    get progress(): number {
+      return reveal.progress
+    },
+  }
+}

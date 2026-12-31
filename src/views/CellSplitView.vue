@@ -6,6 +6,20 @@
         v-if="gameStore.gameState === 'starting'"
         @done="gameStore.setGameState('revealing')"
       />
+      <GameTransition
+        v-else-if="showFinalRoundTransition"
+        first="FINAL"
+        second="ROUND"
+        text="Kaleidoscope · 2x points"
+        @done="handleFinalRoundDone"
+      />
+      <GameTransition
+        v-else-if="showBonusRoundTransition"
+        first="BONUS"
+        second="ROUND"
+        text="Kaleidoscope · 2x points"
+        @done="handleBonusRoundDone"
+      />
     </transition>
 
     <section class="canvas-section">
@@ -15,6 +29,7 @@
         :count="timer"
         :is-correct="hasAnsweredCorrectly"
         :is-incorrect="hasAnswered && !hasAnsweredCorrectly"
+        :is-bonus="isSpecialRound"
         :total-score="playerStore.points"
         :currentRound="gameStore.currentRoundIndex + 1"
         :max-rounds="maxRounds"
@@ -27,7 +42,8 @@
           :is-revealing="true"
           :timer-duration="timerDuration"
           :reveal-seed="currentRound?.revealSeed"
-          reveal-mode="cellSplit"
+          :reveal-mode="isSpecialRound ? 'kaleido' : 'cellSplit'"
+          :pause-reveal="showFinalRoundTransition || showBonusRoundTransition"
         />
       </div>
     </section>
@@ -36,7 +52,11 @@
       <AnswerButtons
         :hasAnswered="hasAnswered && !playerStore.isCreatorMode"
         :answers="currentRound?.options || []"
-        :inputDisabled="gameStore.gameState !== 'revealing'"
+        :inputDisabled="
+          showFinalRoundTransition ||
+          showBonusRoundTransition ||
+          gameStore.gameState !== 'revealing'
+        "
         @answered="handleAnswer"
       />
     </section>
@@ -52,6 +72,8 @@ import CountdownTransition from "@/components/page-layout/CountdownTransition.vu
 import GameHeader from "@/components/game-ui/GameHeader.vue"
 import MinimalSettings from "@/components/page-ui/MinimalSettings.vue"
 import AnswerButtons from "@/components/game-ui/AnswerButtons.vue"
+import GameTransition from "@/components/game-ui/GameTransition.vue"
+import { useBonusRounds } from "@/composables/useBonusRounds"
 import { useGameStore } from "@/stores/game"
 import { usePlayerStore } from "@/stores/player"
 import { useConfigStore } from "@/stores/config"
@@ -114,6 +136,37 @@ let feedbackTimeoutId: number | null = null
 
 const currentRound = computed(() => gameStore.currentRound)
 const maxRounds = computed(() => configStore.maxRounds)
+
+const {
+  bonusRoundType,
+  isFinalRound,
+  showFinalRoundTransition,
+  showBonusRoundTransition,
+  handleFinalRoundDone: markFinalRoundTransitionDone,
+  handleBonusRoundDone: markBonusRoundTransitionDone,
+  shouldShowTransitionOnRevealing,
+} = useBonusRounds({
+  currentRoundIndex: computed(() => gameStore.currentRoundIndex),
+  maxRounds,
+  gameState: computed(() => gameStore.gameState),
+  timer,
+  timerDuration,
+  baseRevealing: computed(() => gameStore.gameState === "revealing"),
+})
+
+const isSpecialRound = computed(
+  () => !!bonusRoundType.value || isFinalRound.value,
+)
+
+const handleFinalRoundDone = () => {
+  markFinalRoundTransitionDone()
+  setupDrawing()
+}
+
+const handleBonusRoundDone = () => {
+  markBonusRoundTransitionDone()
+  setupDrawing()
+}
 
 const clearAllLocalTimers = () => {
   workerClearInterval(timerIntervalId)
@@ -196,7 +249,7 @@ const handleAnswer = (selectedAnswer: any) => {
       achievementsStore.hasSpeedDemonCondition = true
     }
 
-    playerStore.addPoints(timer.value)
+    playerStore.addPoints(timer.value * (isSpecialRound.value ? 2 : 1))
     soundStore.playSound("correct")
 
     feedbackTimeoutId = workerSetTimeout(() => {
@@ -218,7 +271,19 @@ const handleAnswer = (selectedAnswer: any) => {
 watch(
   () => gameStore.gameState,
   (newState) => {
-    if (newState === "revealing") setupDrawing()
+    if (newState !== "revealing") return
+
+    const transition = shouldShowTransitionOnRevealing()
+    if (!transition) {
+      setupDrawing()
+      return
+    }
+
+    hasAnswered.value = false
+    hasAnsweredCorrectly.value = false
+    clearAllLocalTimers()
+    if (transition === "final") showFinalRoundTransition.value = true
+    else showBonusRoundTransition.value = true
   },
   { immediate: true },
 )
