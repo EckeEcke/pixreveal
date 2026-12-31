@@ -1,16 +1,60 @@
 import { createClient } from "redis"
 
+const ALLOWED_MODES = ["classic", "inspect", "gravity", "cell-split"]
+const ALLOWED_REVEAL_TIMES = [5, 10, 15, 20]
+const ALLOWED_ROUNDS = [5, 10, 15, 20]
+
 const COUNTRY_STARS_V1_KEY = "stars:v1:countries"
 const COUNTRY_STARS_V2_KEY = "stars:v2:countries:sum"
 const COUNTRY_COUNT_V2_KEY = "stars:v2:countries:count"
 
+const getCountry = (req) => {
+  const country = req.headers["x-vercel-ip-country"]
+  return /^[A-Z]{2}$/.test(country ?? "") ? country : null
+}
+
 export default async function handler(req, res) {
-  if (req.method !== "GET") {
+  if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed" })
   }
 
-  const minCount = Math.max(0, Number(req.query.minCount ?? 0) || 0)
-  const includeAllTime = req.query.includeAllTime === "1"
+  const { mode, score, revealTime, rounds } = req.body
+
+  if (!ALLOWED_MODES.includes(mode)) {
+    return res.status(400).json({ error: "Invalid mode" })
+  }
+
+  if (score === undefined || revealTime === undefined || rounds === undefined) {
+    return res.status(400).json({
+      error: "score, revealTime and rounds required",
+    })
+  }
+
+  const stars = Number(score)
+  const time = Number(revealTime)
+  const roundCount = Number(rounds)
+
+  if (
+    !ALLOWED_REVEAL_TIMES.includes(time) ||
+    !ALLOWED_ROUNDS.includes(roundCount)
+  ) {
+    return res.status(400).json({ error: "Invalid game settings" })
+  }
+
+  const maxScore = time * roundCount
+
+  if (!Number.isInteger(stars) || stars < 0 || stars > maxScore) {
+    return res.status(400).json({
+      error: "Invalid score",
+    })
+  }
+
+  if (stars === 0) {
+    return res.status(200).json({ success: true, skipped: true })
+  }
+
+  const normalizedScore = stars / maxScore
+  const country = getCountry(req)
 
   const client = createClient({
     url: process.env.KV_REDIS_URL,
@@ -21,52 +65,20 @@ export default async function handler(req, res) {
   try {
     await client.connect()
 
-    const queries = [
-      client.hGetAll(COUNTRY_STARS_V2_KEY),
-      client.hGetAll(COUNTRY_COUNT_V2_KEY),
-    ]
+    const key = `singleplayer:v1:${mode}`
+    const transaction = client.multi().rPush(key, normalizedScore.toFixed(4))
 
-    if (includeAllTime) {
-      queries.push(client.hGetAll(COUNTRY_STARS_V1_KEY))
+    if (country) {
+      transaction.hIncrBy(COUNTRY_STARS_V1_KEY, country, stars)
+      transaction.hIncrBy(COUNTRY_STARS_V2_KEY, country, stars)
+      transaction.hIncrBy(COUNTRY_COUNT_V2_KEY, country, 1)
     }
 
-    const [sums, counts, allTimeStars] = await Promise.all(queries)
+    await transaction.exec()
 
     await client.disconnect()
 
-    const codes = new Set([
-      ...Object.keys(counts ?? {}),
-      ...(includeAllTime ? Object.keys(allTimeStars ?? {}) : []),
-    ])
-
-    const countries = Array.from(codes)
-      .map((code) => {
-        const sum = Number(sums?.[code] ?? 0)
-        const count = Number(counts?.[code] ?? 0)
-        const avg = count > 0 ? Number((sum / count).toFixed(2)) : 0
-
-        const entry = {
-          country: code,
-          sum,
-          count,
-          avg,
-        }
-
-        if (includeAllTime) {
-          entry.allTimeStars = Number(allTimeStars?.[code] ?? 0)
-        }
-
-        return entry
-      })
-      .filter((entry) => entry.count >= minCount)
-      .sort((a, b) => b.avg - a.avg || b.count - a.count)
-
-    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300")
-
-    return res.status(200).json({
-      version: "v2",
-      countries,
-    })
+    return res.status(200).json({ success: true })
   } catch (error) {
     if (client.isOpen) {
       await client.disconnect()
