@@ -339,6 +339,18 @@ const router = createRouter({
         canonical: "https://www.pixreveal.com/partners",
       },
     },
+    {
+      path: "/country-rankings",
+      name: "country-rankings",
+      component: () => import("@/views/CountryRankingsView.vue"),
+      meta: {
+        robots: "index, follow",
+        title: "Country Rankings – Which Country Has the Most Stars? | PixReveal",
+        description:
+          "See which countries collect the most stars in PixReveal. Compare total and average stars and play a round to help your country climb.",
+        canonical: "https://www.pixreveal.com/country-rankings",
+      },
+    },
     // Path Guard: always put at the bottom!
     {
       path: "/:pathMatch(.*)*",

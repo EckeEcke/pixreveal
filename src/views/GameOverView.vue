@@ -15,9 +15,21 @@
           <div class="results-card">
             <h1 class="logo">GAME <span>OVER</span></h1>
             <GameOverStar
+              ref="scoreStarRef"
               class="game-over-star"
               :points="playerStore.points"
               @done="starDone = true"
+            />
+            <CountryStarsReward
+              v-if="
+                showSingleplayerRank &&
+                playerStore.points > 0 &&
+                countryReward !== null
+              "
+              :points="playerStore.points"
+              :reward="countryReward"
+              :active="starDone"
+              :source="getScoreStarElement"
             />
             <div v-if="showSingleplayerRank">
               <SingleplayerRanks :percentile="percentile" :active="starDone" />
@@ -66,6 +78,7 @@ import { useConfigStore } from "@/stores/config";
 import GameTransition from "@/components/game-ui/GameTransition.vue";
 import SingleplayerRanks from "@/components/game-ui/SingleplayerRanks.vue";
 import GameOverPercentile from "@/components/game-ui/GameOverPercentile.vue";
+import CountryStarsReward from "@/components/game-ui/CountryStarsReward.vue";
 import { getRankData } from "@/utils/ranks";
 import ButtonPrimary from "@/components/page-ui/ButtonPrimary.vue";
 import GameOverStar from "@/components/game-ui/GameOverStar.vue";
@@ -84,6 +97,11 @@ const showIntro = ref(true);
 const wrapperRef = ref(null);
 
 const starDone = ref(false);
+const scoreStarRef = ref(null);
+// undefined = lädt, null = keine Anzeige
+const countryReward = ref(undefined);
+
+const getScoreStarElement = () => scoreStarRef.value?.$el;
 
 const resizeGame = () => {
   if (!wrapperRef.value) return;
@@ -187,9 +205,19 @@ const submitSingleplayerScore = () => {
       revealTime: configStore.revealTime,
       rounds: configStore.maxRounds,
     }),
-  }).catch((error) => {
-    console.error("Failed to submit score", error);
-  });
+  })
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then(({ country, total }) => {
+      countryReward.value =
+        country && Number.isFinite(total) ? { country, total } : null;
+    })
+    .catch((error) => {
+      countryReward.value = null;
+      console.error("Failed to submit score", error);
+    });
 };
 </script>
 

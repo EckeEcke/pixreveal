@@ -74,11 +74,15 @@ export default async function handler(req, res) {
       transaction.hIncrBy(COUNTRY_COUNT_V2_KEY, country, 1)
     }
 
-    await transaction.exec()
+    const replies = await transaction.exec()
 
     await client.disconnect()
 
-    return res.status(200).json({ success: true })
+    // Reihenfolge der Antworten: rPush, v1, v2 sum, v2 count
+    return res.status(200).json({
+      success: true,
+      ...(country && { country, total: Number(replies[2]) }),
+    })
   } catch (error) {
     if (client.isOpen) {
       await client.disconnect()

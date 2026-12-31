@@ -1,34 +1,34 @@
 <template>
-  <div>
-    <div class="block-heading">
-      <Icon icon="pixel:link-solid" class="link-icon" />
-      Quick Links
-    </div>
-    <div class="quick-links-grid">
-      <button class="quick-link" data-sfx="click" @click="openManual">
-        <Icon icon="pixel:book" class="quick-link-icon icon-blue" />
-        <span>How to Play</span>
-      </button>
+  <section class="quick-links" aria-labelledby="quick-links-title">
+    <h2 id="quick-links-title" class="title">Quick Links</h2>
 
-      <router-link class="quick-link" data-sfx="click" to="/hall-of-fame">
-        <Icon icon="pixel:crown-solid" class="quick-link-icon icon-gold" />
-        <span>Hall of Fame</span>
-      </router-link>
-
-      <router-link class="quick-link" data-sfx="click" to="/user-gallery">
-        <Icon icon="pixel:image-solid" class="quick-link-icon icon-pink" />
-        <span>User Art Gallery</span>
-      </router-link>
-
-      <router-link class="quick-link" data-sfx="click" to="/blog">
-        <Icon
-          icon="pixel:bullhorn"
-          class="quick-link-icon icon-social"
-        />
-        <span>Blog</span>
-      </router-link>
-    </div>
-  </div>
+    <ul class="grid">
+      <li>
+        <button type="button" class="tile" data-sfx="click" @click="openManual">
+          <Icon icon="pixel:book" class="tile-icon icon-blue" />
+          <span>How to Play</span>
+        </button>
+      </li>
+      <li>
+        <router-link class="tile" data-sfx="click" to="/stream">
+          <Icon icon="fa6-brands:twitch" class="tile-icon icon-social" />
+          <span>Streamer Mode</span>
+        </router-link>
+      </li>
+      <li>
+        <router-link class="tile" data-sfx="click" to="/user-gallery">
+          <Icon icon="pixel:image-solid" class="tile-icon icon-pink" />
+          <span>User Art Gallery</span>
+        </router-link>
+      </li>
+      <li>
+        <router-link class="tile" data-sfx="click" to="/blog">
+          <Icon icon="pixel:bullhorn" class="tile-icon icon-gold" />
+          <span>Blog</span>
+        </router-link>
+      </li>
+    </ul>
+  </section>
 </template>
 
 <script setup>
@@ -48,75 +48,71 @@ const openManual = () => {
 </script>
 
 <style scoped>
-.block-heading {
+.quick-links {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.7);
-  margin-bottom: 16px;
-  .link-icon {
-    color: var(--neon-blue, #38bdf8);
-  }
-}
-.bento-card {
-  display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 20px;
-  padding: 20px;
-  border-radius: 8px;
-  background: rgba(15, 12, 29, 0.75);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  width: 100%;
+  color: #fff;
 }
 
-.quick-links-grid {
-  container-type: inline-size;
-  display: grid;
-  grid-template-columns: 1fr;
-  @media (min-width: 400px) {
-    grid-template-columns: 1fr 1fr;
-  }
-  gap: 10px;
-}
-
-.quick-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: rgba(255, 255, 255, 0.85);
-  font-family: var(--font-display);
-  font-size: 13px;
-  text-decoration: none;
-  padding: 12px 14px;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: 0.2s all;
+.quick-links .title {
+  margin: 0 0 12px;
+  font-size: 1rem;
   text-align: left;
+  text-transform: uppercase;
+  text-shadow: none;
+  letter-spacing: 0.08em;
+}
+
+.grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid li {
+  display: flex;
+}
+
+.tile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
   min-width: 0;
-  font-weight: 700;
+  min-height: 72px;
+  margin: 0;
+  padding: 10px 8px;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
 }
 
-.quick-link span {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.tile:hover,
+.tile:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
 }
 
-.quick-link:hover {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.25);
-}
-
-.quick-link-icon {
-  font-size: 16px;
-  flex: 0 0 auto;
+.tile-icon {
+  font-size: 24px;
 }
 
 .icon-blue {
@@ -131,36 +127,7 @@ const openManual = () => {
   color: var(--neon-pink, #ec4899);
 }
 
-.icon-teal {
-  color: var(--neon-cyan, #2dd4bf);
-}
-
 .icon-social {
   color: var(--neon-social, #cc00ff);
-}
-
-@container (max-width: 320px) {
-  .quick-link {
-    font-size: 12px;
-    padding: 10px 12px;
-    gap: 6px;
-  }
-
-  .quick-link-icon {
-    font-size: 14px;
-  }
-}
-
-@container (min-width: 480px) {
-  .quick-link {
-    font-size: 15px;
-    padding: 16px 18px;
-    gap: 10px;
-    border-radius: 10px;
-  }
-
-  .quick-link-icon {
-    font-size: 20px;
-  }
 }
 </style>

@@ -48,7 +48,7 @@
               </router-link>
             </div>
 
-            <!-- Reihe 2: Trailer | Daily + Singleplayer -->
+            <!-- Reihe 2: Trailer | Singleplayer + Editor -->
             <div class="row2">
               <YoutubeEmbed
                 class="o7"
@@ -58,7 +58,7 @@
               />
 
               <div class="stack">
-              <router-link
+                <router-link
                   to="/singleplayer"
                   data-sfx="click"
                   class="tile-link o5"
@@ -72,41 +72,10 @@
                     :max-players="1"
                   />
                 </router-link>
-                <SelectionTile
-                  class="o6"
-                  data-sfx="click"
-                  :icon-name="
-                    dailyStore.hasPlayedToday
-                      ? 'pixel:numbered-list-solid'
-                      : 'pixel:star-solid'
-                  "
-                  :max-players="1"
-                  :btn-function="startDaily"
-                  btn-text="DAILY CHALLENGE"
-                  :sub-title="
-                    dailyStore.hasPlayedToday
-                      ? 'Check today\'s leaderboard'
-                      : 'New set and leaderboard daily'
-                  "
-                  btn-color="var(--neon-orange)"
-                  :loading="isDailyPending"
-                  :corner-text="timeLeft"
-                />
-              </div>
-            </div>
-
-            <!-- Reihe 3: Top player + Quick links | Editor + Streamer mode -->
-            <div class="row3">
-              <div class="bento-card o10">
-                <TopPlayer />
-                <QuickLinks />
-              </div>
-
-              <div class="stack">
                 <router-link
                   to="/editor"
                   data-sfx="click"
-                  class="tile-link o8"
+                  class="tile-link o6"
                 >
                   <SelectionTile
                     icon-name="pixel:pencil-solid"
@@ -116,20 +85,17 @@
                     :feature-badges="['16×16 canvas', 'No login required']"
                   />
                 </router-link>
+              </div>
+            </div>
 
-                <router-link
-                  to="/stream"
-                  data-sfx="click"
-                  class="tile-link o9"
-                >
-                  <SelectionTile
-                    icon-name="fa6-brands:twitch"
-                    btn-text="STREAMER MODE"
-                    sub-title="Let your chat play along on Twitch or YouTube"
-                    btn-color="#a970ff"
-                    :feature-badges="['Twitch & YouTube', 'Chat plays along']"
-                  />
-                </router-link>
+            <!-- Reihe 3: Länderwertung | Quick links -->
+            <div class="row3">
+              <div class="bento-card o8">
+                <CountryRankings />
+              </div>
+
+              <div class="bento-card o9">
+                <QuickLinks />
               </div>
             </div>
           </div>
@@ -141,7 +107,7 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, ref, watch } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import { usePlayerStore } from "@/stores/player";
 import { getRandomUserName } from "@/utils/random";
 import LoadingOverlay from "@/components/page-layout/LoadingOverlay.vue";
@@ -152,58 +118,21 @@ import { useGameStore } from "@/stores/game";
 import FooterApp from "@/components/page-layout/FooterApp.vue";
 import HeaderApp from "@/components/page-layout/HeaderApp.vue";
 import SelectionTile from "@/components/page-ui/SelectionTile.vue";
-import TopPlayer from "@/components/game-ui/TopPlayer.vue";
 import YoutubeEmbed from "@/components/page-ui/YoutubeEmbed.vue";
-import StepsComponent from "@/components/page-ui/StepsComponent.vue";
 import QuickLinks from "@/components/page-ui/QuickLinks.vue";
-import { useDailyStore } from "@/stores/daily";
 import { useRouter } from "vue-router";
-import { useDailyCountDown } from "@/composables/useDailyCountDown";
 import HomeHero from "@/components/page-ui/HomeHero.vue";
+import CountryRankings from "@/components/page-ui/CountryRankings.vue";
 
 const channelStore = useChannelStore();
 const playerStore = usePlayerStore();
 const configStore = useConfigStore();
-const dailyStore = useDailyStore();
 const isFullscreen = ref(!!document.documentElement.fullscreenElement);
 channelStore.playerId = playerStore.controllerId;
-const { prepareGame, createRounds, resetAndStartGame } = useGameStore();
-const { timeLeft } = useDailyCountDown();
+const { createRounds, resetAndStartGame } = useGameStore();
 const isTwitchLive = ref(false);
 
 const router = useRouter();
-
-const isDailyPending = ref(false);
-let stopDailyWatch = null;
-
-const proceedToDaily = () => {
-  prepareGame(10, dailyStore.dailyRounds);
-  playerStore.gameMode = dailyStore.mode;
-  router.push(dailyStore.hasPlayedToday ? "/rankings-daily" : "/daily");
-};
-
-const startDaily = () => {
-  if (isDailyPending.value) return;
-
-  // Daten schon da -> direkt weiter
-  if (!dailyStore.isLoading) {
-    proceedToDaily();
-    return;
-  }
-
-  // Daten laden noch -> Loading-State, danach automatisch weiter
-  isDailyPending.value = true;
-  stopDailyWatch = watch(
-    () => dailyStore.isLoading,
-    (loading) => {
-      if (loading) return;
-      stopDailyWatch?.();
-      stopDailyWatch = null;
-      isDailyPending.value = false;
-      proceedToDaily();
-    },
-  );
-};
 
 const startClassic = () => {
   resetAndStartGame(createRounds(10));
@@ -250,7 +179,6 @@ onMounted(() => {
 });
 
 onUnmounted(() => {
-  stopDailyWatch?.();
   if (idleHandle !== null) cancelIdleCallback(idleHandle);
   if (timeoutHandle !== null) clearTimeout(timeoutHandle);
   document.removeEventListener("fullscreenchange", updateFullscreenStatus);
@@ -320,12 +248,6 @@ h2 {
   grid-template-columns: 1fr;
 }
 
-@media (min-width: 1024px) {
-  .content-wrapper {
-    grid-template-columns: 1fr;
-  }
-}
-
 .mode-section {
   display: grid;
   grid-template-columns: 1fr;
@@ -340,8 +262,7 @@ h2 {
 .bento-card {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 24px;
+  min-width: 0;
   background:
     radial-gradient(
       circle at 50% 50%,
@@ -379,7 +300,6 @@ h2 {
   .o7 { order: 7; }
   .o8 { order: 8; }
   .o9 { order: 9; }
-  .o10 { order: 10; }
 }
 
 /* Mittlere Breakpoints: äußere Reihen bleiben erhalten */
