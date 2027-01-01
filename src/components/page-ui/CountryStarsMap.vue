@@ -9,7 +9,6 @@ import {
 } from '@/composables/useCountryStars'
 
 const props = defineProps<{
-  /** Bereits nach der aktiven Metrik sortiert */
   ranking: { country: string; sum: number; avg: number }[]
   metric: CountryMetric
 }>()
@@ -18,6 +17,116 @@ const paths = Object.entries(world.countries as Record<string, string>)
 
 const hovered = ref<string | null>(null)
 const pinned = ref<string | null>(null)
+
+const MIN_ZOOM = 1
+const MAX_ZOOM = 3
+
+const svgRef = ref<SVGSVGElement | null>(null)
+const zoom = ref(1)
+const pan = ref({ x: 0, y: 0 })
+
+const isDragging = ref(false)
+const dragStart = { x: 0, y: 0, panX: 0, panY: 0 }
+let dragMoved = false
+
+const viewBox = computed(() => {
+  const w = world.width / zoom.value
+  const h = world.height / zoom.value
+  return `${pan.value.x} ${pan.value.y} ${w} ${h}`
+})
+
+const clampPan = (x: number, y: number, z: number) => {
+  const w = world.width / z
+  const h = world.height / z
+  return {
+    x: Math.min(Math.max(0, x), world.width - w),
+    y: Math.min(Math.max(0, y), world.height - h)
+  }
+}
+
+const resetZoom = () => {
+  zoom.value = 1
+  pan.value = { x: 0, y: 0 }
+}
+
+const onWheel = (event: WheelEvent) => {
+  const svg = svgRef.value
+  if (!svg) return
+
+  const rect = svg.getBoundingClientRect()
+  const relX = (event.clientX - rect.left) / rect.width
+  const relY = (event.clientY - rect.top) / rect.height
+
+  const currentW = world.width / zoom.value
+  const currentH = world.height / zoom.value
+  const cursorX = pan.value.x + relX * currentW
+  const cursorY = pan.value.y + relY * currentH
+
+  const delta =
+    event.deltaMode === 1
+      ? event.deltaY * 32
+      : event.deltaMode === 2
+        ? event.deltaY * rect.height
+        : event.deltaY
+
+  const clampedDelta = Math.max(-180, Math.min(180, delta))
+  const factor = Math.exp(-clampedDelta * 0.003)
+  const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom.value * factor))
+
+  if (nextZoom <= 1.02) {
+    resetZoom()
+    return
+  }
+
+  const nextW = world.width / nextZoom
+  const nextH = world.height / nextZoom
+
+  zoom.value = nextZoom
+  pan.value = clampPan(cursorX - relX * nextW, cursorY - relY * nextH, nextZoom)
+}
+
+const onPointerDown = (event: PointerEvent) => {
+  if (event.button !== 0 || zoom.value <= 1) return
+  isDragging.value = true
+  dragMoved = false
+  dragStart.x = event.clientX
+  dragStart.y = event.clientY
+  dragStart.panX = pan.value.x
+  dragStart.panY = pan.value.y
+}
+
+const onPointerMove = (event: PointerEvent) => {
+  if (!isDragging.value || !svgRef.value) return
+
+  const dx = event.clientX - dragStart.x
+  const dy = event.clientY - dragStart.y
+  if (Math.hypot(dx, dy) > 4) {
+    dragMoved = true
+    hovered.value = null
+  }
+
+  const rect = svgRef.value.getBoundingClientRect()
+  const scaleX = world.width / zoom.value / rect.width
+  const scaleY = world.height / zoom.value / rect.height
+
+  pan.value = clampPan(
+    dragStart.panX - dx * scaleX,
+    dragStart.panY - dy * scaleY,
+    zoom.value
+  )
+}
+
+const onPointerUp = () => {
+  isDragging.value = false
+}
+
+const onSvgClick = () => {
+  if (dragMoved) {
+    dragMoved = false
+    return
+  }
+  pinned.value = null
+}
 
 const byCode = computed(
   () =>
@@ -33,7 +142,16 @@ const maxValue = computed(() =>
   Math.max(1, ...props.ranking.map((entry) => entry[props.metric]))
 )
 
-// Wurzel-Skala, damit kleine Länder neben dem Spitzenreiter sichtbar bleiben
+const globals = computed(() => {
+  const sum = props.ranking.reduce((acc, entry) => acc + entry.sum, 0)
+  const avg =
+    props.ranking.length > 0
+      ? props.ranking.reduce((acc, entry) => acc + entry.avg, 0) /
+        props.ranking.length
+      : 0
+  return { sum, avg }
+})
+
 const getStrength = (code: string) => {
   const value = byCode.value.get(code)?.entry[props.metric]
   return value ? 0.3 + 0.7 * Math.sqrt(value / maxValue.value) : null
@@ -48,36 +166,55 @@ const active = computed(() => {
 })
 
 const togglePin = (code: string) => {
+  if (dragMoved) return
   pinned.value = pinned.value === code ? null : code
 }
 </script>
 
 <template>
   <div class="world-map">
-    <svg
-      class="map"
-      :viewBox="`0 0 ${world.width} ${world.height}`"
-      role="img"
-      aria-label="World map of collected stars per country"
-      @click="pinned = null"
-      @pointerleave="hovered = null"
-    >
-      <path class="land" :d="world.other" @pointerenter="hovered = null" />
-      <path
-        v-for="[code, d] in paths"
-        :key="code"
-        :d="d"
-        class="country"
-        :class="{
-          ranked: getStrength(code) !== null,
-          active: activeCode === code
-        }"
-        :style="{ '--strength': getStrength(code) ?? 1 }"
-        @pointerenter="hovered = code"
-        @pointerleave="hovered = null"
-        @click.stop="togglePin(code)"
-      />
-    </svg>
+    <div class="viewport" :style="{ '--zoom': zoom }">
+      <svg
+        ref="svgRef"
+        class="map"
+        :class="{ panning: isDragging }"
+        :viewBox="viewBox"
+        role="img"
+        aria-label="World map of collected stars per country"
+        @wheel.prevent="onWheel"
+        @pointerdown="onPointerDown"
+        @pointermove="onPointerMove"
+        @pointerup="onPointerUp"
+        @pointercancel="onPointerUp"
+        @click="onSvgClick"
+        @pointerleave="hovered = null; onPointerUp()"
+      >
+        <path class="land" :d="world.other" @pointerenter="hovered = null" />
+        <path
+          v-for="[code, d] in paths"
+          :key="code"
+          :d="d"
+          class="country"
+          :class="{
+            ranked: getStrength(code) !== null,
+            active: activeCode === code
+          }"
+          :style="{ '--strength': getStrength(code) ?? 1 }"
+          @pointerenter="!isDragging && (hovered = code)"
+          @pointerleave="hovered = null"
+          @click.stop="togglePin(code)"
+        />
+      </svg>
+
+      <button
+        v-if="zoom > 1"
+        type="button"
+        class="reset-btn"
+        @click.stop="resetZoom"
+      >
+        Reset ({{ Math.round(zoom * 100) }}%)
+      </button>
+    </div>
 
     <div class="info" aria-live="polite">
       <template v-if="active">
@@ -104,7 +241,27 @@ const togglePin = (code: string) => {
         </template>
         <span v-else class="empty">No stars yet</span>
       </template>
-      <span v-else class="empty">Hover or click a country</span>
+      <template v-else>
+        <img
+          class="flag"
+          :src="getFlagUrl('un')"
+          alt=""
+          width="28"
+          height="20"
+        />
+        <span class="name">Global</span>
+        <span class="badge">{{ props.ranking.length }} countries</span>
+        <span class="stat">
+          <span class="stat-label">Total</span>
+          <span class="star" aria-hidden="true">★</span>
+          {{ formatStars(globals.sum) }}
+        </span>
+        <span class="stat">
+          <span class="stat-label">Average</span>
+          <span class="star" aria-hidden="true">★</span>
+          {{ formatStars(globals.avg) }}
+        </span>
+      </template>
     </div>
   </div>
 </template>
@@ -118,10 +275,20 @@ const togglePin = (code: string) => {
   background: rgba(255, 255, 255, 0.03);
 }
 
+.viewport {
+  position: relative;
+  overflow: hidden;
+}
+
 .map {
   display: block;
   width: 100%;
   height: auto;
+  user-select: none;
+}
+
+.map.panning {
+  cursor: grabbing;
 }
 
 .land,
@@ -129,10 +296,9 @@ const togglePin = (code: string) => {
   fill: rgba(255, 255, 255, 0.13);
 }
 
-/* Unsichtbarer Rand schließt die Lücken zwischen den Pixeln beim Hovern */
 .country {
   stroke: transparent;
-  stroke-width: 0.36;
+  stroke-width: calc(0.36 / var(--zoom, 1));
   pointer-events: all;
   cursor: pointer;
 }
@@ -145,6 +311,20 @@ const togglePin = (code: string) => {
 .country.active {
   fill: #ffd54a;
   fill-opacity: 1;
+}
+
+.reset-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 6px;
+  background: rgba(20, 20, 24, 0.85);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .info {
