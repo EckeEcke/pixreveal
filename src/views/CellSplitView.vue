@@ -29,6 +29,7 @@
         :count="timer"
         :is-correct="hasAnsweredCorrectly"
         :is-incorrect="hasAnswered && !hasAnsweredCorrectly"
+        :is-next-round="answerIntroActive && hasAnswered"
         :is-bonus="isSpecialRound"
         :total-score="playerStore.points"
         :currentRound="gameStore.currentRoundIndex + 1"
@@ -55,8 +56,16 @@
         :inputDisabled="
           showFinalRoundTransition ||
           showBonusRoundTransition ||
+          answerIntroActive ||
           gameStore.gameState !== 'revealing'
         "
+        :intro-active="answerIntroActive"
+        :suppress-feedback="
+          answerIntroActive ||
+          showFinalRoundTransition ||
+          showBonusRoundTransition
+        "
+        @intro-done="handleAnswerIntroDone"
         @answered="handleAnswer"
       />
     </section>
@@ -128,11 +137,13 @@ const pixelCanvasRef = ref<{
 const pixelData = ref<number[][]>([])
 const hasAnswered = ref(false)
 const hasAnsweredCorrectly = ref(false)
+const answerIntroActive = ref(false)
 const timerDuration = computed(() => unref(configStore.revealTime) || 15)
 const timer = ref(timerDuration.value)
 
 let timerIntervalId: number | null = null
 let feedbackTimeoutId: number | null = null
+let answerIntroDelayTimeoutId: number | null = null
 
 const currentRound = computed(() => gameStore.currentRound)
 const maxRounds = computed(() => configStore.maxRounds)
@@ -167,8 +178,10 @@ const handleBonusRoundDone = () => {
 const clearAllLocalTimers = () => {
   workerClearInterval(timerIntervalId)
   workerClearTimeout(feedbackTimeoutId)
+  workerClearTimeout(answerIntroDelayTimeoutId)
   timerIntervalId = null
   feedbackTimeoutId = null
+  answerIntroDelayTimeoutId = null
 }
 
 const startTimer = () => {
@@ -193,12 +206,20 @@ const setupDrawing = () => {
   if (!currentRound.value) return
 
   clearAllLocalTimers()
-  hasAnswered.value = false
-  hasAnsweredCorrectly.value = false
+  answerIntroActive.value = true
+  pixelData.value = []
+}
 
-  pixelData.value = currentRound.value.data
-
-  startTimer()
+const handleAnswerIntroDone = () => {
+  if (!answerIntroActive.value || !currentRound.value) return
+  answerIntroDelayTimeoutId = workerSetTimeout(() => {
+    answerIntroDelayTimeoutId = null
+    answerIntroActive.value = false
+    hasAnswered.value = false
+    hasAnsweredCorrectly.value = false
+    pixelData.value = currentRound.value!.data
+    startTimer()
+  }, 400)
 }
 
 const goToNextRound = () => {
@@ -279,8 +300,6 @@ watch(
       return
     }
 
-    hasAnswered.value = false
-    hasAnsweredCorrectly.value = false
     clearAllLocalTimers()
     if (transition === "final") showFinalRoundTransition.value = true
     else showBonusRoundTransition.value = true

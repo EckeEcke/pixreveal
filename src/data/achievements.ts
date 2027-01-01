@@ -3,11 +3,12 @@ export type AchievementId =
   | "play-singleplayer"
   | "speed-demon"
   | "perfect-round"
-  | "play-daily"
   | "play-party"
   | "play-online"
   | "win-party"
   | "win-online"
+  | "easter-egg-hunter"
+  | "star-collector"
   | "completionist";
 
 export type Achievement = {
@@ -43,12 +44,6 @@ export const ACHIEVEMENTS: Achievement[] = [
     icon: "💯",
   },
   {
-    id: "play-daily",
-    title: "Daily Challenger",
-    description: "Play the Daily Challenge.",
-    icon: "📅",
-  },
-  {
     id: "play-party",
     title: "Party Gamer",
     description: "Play a Party match as a player.",
@@ -71,6 +66,18 @@ export const ACHIEVEMENTS: Achievement[] = [
     title: "Win an Online Game",
     description: "Finish an Online game in first place.",
     icon: "👑",
+  },
+  {
+    id: "easter-egg-hunter",
+    title: "Easter Egg Hunter",
+    description: "Enter the P-A-R-T-Y to find a secret.",
+    icon: "🥚",
+  },
+  {
+    id: "star-collector",
+    title: "Star Collector",
+    description: "Collect 1,000+ stars across all modes.",
+    icon: "⭐",
   },
   {
     id: "completionist",

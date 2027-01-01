@@ -94,6 +94,16 @@
         class="action-row"
         type="button"
         data-sfx="click"
+        @click="emit('stats')"
+      >
+        <Icon icon="pixel:chart-up" class="action-icon action-icon--stats" aria-hidden="true" />
+        <span>STATS</span>
+        <Icon icon="pixel:chevron-right" class="row-chevron" aria-hidden="true" />
+      </button>
+      <button
+        class="action-row"
+        type="button"
+        data-sfx="click"
         @click="emit('unlockables')"
       >
         <Icon icon="pixel:lock-alt-solid" class="action-icon action-icon--unlockables" aria-hidden="true" />
@@ -119,6 +129,7 @@ const emit = defineEmits<{
   edit: [];
   achievements: [];
   unlockables: [];
+  stats: [];
 }>();
 
 const playerStore = usePlayerStore();
@@ -420,6 +431,10 @@ onMounted(() => {
 
 .action-icon--unlockables {
   color: var(--neon-cyan);
+}
+
+.action-icon--stats {
+  color: var(--neon-mint);
 }
 
 .action-row > span {

@@ -29,6 +29,7 @@
         :count="timer"
         :is-correct="hasAnsweredCorrectly"
         :is-incorrect="hasAnswered && !hasAnsweredCorrectly"
+        :is-next-round="answerIntroActive && hasAnswered"
         :is-bonus="(isBonusRound || isFinalRound) && !hasAnswered"
         :total-score="playerStore.points"
         :currentRound="gameStore.currentRoundIndex + 1"
@@ -57,8 +58,16 @@
         :inputDisabled="
           showFinalRoundTransition ||
           showBonusRoundTransition ||
+          answerIntroActive ||
           gameStore.gameState !== 'revealing'
         "
+        :intro-active="answerIntroActive"
+        :suppress-feedback="
+          answerIntroActive ||
+          showFinalRoundTransition ||
+          showBonusRoundTransition
+        "
+        @intro-done="handleAnswerIntroDone"
         @answered="handleAnswer"
       />
     </section>
@@ -130,7 +139,7 @@ const pixelCanvasRef = ref<{
 const resolution = ref(16);
 const pixelData = ref(Array(256).fill(0));
 const hasAnswered = ref(false);
-const isRevealing = ref(true);
+const answerIntroActive = ref(false);
 const hasAnsweredCorrectly = ref(false);
 const timer = ref<number>(Number(unref(configStore.revealTime)));
 const timerDuration = computed(() => Number(unref(configStore.revealTime)));
@@ -138,6 +147,7 @@ const timerDuration = computed(() => Number(unref(configStore.revealTime)));
 let timerId: number | null = null;
 let feedbackTimeoutId: number | null = null;
 let solutionTimeoutId: number | null = null;
+let answerIntroDelayTimeoutId: number | null = null;
 
 const currentRound = computed(() => gameStore.currentRound);
 const maxRounds = computed(() => Number(configStore.maxRounds));
@@ -155,8 +165,6 @@ const {
   maxRounds,
 });
 
-const suppressFilterTransition = ref(false);
-
 const handleFinalRoundDone = () => {
   markFinalRoundTransitionDone();
   setupDrawing();
@@ -171,9 +179,11 @@ const clearAllLocalTimers = () => {
   workerClearInterval(timerId);
   workerClearTimeout(feedbackTimeoutId);
   workerClearTimeout(solutionTimeoutId);
+  workerClearTimeout(answerIntroDelayTimeoutId);
   timerId = null;
   feedbackTimeoutId = null;
   solutionTimeoutId = null;
+  answerIntroDelayTimeoutId = null;
 };
 
 const startTimer = () => {
@@ -198,22 +208,21 @@ const setupDrawing = () => {
 
   clearAllLocalTimers();
 
-  hasAnswered.value = false;
-  hasAnsweredCorrectly.value = false;
+  answerIntroActive.value = true;
+  pixelData.value = [];
+};
 
-  suppressFilterTransition.value = true;
-  isRevealing.value = true;
-
-  pixelData.value = currentRound.value.data;
-  resolution.value = Math.sqrt(pixelData.value.length);
-
-  startTimer();
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      suppressFilterTransition.value = false;
-    });
-  });
+const handleAnswerIntroDone = () => {
+  if (!answerIntroActive.value || !currentRound.value) return;
+  answerIntroDelayTimeoutId = workerSetTimeout(() => {
+    answerIntroDelayTimeoutId = null;
+    answerIntroActive.value = false;
+    hasAnswered.value = false;
+    hasAnsweredCorrectly.value = false;
+    pixelData.value = currentRound.value!.data;
+    resolution.value = Math.sqrt(pixelData.value.length);
+    startTimer();
+  }, 400);
 };
 
 const goToNextRound = () => {
@@ -287,15 +296,11 @@ watch(
     if (newState === "revealing") {
       const transition = shouldShowTransitionOnRevealing();
       if (transition === "final") {
-        hasAnswered.value = false;
-        hasAnsweredCorrectly.value = false;
         clearAllLocalTimers();
         showFinalRoundTransition.value = true;
         return;
       }
       if (transition === "bonus") {
-        hasAnswered.value = false;
-        hasAnsweredCorrectly.value = false;
         clearAllLocalTimers();
         showBonusRoundTransition.value = true;
         return;

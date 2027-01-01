@@ -209,6 +209,8 @@ const handleAnswer = (selectedAnswer: { isCorrect?: boolean } | null) => {
     pixelCanvasRef.value?.triggerIncorrectAnswer()
   }
 
+  playerStore.pushToAnswerHistory(selectedAnswer?.isCorrect ?? false)
+
   revealTimeoutId = workerSetTimeout(() => {
     isRevealing.value = false
 

@@ -77,6 +77,7 @@ import ButtonPrimary from "@/components/page-ui/ButtonPrimary.vue"
 import ButtonSecondary from "@/components/page-ui/ButtonSecondary.vue"
 import DailyCountdown from "@/components/page-ui/DailyCountdown.vue"
 import { useAchievementsStore } from "@/stores/achievements"
+import { recordAnswerStats, recordCompletedGame } from "@/utils/playerStats"
 
 const router = useRouter()
 
@@ -146,7 +147,11 @@ const recomputeScale = () => {
 }
 
 onMounted(async () => {
-  void achievementsStore.unlock("play-daily")
+  recordCompletedGame("daily")
+  recordAnswerStats(
+    playerStore.answerHistory.filter(Boolean).length,
+    playerStore.answerHistory.length,
+  )
   await nextTick()
   recomputeScale()
   resizeObserver = new ResizeObserver(recomputeScale)

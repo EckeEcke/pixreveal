@@ -53,6 +53,7 @@
     @edit="openPlayerEditor"
     @achievements="openAchievements"
     @unlockables="openUnlockables"
+    @stats="openStats"
   />
   <AchievementsModal
     v-if="showAchievementsModal"
@@ -61,6 +62,10 @@
   <UnlockablesModal
     v-if="showUnlockablesModal"
     @close="showUnlockablesModal = false"
+  />
+  <StatsModal
+    v-if="showStatsModal"
+    @close="showStatsModal = false"
   />
   <PlayerEditModal
     v-if="showPlayerEditModal"
@@ -80,6 +85,7 @@ import PlayerEditModal from "@/components/modals/PlayerEditModal.vue";
 import PlayerProfileModal from "@/components/modals/PlayerProfileModal.vue";
 import AchievementsModal from "@/components/modals/AchievementsModal.vue";
 import UnlockablesModal from "@/components/modals/UnlockablesModal.vue";
+import StatsModal from "@/components/modals/StatsModal.vue";
 import { Icon } from "@iconify/vue";
 import { getAvatarStyle } from "@/utils/avatar";
 
@@ -94,6 +100,7 @@ const playerStore = usePlayerStore();
 const showPlayerProfileModal = ref(false);
 const showAchievementsModal = ref(false);
 const showUnlockablesModal = ref(false);
+const showStatsModal = ref(false);
 const showPlayerEditModal = ref(false);
 
 const openPlayerEditor = () => {
@@ -109,6 +116,11 @@ const openAchievements = () => {
 const openUnlockables = () => {
   showPlayerProfileModal.value = false;
   showUnlockablesModal.value = true;
+};
+
+const openStats = () => {
+  showPlayerProfileModal.value = false;
+  showStatsModal.value = true;
 };
 
 const avatarStyle = computed(() => {

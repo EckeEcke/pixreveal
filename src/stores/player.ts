@@ -9,6 +9,7 @@ import { selectOnlineHighlightCandidates, summarizeOnlineAnswers } from "@/utils
 import type { AvatarSpriteSheet } from "@/utils/avatar";
 import { NAME_EFFECTS, AVATAR_EFFECTS, type PlayerNameEffect, type PlayerAvatarEffect } from "@/data/unlockables";
 import { useAchievementsStore } from "@/stores/achievements";
+import { addCumulativeStars } from "@/utils/cumulativeStars";
 
 const STORAGE_KEY = "pixreveal:playerProfile";
 const CONTROLLER_ID_KEY = "pixreveal:controllerId";
@@ -169,6 +170,10 @@ export const usePlayerStore = defineStore("player", () => {
   ) => {
     const pointsToAdd = Math.min(earnedPoints, maxPoints);
     points.value += pointsToAdd;
+    const cumulativeStars = addCumulativeStars(pointsToAdd);
+    if (cumulativeStars >= 1000) {
+      void achievementsStore.unlock("star-collector");
+    }
     if (earnedPoints > 0) correctAnswers.value++;
   };
 

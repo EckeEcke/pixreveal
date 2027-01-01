@@ -155,6 +155,7 @@ import { useOnlineStore } from "@/stores/online"
 import { useGameStore } from "@/stores/game"
 import { useSoundStore } from "@/stores/sound"
 import { useAchievementsStore } from "@/stores/achievements"
+import { recordAnswerStats, recordCompletedGame, recordWin } from "@/utils/playerStats"
 
 const channelStore = useChannelStore()
 const onlineStore = useOnlineStore()
@@ -215,7 +216,10 @@ const checkAndTriggerWinnerAnimation = () => {
   if (countingUpIds.value.size > 0 || winnerAnimationShown.value || !winnerPlayer.value || waitingForFinalResults.value) return
   winnerAnimationShown.value = true
   stopCounting()
-  if (isMe(winnerPlayer.value.playerId)) void achievementsStore.unlock("win-online")
+  if (isMe(winnerPlayer.value.playerId)) {
+    void achievementsStore.unlock("win-online")
+    recordWin("online")
+  }
   showWinnerAnimation.value = true
   winnerSoundPlayed.value = true
   soundStore.playSound("winner")
@@ -354,6 +358,14 @@ onMounted(() => {
     return
   }
   void achievementsStore.unlock("play-online")
+  recordCompletedGame("online")
+  const me = playersOnline.value.find(
+    (player) => player.playerId === channelStore.playerId,
+  )
+  recordAnswerStats(
+    me?.answerHistory?.filter(Boolean).length ?? 0,
+    me?.answerHistory?.length ?? 0,
+  )
 })
 onUnmounted(() => {
   workerClearTimeout(partySoundTimer)

@@ -1,10 +1,20 @@
 <template>
-  <button class="btn-secondary" @click="$emit('clicked')">
+  <button
+    class="btn-secondary"
+    :class="{ 'is-primary-active': primaryWhenActive && !disabled }"
+    :disabled="disabled"
+    @click="$emit('clicked')"
+  >
     <slot></slot>
   </button>
 </template>
 
 <script setup lang="ts">
+defineProps<{
+  disabled?: boolean;
+  primaryWhenActive?: boolean;
+}>();
+
 defineEmits(["clicked"]);
 </script>
 
@@ -48,6 +58,27 @@ defineEmits(["clicked"]);
   box-shadow:
     rgba(45, 35, 66, 0.4) 0 1px 2px,
     rgba(0, 0, 0, 0.3) 0 -1px 0 inset;
+}
+
+.btn-secondary.is-primary-active {
+  background: var(--primary);
+  border: 2px solid black;
+  color: #fff;
+  transition: all 0.3s ease-in-out;
+  box-shadow:
+    rgba(45, 35, 66, 0.4) 0 2px 4px,
+    rgba(45, 35, 66, 0.3) 0 7px 13px -3px,
+    rgba(0, 0, 0, 0.3) 0 -3px 0 inset;
+}
+
+.btn-secondary.is-primary-active:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-4px) scale(1.05);
+}
+
+.btn-secondary.is-primary-active:active:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(0) scale(1);
 }
 
 .btn-secondary:focus-visible {

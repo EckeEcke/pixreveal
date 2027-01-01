@@ -29,6 +29,7 @@
         :max="max"
         :is-correct="isCorrect"
         :is-incorrect="isIncorrect"
+        :is-next-round="isNextRound"
         :is-sudden-death="isSuddenDeath"
         :is-creator-mode="playerStore.isCreatorMode"
         :hide-star="hideStar"
@@ -84,6 +85,7 @@ const props = defineProps<{
   max?: number
   isCorrect?: boolean
   isIncorrect?: boolean
+  isNextRound?: boolean
   totalScore?: number
   highscore?: number
   currentRound?: number

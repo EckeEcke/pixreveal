@@ -30,6 +30,7 @@
         :count="timer"
         :is-correct="hasAnsweredCorrectly"
         :is-incorrect="hasAnswered && !hasAnsweredCorrectly"
+        :is-next-round="answerIntroActive && hasAnswered"
         :is-bonus="isBonusRound || isFinalRound"
         :total-score="playerStore.points"
         :currentRound="gameStore.currentRoundIndex + 1"
@@ -43,8 +44,13 @@
           :is-revealing="true"
           :randomize-within-rows="true"
           :reveal-seed="currentRound?.revealSeed"
-          :pauseReveal="showFinalRoundTransition || showBonusRoundTransition"
+          :pauseReveal="
+            showFinalRoundTransition ||
+            showBonusRoundTransition ||
+            answerIntroActive
+          "
           :is-cover-mode="isBonusRound || isFinalRound"
+          :preview-covers="coverPreviewActive"
         />
       </div>
     </section>
@@ -56,8 +62,16 @@
         :inputDisabled="
           showFinalRoundTransition ||
           showBonusRoundTransition ||
+          answerIntroActive ||
           gameStore.gameState !== 'revealing'
         "
+        :intro-active="answerIntroActive"
+        :suppress-feedback="
+          answerIntroActive ||
+          showFinalRoundTransition ||
+          showBonusRoundTransition
+        "
+        @intro-done="handleAnswerIntroDone"
         @answered="handleAnswer"
       />
     </section>
@@ -124,16 +138,20 @@ const pixelCanvasRef = ref<{
   triggerCorrectAnswer: () => void
   triggerIncorrectAnswer: () => void
   getDisplayedPixelArray: () => number[][]
+  resetCanvas: () => void
 } | null>(null)
 
 const pixelData = ref<number[][]>([])
 const hasAnswered = ref(false)
 const hasAnsweredCorrectly = ref(false)
+const answerIntroActive = ref(false)
+const coverPreviewActive = ref(false)
 const timerDuration = computed(() => unref(configStore.revealTime) || 15)
 const timer = ref(timerDuration.value)
 
 let timerIntervalId: number | null = null
 let feedbackTimeoutId: number | null = null
+let answerIntroDelayTimeoutId: number | null = null
 
 const currentRound = computed(() => gameStore.currentRound)
 const maxRounds = computed(() => configStore.maxRounds)
@@ -168,8 +186,10 @@ const handleBonusRoundDone = () => {
 const clearAllLocalTimers = () => {
   workerClearInterval(timerIntervalId)
   workerClearTimeout(feedbackTimeoutId)
+  workerClearTimeout(answerIntroDelayTimeoutId)
   timerIntervalId = null
   feedbackTimeoutId = null
+  answerIntroDelayTimeoutId = null
 }
 
 const startTimer = () => {
@@ -194,23 +214,43 @@ const setupDrawing = () => {
   if (!currentRound.value) return
 
   clearAllLocalTimers()
-  hasAnswered.value = false
-  hasAnsweredCorrectly.value = false
+  answerIntroActive.value = true
+  if (isBonusRound.value) {
+    coverPreviewActive.value = true
+    pixelData.value = currentRound.value.data
+  } else {
+    pixelData.value = []
+    pixelCanvasRef.value?.resetCanvas()
+  }
+}
 
-  suppressFilterTransition.value = true
-
-  pixelData.value = currentRound.value.data
-
-  startTimer()
-
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      suppressFilterTransition.value = false
-    })
-  })
+const handleAnswerIntroDone = () => {
+  if (!answerIntroActive.value || !currentRound.value) return
+  answerIntroDelayTimeoutId = workerSetTimeout(() => {
+    answerIntroDelayTimeoutId = null
+    answerIntroActive.value = false
+    coverPreviewActive.value = false
+    hasAnswered.value = false
+    hasAnsweredCorrectly.value = false
+    pixelData.value = currentRound.value!.data
+    startTimer()
+  }, 400)
 }
 
 const goToNextRound = () => {
+  const nextRoundIndex = gameStore.currentRoundIndex + 1
+  const nextRound = gameStore.rounds[nextRoundIndex]
+  const nextRoundIsBonus =
+    (maxRounds.value >= 10 && nextRoundIndex === 4) ||
+    (maxRounds.value >= 15 && nextRoundIndex === 9) ||
+    (maxRounds.value >= 20 && nextRoundIndex === 14)
+
+  if (nextRoundIsBonus && nextRound?.data) {
+    coverPreviewActive.value = true
+    pixelCanvasRef.value?.resetCanvas()
+    pixelData.value = nextRound.data
+  }
+
   gameStore.nextRound()
 
   if (gameStore.isGameOver) {
@@ -279,17 +319,15 @@ watch(
     if (newState === "revealing") {
       const transition = shouldShowTransitionOnRevealing()
       if (transition === "final") {
-        hasAnswered.value = false
-        hasAnsweredCorrectly.value = false
         clearAllLocalTimers()
         showFinalRoundTransition.value = true
         return
       }
 
       if (transition === "bonus") {
-        hasAnswered.value = false
-        hasAnsweredCorrectly.value = false
         clearAllLocalTimers()
+        coverPreviewActive.value = true
+        pixelData.value = currentRound.value?.data ?? []
         showBonusRoundTransition.value = true
         return
       }

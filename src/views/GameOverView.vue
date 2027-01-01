@@ -85,6 +85,11 @@ import GameOverStar from "@/components/game-ui/GameOverStar.vue";
 import ButtonSecondary from "@/components/page-ui/ButtonSecondary.vue";
 import { useSingleplayerStart } from "@/composables/useSingleplayerStart";
 import { useAchievementsStore } from "@/stores/achievements";
+import {
+  recordAnswerStats,
+  recordCompletedGame,
+  updateBestSingleplayerScore,
+} from "@/utils/playerStats";
 
 const playerStore = usePlayerStore();
 const configStore = useConfigStore();
@@ -121,6 +126,12 @@ onMounted(() => {
   resizeGame();
   window.addEventListener("resize", resizeGame);
   submitSingleplayerScore();
+  recordCompletedGame("singleplayer");
+  updateBestSingleplayerScore(playerStore.points);
+  recordAnswerStats(
+    playerStore.answerHistory.filter(Boolean).length,
+    playerStore.answerHistory.length,
+  );
   const allSingleplayerModes = ["classic", "inspect", "gravity", "cell-split"];
   if (allSingleplayerModes.includes(playerStore.gameMode)) {
     void achievementsStore.unlock("play-singleplayer");

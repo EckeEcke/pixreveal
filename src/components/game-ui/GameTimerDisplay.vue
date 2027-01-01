@@ -15,7 +15,13 @@
       <div class="timer-content">
         <transition name="text-pop" mode="out-in">
           <span
-            v-if="isCreatorMode && count === 0"
+            v-if="isNextRound"
+            class="msg-bold next-round"
+            key="next-round"
+            >NEXT ROUND</span
+          >
+          <span
+            v-else-if="isCreatorMode && count === 0"
             class="msg-bold success"
             key="d"
             >MAKE YOUR GUESS!</span
@@ -64,6 +70,7 @@ const props = defineProps<{
   max?: number
   isCorrect?: boolean
   isIncorrect?: boolean
+  isNextRound?: boolean
   isSuddenDeath?: boolean
   isCreatorMode?: boolean
   hideStar?: boolean
@@ -201,6 +208,10 @@ const correctTier = computed<keyof typeof correctLabels>(() => {
   text-shadow:
     0 0 4px rgba(255, 255, 255, 0.3),
     1px 1px 0 #000;
+}
+
+.msg-bold.next-round {
+  color: #fff;
 }
 
 .shake-active {

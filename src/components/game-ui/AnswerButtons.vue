@@ -4,6 +4,9 @@
       class="button-wrapper"
       v-for="(answer, index) in answers"
       :key="answer.title || answer.name"
+      :class="{ 'is-intro-active': introActive }"
+      :style="{ '--intro-delay': `${index * 140}ms` }"
+      @animationend="handleIntroEnd(index, $event)"
     >
       <button
         class="answer-btn"
@@ -14,16 +17,19 @@
         }"
         :class="{
           'is-wrong':
+            !suppressFeedback &&
             hasAnswered &&
             selectedAnswer === answer &&
             (devilResult || !answer.isCorrect),
           'is-correct':
+            !suppressFeedback &&
             hasAnswered &&
             (revealCorrectAnswer || selectedAnswer === answer) &&
             answer.isCorrect &&
             !(devilResult && selectedAnswer === answer),
           'is-devil': devilMode && index === devilIndex,
           'is-long': hasLongWord(answer.title || answer.name),
+          'is-intro': introActive,
         }"
         @mouseenter="!hasAnswered && soundStore.handleHoverSound()"
         @click="checkAnswer(answer, $event, index)"
@@ -59,6 +65,14 @@ const props = defineProps({
   answers: Array,
   hasAnswered: Boolean,
   inputDisabled: Boolean,
+  introActive: {
+    type: Boolean,
+    default: false,
+  },
+  suppressFeedback: {
+    type: Boolean,
+    default: false,
+  },
   revealCorrectAnswer: {
     type: Boolean,
     default: true,
@@ -69,7 +83,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(["answered", "devil-clicked"]);
+const emit = defineEmits(["answered", "devil-clicked", "intro-done"]);
 
 const buttonColors = [
   { color: "var(--neon-pink)", glow: "var(--pink-glow)" },
@@ -82,6 +96,16 @@ const buttonColors = [
 const LONG_WORD_LENGTH = 10;
 const hasLongWord = (label = "") =>
   label.split(" ").some((word) => word.length >= LONG_WORD_LENGTH);
+
+const handleIntroEnd = (index, event) => {
+  if (
+    props.introActive &&
+    event.target === event.currentTarget &&
+    index === props.answers.length - 1
+  ) {
+    emit("intro-done");
+  }
+};
 
 const configStore = useConfigStore();
 const soundStore = useSoundStore();
@@ -221,6 +245,22 @@ onUnmounted(() => {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
   width: 100%;
+}
+
+.button-wrapper.is-intro-active {
+  animation: answer-button-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--intro-delay);
+}
+
+@keyframes answer-button-enter {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @media (min-width: 1024px) {
@@ -371,6 +411,18 @@ onUnmounted(() => {
 .answer-btn:disabled:not(.is-correct):not(.is-wrong) {
   opacity: 0.2;
   filter: grayscale(0.7);
+}
+
+.answer-btn.is-intro:disabled:not(.is-correct):not(.is-wrong) {
+  opacity: 1;
+  filter: none;
+  cursor: default;
+  pointer-events: none;
+  background: rgba(20, 16, 38, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  text-shadow: none;
+  transition: none;
 }
 
 /* Unter 1024px (2x2-Grid): immer Platz für zwei Zeilen */

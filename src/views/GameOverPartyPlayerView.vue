@@ -78,6 +78,7 @@ import { usePartyStore } from "@/stores/party";
 import { usePlayerStore } from "@/stores/player";
 import { useSoundStore } from "@/stores/sound";
 import { useAchievementsStore } from "@/stores/achievements";
+import { recordAnswerStats, recordCompletedGame, recordWin } from "@/utils/playerStats";
 import WinnerAnimation from "@/components/game-ui/WinnerAnimation.vue";
 import EmojiButtons from "@/components/game-ui/EmojiButtons.vue";
 
@@ -106,12 +107,20 @@ const isWinner = computed(
 
 onMounted(() => {
   void achievementsStore.unlock("play-party");
+  recordCompletedGame("party");
+  recordAnswerStats(
+    ownPlayer.value.correctAnswers,
+    ownPlayer.value.correctAnswers + ownPlayer.value.wrongAnswers,
+  );
 });
 
 watch(
   isWinner,
   (won) => {
-    if (won) void achievementsStore.unlock("win-party");
+    if (won) {
+      void achievementsStore.unlock("win-party");
+      recordWin("party");
+    }
   },
   { immediate: true },
 );

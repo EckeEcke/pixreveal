@@ -210,7 +210,11 @@ const startReveal = () => {
   displayedPixels.value = []
   lastFrameTime = null
 
-  if (!props.pixelArray || !props.pixelArray[0]) return
+  if (!props.pixelArray || !props.pixelArray[0]) {
+    const ctx = getContext()
+    ctx?.clearRect(0, 0, internalSize, internalSize)
+    return
+  }
 
   const allVisible = [...flatPixelList.value]
   if (!props.isRevealing) {

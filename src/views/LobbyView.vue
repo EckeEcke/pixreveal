@@ -38,10 +38,16 @@
               <Icon icon="pixel:link-solid" aria-hidden="true" />
               COPY INVITE LINK
             </button>
-            <button v-if="canNativeShare" class="lobby-btn" type="button" data-sfx="click" @click="shareNative">
+            <ButtonSecondary
+              v-if="canNativeShare"
+              class="lobby-btn"
+              type="button"
+              data-sfx="click"
+              @clicked="shareNative"
+            >
               <Icon icon="pixel:share" aria-hidden="true" />
               SHARE
-            </button>
+            </ButtonSecondary>
           </div>
           <details class="lobby-qr" :class="{ 'party-qr': isParty }" :open="isDesktopLobby">
             <summary>
@@ -158,6 +164,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import PlayerDisplay from "@/components/game-ui/PlayerDisplay.vue";
 import ButtonPrimary from "@/components/page-ui/ButtonPrimary.vue";
+import ButtonSecondary from "@/components/page-ui/ButtonSecondary.vue";
 import { useOnlineStore } from "@/stores/online";
 import { useConfigStore } from "@/stores/config";
 import { useChannelStore } from "@/stores/channel";

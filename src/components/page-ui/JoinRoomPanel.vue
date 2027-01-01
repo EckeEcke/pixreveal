@@ -37,6 +37,7 @@
         <ButtonSecondary
           class="join-btn"
           :disabled="channelStore.isLoading || !joinRoomId || joinRoomId.length !== ROOM_ID_LENGTH"
+          :primary-when-active="joinRoomId.length === ROOM_ID_LENGTH"
           data-sfx="click"
           @clicked="joinGame"
         >
@@ -71,6 +72,7 @@ import { Icon } from "@iconify/vue"
 import { usePlayerStore } from "@/stores/player"
 import { useSoundStore } from "@/stores/sound"
 import { useChannelStore } from "@/stores/channel"
+import { useAchievementsStore } from "@/stores/achievements"
 import { getAvatarStyle } from "@/utils/avatar"
 import { ROOM_ID_LENGTH } from "@/utils/crypto"
 import PlayerEditModal from "@/components/modals/PlayerEditModal.vue"
@@ -84,6 +86,7 @@ const props = defineProps({
 
 const route = useRoute()
 const playerStore = usePlayerStore()
+const achievementsStore = useAchievementsStore()
 const soundStore = useSoundStore()
 const channelStore = useChannelStore()
 
@@ -152,6 +155,7 @@ const triggerPartyConfetti = () => {
 
 watch(isPartyEasterEgg, (active) => {
   if (!active) return
+  void achievementsStore.unlock("easter-egg-hunter")
   soundStore.playSound("click")
   triggerPartyConfetti()
 })
@@ -162,6 +166,7 @@ const joinGame = () => {
   const normalized = joinRoomId.value.toUpperCase().trim()
 
   if (normalized === "PARTY") {
+    void achievementsStore.unlock("easter-egg-hunter")
     soundStore.playSound("click")
     triggerPartyConfetti()
     return

@@ -25,6 +25,7 @@ const props = defineProps({
   revealSeed: [String, Number],
   // Bonusrunde: Deckpixel fallen von oben nach unten herunter
   isCoverMode: Boolean,
+  previewCovers: Boolean,
 });
 
 const internalSize = 600;
@@ -147,7 +148,15 @@ const getDeltaTime = () => {
 };
 
 const initGravityEffect = () => {
-  if (!props.pixelArray || !props.pixelArray.length) return;
+  if (!props.pixelArray || !props.pixelArray.length) {
+    showRoundResult.value = false;
+    activePixels.value = [];
+    animatedPhysicsPixels.value = [];
+    clearCovers();
+    const ctx = getContext()
+    ctx?.clearRect(0, 0, internalSize, internalSize)
+    return;
+  }
 
   showRoundResult.value = false;
   animatedPhysicsPixels.value = [];
@@ -361,7 +370,9 @@ const updateAndDrawPhysicsPixels = (ctx, baseSize, dt) => {
 
 const render = () => {
   const canvas = canvasRef.value;
-  if (!canvas || (props.pauseReveal && !showRoundResult.value)) {
+  const isCoverPreview =
+    props.previewCovers && props.isCoverMode && !showRoundResult.value;
+  if (!canvas || (props.pauseReveal && !showRoundResult.value && !isCoverPreview)) {
     lastFrameTime = null;
     setAnimationFrameId(requestAnimationFrame(render));
     return;
@@ -370,7 +381,7 @@ const render = () => {
   const ctx = getContext();
   if (!ctx) return;
 
-  const dt = getDeltaTime();
+  const dt = isCoverPreview ? 0 : getDeltaTime();
 
   const resolution = props.pixelArray?.length || 16;
   const { cellSize, gap, baseSize } = calculateGrid(resolution);
@@ -509,6 +520,15 @@ const playPop = () => {
   if (!getAnimationFrameId()) render();
 };
 
+const resetCanvas = () => {
+  showRoundResult.value = false;
+  activePixels.value = [];
+  animatedPhysicsPixels.value = [];
+  clearCovers();
+  const ctx = getContext();
+  ctx?.clearRect(0, 0, internalSize, internalSize);
+};
+
 defineExpose({
   getDisplayedPixelArray,
   getRevealProgress,
@@ -518,6 +538,7 @@ defineExpose({
   playPop,
   triggerCorrectAnswer,
   triggerIncorrectAnswer,
+  resetCanvas,
 });
 
 watch(

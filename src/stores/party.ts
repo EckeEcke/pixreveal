@@ -29,6 +29,8 @@ import type { PowerupType } from "@/composables/usePowerups"
 import { MAX_PLAYERS_PARTY_NON_HOST } from "@/stores/channel.constants"
 import { getPartyBotCorrectChance, type PartyBot } from "@/data/partyBots"
 import { getPartyAnswerPoints } from "@/utils/partyScoring"
+import { addCumulativeStars } from "@/utils/cumulativeStars"
+import { useAchievementsStore } from "@/stores/achievements"
 
 type PartyLobbyBot = Pick<
   PartyBot,
@@ -37,6 +39,7 @@ type PartyLobbyBot = Pick<
 
 export const usePartyStore = defineStore("party", () => {
   const channelStore = useChannelStore()
+  const achievementsStore = useAchievementsStore()
   const gameStore = useGameStore()
   const soundStore = useSoundStore()
   const configStore = useConfigStore()
@@ -596,11 +599,19 @@ export const usePartyStore = defineStore("party", () => {
     if (playerId) {
       const player = players.value.find((p) => p.playerId === playerId)
       if (player) {
-        player.points += getPartyAnswerPoints(
+        const pointsEarned = getPartyAnswerPoints(
           isCorrect,
           gameStore.currentRoundIndex,
           configStore.maxRounds,
         )
+        player.points += pointsEarned
+
+        if (playerId === channelStore.playerId && pointsEarned > 0) {
+          const cumulativeStars = addCumulativeStars(pointsEarned)
+          if (cumulativeStars >= 1000) {
+            void achievementsStore.unlock("star-collector")
+          }
+        }
 
         if (isCorrect) {
           player.correctAnswers += 1
@@ -912,6 +923,20 @@ export const usePartyStore = defineStore("party", () => {
     bindEvent(
       "client-party-player-scores",
       (data: { players: PartyPlayer[] }) => {
+        const previousMe = players.value.find(
+          (player) => player.playerId === channelStore.playerId,
+        )
+        const nextMe = data.players.find(
+          (player) => player.playerId === channelStore.playerId,
+        )
+        if (previousMe && nextMe && nextMe.points > previousMe.points) {
+          const cumulativeStars = addCumulativeStars(
+            nextMe.points - previousMe.points,
+          )
+          if (cumulativeStars >= 1000) {
+            void achievementsStore.unlock("star-collector")
+          }
+        }
         players.value = data.players
       }
     )

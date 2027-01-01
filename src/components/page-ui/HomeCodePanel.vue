@@ -16,6 +16,7 @@
         <ButtonSecondary
           class="join-btn"
           :disabled="!canSubmit"
+          :primary-when-active="canSubmit"
           data-sfx="click"
           @clicked="submit"
         >
@@ -31,12 +32,14 @@ import { computed, onBeforeUnmount, ref, watch } from "vue"
 import { useRouter } from "vue-router"
 import confetti from "canvas-confetti"
 import { useSoundStore } from "@/stores/sound"
+import { useAchievementsStore } from "@/stores/achievements"
 import { ROOM_ID_LENGTH, parseModeFromRoomId } from "@/utils/crypto"
 import RoomIdInput from "@/components/page-ui/RoomIdInput.vue"
 import ButtonSecondary from "@/components/page-ui/ButtonSecondary.vue"
 
 const router = useRouter()
 const soundStore = useSoundStore()
+const achievementsStore = useAchievementsStore()
 
 const code = ref("")
 const error = ref("")
@@ -80,6 +83,7 @@ watch(code, () => {
 
 watch(isPartyEasterEgg, (active) => {
   if (!active) return
+  void achievementsStore.unlock("easter-egg-hunter")
   soundStore.playSound("click")
   triggerPartyConfetti()
 })
@@ -89,6 +93,7 @@ const submit = () => {
 
   // "PARTY" ist kein Raum, sondern nur das Easter Egg
   if (isPartyEasterEgg.value) {
+    void achievementsStore.unlock("easter-egg-hunter")
     soundStore.playSound("click")
     triggerPartyConfetti()
     return
