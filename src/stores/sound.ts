@@ -21,6 +21,7 @@ import shuffleSound from "@/assets/audio/shuffle.mp3";
 import devilSound from "@/assets/audio/devil.mp3";
 import fartSound from "@/assets/audio/fart.mp3";
 import rewardSound from "@/assets/audio/reward.mp3";
+import wheelActivatedSound from "@/assets/audio/wheel-activated.mp3";
 import countingSound from "@/assets/audio/counting.mp3";
 import robot1Sound from "@/assets/audio/robot-talk1.mp3";
 import robot2Sound from "@/assets/audio/robot-talk2.mp3";
@@ -61,6 +62,7 @@ export const useSoundStore = defineStore("sound", () => {
     devil: devilSound,
     fart: fartSound,
     reward: rewardSound,
+    wheelActivated: wheelActivatedSound,
     winner: winnerSound,
     party: partyOverSound,
     partyCorrect: partyCorrectSound,

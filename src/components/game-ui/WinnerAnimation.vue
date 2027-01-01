@@ -3,6 +3,7 @@
     <Transition name="winner-fade" @after-leave="emit('done')">
       <div v-if="visible" class="winner-overlay" role="dialog" aria-live="polite">
         <div class="winner-backdrop" />
+        <div class="winner-rays" aria-hidden="true" />
         <div
           class="winner-scale-wrapper"
           ref="wrapperRef"
@@ -195,6 +196,35 @@ onUnmounted(() => {
   inset: 0;
   background: rgba(0, 0, 0, 0.78);
   backdrop-filter: blur(4px);
+}
+
+.winner-rays {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220vmax;
+  height: 220vmax;
+  margin: -110vmax 0 0 -110vmax;
+  background: repeating-conic-gradient(
+    rgba(255, 176, 0, 0.14) 0deg 8deg,
+    transparent 8deg 20deg
+  );
+  -webkit-mask-image: radial-gradient(circle, #000 10%, transparent 40%);
+  mask-image: radial-gradient(circle, #000 10%, transparent 40%);
+  animation: rays-rotate 40s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes rays-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winner-rays {
+    animation: none;
+  }
 }
 
 .winner-scale-wrapper {

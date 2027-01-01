@@ -74,10 +74,12 @@ export function usePartyBots(options: PartyBotsOptions) {
     inventories.delete(id);
     states.delete(id);
   };
-  const receivePowerup = (id: string) => {
+  const receivePowerup = (id: string, allowWheel = false) => {
     if (!bots.value.some(bot => bot.playerId === id)) return false;
     const inventory = inventories.get(id) ?? [];
-    const available = POWERUP_TYPES.filter(type => !inventory.includes(type));
+    const available = POWERUP_TYPES.filter(
+      type => !inventory.includes(type) && (type !== "wheel" || allowWheel),
+    );
     const type = available[Math.floor(Math.random() * available.length)];
     if (type) inventories.set(id, [...inventory, type].slice(-3));
     return true;

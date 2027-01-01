@@ -14,6 +14,40 @@ export interface BlogPost {
 
 export const blogPosts: BlogPost[] = [
   {
+    "id": "2027-01-01-angel-and-lucky-wheel-powerups",
+    "date": "2027-01-01",
+    "title": "Two new Party Mode power-ups: Angel and Lucky Wheel!",
+    "content": [
+      {
+        "text": "Happy New Year! Party Mode starts 2027 with two new power-ups. Angel gives you a 50:50 joker when answering, leaving you with only two options to choose from. Lucky Wheel picks a random player and a random effect: win or lose stars, or get the Angel or Devil power-up effect. It only shows up when the leader is at least 5 stars ahead of last place, so expect some surprising comebacks. "
+      },
+      {
+        "text": "Start a Party game",
+        "to": "/play-party"
+      },
+      {
+        "text": " and try your luck!"
+      }
+    ]
+  },
+  {
+    "id": "2026-12-31-new-country-rankings",
+    "date": "2026-12-31",
+    "title": "New: Country Rankings!",
+    "content": [
+      {
+        "text": "Every star you earn in singleplayer now counts towards your country's ranking. Play, collect stars and help your country climb to the top. Country Rankings replace the Daily Challenge, so every singleplayer round you play can now make a difference. "
+      },
+      {
+        "text": "Check the country rankings",
+        "to": "/country-rankings"
+      },
+      {
+        "text": " and see where your country stands!"
+      }
+    ]
+  },
+  {
     "id": "2026-12-30-new-cell-split-mode",
     "date": "2026-12-30",
     "title": "New singleplayer mode: Cell Split!",

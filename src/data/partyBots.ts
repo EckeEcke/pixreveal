@@ -53,6 +53,8 @@ export const PARTY_BOT_ACCURACY_MULTIPLIERS: Record<PowerupType, number> = {
   devil: 0.75,
   fart: 0.90,
   freeze: 1, // Frozen bots cannot answer at all.
+  angel: 1,
+  wheel: 1,
 };
 
 export function getPartyBotCorrectChance(baseChance: number, effects: PowerupType[]): number {

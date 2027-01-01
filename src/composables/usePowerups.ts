@@ -21,6 +21,8 @@ export const POWERUP_TYPES = [
   "devil",
   "rotate",
   "fart",
+  "angel",
+  "wheel",
 ] as const
 export type PowerupType = (typeof POWERUP_TYPES)[number]
 
@@ -36,6 +38,98 @@ export function usePowerups({
 }: UsePowerupsOptions) {
 
   const soundStore = useSoundStore()
+  const angelPendingByPlayerId = ref<Record<string, boolean>>({})
+  const wheelPendingByPlayerId = ref<Record<string, boolean>>({})
+  const angelActiveForPlayerId = ref<string | null>(null)
+  const wheelActiveForPlayerId = ref<string | null>(null)
+
+  const setPending = (
+    pending: typeof angelPendingByPlayerId,
+    playerId: string,
+  ) => {
+    pending.value = { ...pending.value, [playerId]: true }
+  }
+
+  const consumePending = (
+    pending: typeof angelPendingByPlayerId,
+    playerId: string,
+  ) => {
+    const next = { ...pending.value }
+    delete next[playerId]
+    pending.value = next
+  }
+
+  const triggerAngel = () => {
+    const channel = getChannel()
+    if (!channel) return
+    if (!getIsHost()) {
+      channel.trigger("client-party-angel-request", {
+        playerId: getPlayerId(),
+        ts: Date.now(),
+      })
+      return
+    }
+    setPending(angelPendingByPlayerId, String(getPlayerId() || "host"))
+    onBroadcastPartyState("angel")
+  }
+
+  const handleAngelRequest = (data?: { playerId?: string }) => {
+    if (!getIsHost()) return
+    const playerId = data?.playerId
+    if (!playerId || !getOnlineGameRunning()) return
+    setPending(angelPendingByPlayerId, playerId)
+    onIncrementPowerupsUsed(playerId)
+    getChannel()?.trigger("client-party-angel", { playerId })
+    onBroadcastPartyState("angel")
+  }
+
+  const triggerWheel = () => {
+    const channel = getChannel()
+    if (!channel) return
+    if (!getIsHost()) {
+      channel.trigger("client-party-wheel-request", {
+        playerId: getPlayerId(),
+        ts: Date.now(),
+      })
+      return
+    }
+    setPending(wheelPendingByPlayerId, String(getPlayerId() || "host"))
+    onBroadcastPartyState("wheel")
+  }
+
+  const handleWheelRequest = (data?: { playerId?: string }) => {
+    if (!getIsHost()) return
+    const playerId = data?.playerId
+    if (!playerId || !getOnlineGameRunning()) return
+    setPending(wheelPendingByPlayerId, playerId)
+    onIncrementPowerupsUsed(playerId)
+    getChannel()?.trigger("client-party-wheel", { playerId })
+    onBroadcastPartyState("wheel")
+  }
+
+  const consumeAngelPending = (playerId: string) => {
+    if (!angelPendingByPlayerId.value[playerId]) return false
+    consumePending(angelPendingByPlayerId, playerId)
+    angelActiveForPlayerId.value = playerId
+    return true
+  }
+
+  const consumeWheelPending = (playerId: string) => {
+    if (!wheelPendingByPlayerId.value[playerId]) return false
+    consumePending(wheelPendingByPlayerId, playerId)
+    wheelActiveForPlayerId.value = playerId
+    return true
+  }
+
+  const clearAngel = () => {
+    angelPendingByPlayerId.value = {}
+    angelActiveForPlayerId.value = null
+  }
+
+  const clearWheel = () => {
+    wheelPendingByPlayerId.value = {}
+    wheelActiveForPlayerId.value = null
+  }
   // ── Darken ──────────────────────────────────────────────────────────────
 
   const isDarken = ref(false)
@@ -496,13 +590,15 @@ export function usePowerups({
   const powerupInventory = ref<string[]>([])
   const processedAwardIds = ref<Set<string>>(new Set())
 
-  const receivePowerupAward = (awardId: string) => {
+  const receivePowerupAward = (awardId: string, allowWheel = false) => {
     if (!awardId) return
     if (processedAwardIds.value.has(awardId)) return
     processedAwardIds.value.add(awardId)
 
     const available = POWERUP_TYPES.filter(
-      (type) => !powerupInventory.value.includes(type),
+      (type) =>
+        !powerupInventory.value.includes(type) &&
+        (type !== "wheel" || allowWheel),
     )
     if (available.length === 0) return
 
@@ -553,6 +649,9 @@ export function usePowerups({
     clearFart()
     fartUsedBy.value = {}
 
+    clearAngel()
+    clearWheel()
+
     resetInventory()
   }
 
@@ -589,6 +688,22 @@ export function usePowerups({
     triggerDevil,
     handleDevilRequest,
     consumeDevilCharge,
+
+    // Angel
+    angelPendingByPlayerId,
+    angelActiveForPlayerId,
+    triggerAngel,
+    handleAngelRequest,
+    consumeAngelPending,
+    clearAngel,
+
+    // Wheel
+    wheelPendingByPlayerId,
+    wheelActiveForPlayerId,
+    triggerWheel,
+    handleWheelRequest,
+    consumeWheelPending,
+    clearWheel,
 
     // Freeze
     isFrozen,

@@ -31,6 +31,7 @@
       <GameTransition
         v-else-if="
           partyStore.buzzTransitionPending &&
+          !partyStore.wheelActiveForPlayerId &&
           partyStore.buzzerState === 'answering'
         "
         :first="partyStore.activePlayer?.username || 'PLAYER'"
@@ -125,6 +126,12 @@
     <FreezeBurstOverlay :trigger="freezeBurstTrigger" />
     <FartOverlay :trigger="fartTrigger" />
     <DevilBurstOverlay :trigger="devilTrigger" />
+    <LuckyWheel
+      v-if="partyStore.wheelActiveForPlayerId"
+      :segments="wheelSegments"
+      :activator-name="wheelActivatorName"
+      @done="handleWheelDone"
+    />
   </main>
   </div>
 </template>
@@ -166,6 +173,7 @@ import { isPartyDoublePointsRound } from "@/utils/partyScoring";
 import FreezeBurstOverlay from "@/components/game-ui/FreezeBurstOverlay.vue";
 import FartOverlay from "@/components/game-ui/FartOverlay.vue";
 import DevilBurstOverlay from "@/components/game-ui/DevilBurstOverlay.vue";
+import LuckyWheel from "@/components/game-ui/LuckyWheel.vue";
 
 const gameStore = useGameStore();
 const configStore = useConfigStore();
@@ -252,6 +260,64 @@ const isDoublePointsRound = computed(() =>
   ),
 );
 
+type WheelSegment = {
+  playerId: string;
+  label: string;
+  avatarIndex: number;
+  avatarSpriteSheet?: import("@/utils/avatar").AvatarSpriteSheet;
+  outcome: number | "angel" | "devil";
+  color: string;
+};
+
+const wheelSegments = computed(() => {
+  const players = partyStore.players;
+  const maxPoints = Math.max(0, ...players.map(player => player.points));
+  const leaderIds = new Set(
+    players.filter(player => player.points === maxPoints).map(player => player.playerId),
+  );
+  const colors = [
+    "var(--neon-pink)",
+    "var(--neon-mint)",
+    "var(--neon-yellow)",
+    "var(--neon-purple)",
+    "var(--neon-orange)",
+    "var(--neon-cyan)",
+  ];
+  const segments: WheelSegment[] = [];
+  players.forEach((player, playerIndex) => {
+    const isBuzzer = player.playerId === partyStore.activePlayerId;
+    const isLeader = leaderIds.has(player.playerId);
+    const baseOutcomes = isLeader ? [-1, -2, -3] : [1, 2, -1, -2];
+    const buzzerOutcomes = isBuzzer
+      ? [1, 2, 3, -1, "angel", "devil"] as const
+      : [];
+    const wheelOutcomes = isBuzzer
+      ? [...new Set([...baseOutcomes, ...buzzerOutcomes])] as const
+      : baseOutcomes;
+    wheelOutcomes.forEach((outcome, outcomeIndex) => {
+      segments.push({
+        playerId: player.playerId,
+        label: player.username,
+        avatarIndex: player.avatarIndex,
+        avatarSpriteSheet: player.avatarSpriteSheet,
+        outcome,
+        color: colors[(playerIndex * 2 + outcomeIndex) % colors.length]!,
+      });
+    });
+  });
+  return segments;
+});
+
+const wheelActivatorName = computed(() =>
+  partyStore.players.find(
+    player => player.playerId === partyStore.wheelActiveForPlayerId,
+  )?.username ?? "PLAYER",
+);
+
+const handleWheelDone = (segment: WheelSegment) => {
+  partyStore.resolveWheelResult(segment);
+};
+
 const suppressFilterTransition = ref(false);
 
 const handleFinalRoundDone = () => {
@@ -270,7 +336,9 @@ const handleSuddenDeathDone = () => {
 };
 
 const handleBuzzTransitionDone = () => {
-  partyStore.startAnswerPhase?.();
+  if (!partyStore.wheelActiveForPlayerId) {
+    partyStore.startAnswerPhase?.();
+  }
 };
 
 let lastFreezeUntilAt: number | null = null;

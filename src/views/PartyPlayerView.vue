@@ -72,8 +72,9 @@
             :reveal-correct-answer="!!partyStore.roundResult"
             :hasAnswered="hasAnswered"
             :answers="answersForUi"
-            :inputDisabled="!isMyTurn || partyStore.isFrozen"
+            :inputDisabled="!isMyTurn || partyStore.isFrozen || !!partyStore.wheelActiveForPlayerId"
             :devil-mode="partyStore.isDevilActive"
+            :angel-mode="partyStore.angelActiveForPlayerId === channelStore.playerId && !partyStore.isDevilActive"
             @answered="handleAnswer"
             @devil-clicked="handleDevilClicked"
           />
@@ -316,12 +317,25 @@ const goHome = () => {
 };
 
 watch(isMyTurn, (newValue) => {
-  if (newValue) {
+  if (newValue && !partyStore.wheelActiveForPlayerId) {
     startTimer();
   } else {
     cancelTimer();
   }
 });
+
+watch(
+  () => partyStore.wheelActiveForPlayerId,
+  (wheelPlayerId) => {
+    if (wheelPlayerId) {
+      cancelTimer();
+      return;
+    }
+    if (isMyTurn.value && !hasAnswered.value && !timerInterval) {
+      startTimer();
+    }
+  },
+);
 
 watch(
   () => partyStore.isFrozen,
@@ -468,6 +482,8 @@ const POWERUP_ICON = {
   devil: "😈",
   rotate: "🙃",
   fart: "💨",
+  angel: "👼",
+  wheel: "🎡",
 };
 
 const POWERUP_LABEL = {
@@ -477,6 +493,8 @@ const POWERUP_LABEL = {
   devil: "DEVIL",
   rotate: "ROTATE",
   fart: "FART",
+  angel: "ANGEL",
+  wheel: "LUCKY WHEEL",
 };
 
 const POWERUP_DESCRIPTION = {
@@ -486,6 +504,8 @@ const POWERUP_DESCRIPTION = {
   devil: "Make a devil move between the answer buttons. Hitting it counts as wrong!",
   rotate: "Turn the drawing upside down.",
   fart: "Turn another player's buzzer sound into a fart.",
+  angel: "Hide two wrong answers on your next buzz.",
+  wheel: "Spin a lucky wheel on your next buzz.",
 };
 
 const POWERUP_BTN_CLASS = {
@@ -495,6 +515,8 @@ const POWERUP_BTN_CLASS = {
   devil: "devil-btn",
   rotate: "upsidedown-btn",
   fart: "fart-btn",
+  angel: "angel-btn",
+  wheel: "wheel-btn",
 };
 
 const isPowerupTypeDisabled = (type) => {
@@ -512,6 +534,10 @@ const isPowerupTypeDisabled = (type) => {
       return partyStore.isRotate;
     case "fart":
       return false; //partyStore.isFartActive;
+    case "angel":
+      return false;
+    case "wheel":
+      return false;
     default:
       return true;
   }
@@ -538,6 +564,12 @@ const triggerFromInventory = (type) => {
       break;
     case "fart":
       partyStore.triggerFart();
+      break;
+    case "angel":
+      partyStore.triggerAngel();
+      break;
+    case "wheel":
+      partyStore.triggerWheel();
       break;
     default:
       return;
@@ -573,7 +605,12 @@ onMounted(() => {
   }, 8000);
 
   watchdogInterval = workerSetInterval(() => {
-    if (isMyTurn.value && !hasAnswered.value && !timerInterval) {
+    if (
+      isMyTurn.value &&
+      !hasAnswered.value &&
+      !timerInterval &&
+      !partyStore.wheelActiveForPlayerId
+    ) {
       startTimer();
       return;
     }
@@ -905,6 +942,52 @@ onMounted(() => {
 }
 
 .devil-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.angel-btn,
+.wheel-btn {
+  grid-column: 1 / -1;
+  border-radius: 10px;
+  border: 4px solid var(--neon-yellow);
+  background: var(--yellow-glow);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  font-weight: 900;
+  padding: 8px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  text-shadow: 0 0 10px var(--yellow-glow);
+  box-shadow: 0 0 12px var(--yellow-glow);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.angel-btn {
+  border-color: var(--neon-mint);
+  background: var(--mint-glow);
+  text-shadow: 0 0 10px var(--mint-glow);
+  box-shadow: 0 0 12px var(--mint-glow);
+}
+
+.angel-btn:hover:not(:disabled),
+.wheel-btn:hover:not(:disabled) {
+  box-shadow: 0 0 22px currentColor;
+  transform: translateY(-1px);
+}
+
+.angel-btn:active:not(:disabled),
+.wheel-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.angel-btn:disabled,
+.wheel-btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
   box-shadow: none;

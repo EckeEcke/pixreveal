@@ -54,6 +54,10 @@ export type PartyStatePayload = {
   devilCharges?: number;
   devilByPlayerId?: string | null;
   devilUsedBy?: Record<string, boolean>;
+  angelPendingByPlayerId?: Record<string, boolean>;
+  wheelPendingByPlayerId?: Record<string, boolean>;
+  angelActiveForPlayerId?: string | null;
+  wheelActiveForPlayerId?: string | null;
   freezeUntilAt?: number | null;
   freezeByPlayerId?: string | null;
   freezeUsedBy?: Record<string, boolean>;

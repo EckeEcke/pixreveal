@@ -16,7 +16,7 @@ function load(file, bindings = {}) {
 }
 const behavior = load('src/data/partyBots.ts');
 const partyScoring = load('src/utils/partyScoring.ts');
-const powerupTypes = ['darken', 'freeze', 'xlz', 'devil', 'rotate', 'fart'];
+const powerupTypes = ['darken', 'freeze', 'xlz', 'devil', 'rotate', 'fart', 'angel', 'wheel'];
 let nameIndex = 0;
 const requestedNameLengths = [];
 const { usePartyBots } = load('src/composables/usePartyBots.ts', {
@@ -192,6 +192,8 @@ function party() {
     ...partyScoring,
     useBuzzerRetry: () => ({ reset() {} }), useAnswerRetry: () => ({ reset() {} }),
     usePartyHeartbeat: () => ({ markHostActivity() {}, start() {}, stop() {}, reset() {}, playerLastSeen: vue.ref({}) }),
+    useAchievementsStore: () => ({ unlock() {} }),
+    addCumulativeStars: () => 0,
     ...time,
   }).usePartyStore());
   return { store, channel, game, config, events, time, async flush() { await vue.nextTick(); },

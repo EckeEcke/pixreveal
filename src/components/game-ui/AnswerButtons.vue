@@ -10,7 +10,7 @@
     >
       <button
         class="answer-btn"
-        :disabled="hasAnswered || inputDisabled"
+        :disabled="hasAnswered || inputDisabled || isAngelWrong(index)"
         :style="{
           '--btn-color': buttonColors[index % buttonColors.length].color,
           '--btn-glow': buttonColors[index % buttonColors.length].glow,
@@ -30,12 +30,15 @@
           'is-devil': devilMode && index === devilIndex,
           'is-long': hasLongWord(answer.title || answer.name),
           'is-intro': introActive,
+          'is-angel-wrong': isAngelWrong(index),
         }"
         @mouseenter="!hasAnswered && soundStore.handleHoverSound()"
         @click="checkAnswer(answer, $event, index)"
       >
         {{
-          devilMode && index === devilIndex
+          angelMode && isAngelWrong(index)
+            ? "👼"
+            : devilMode && index === devilIndex
             ? "😈"
             : answer.title || answer.name
         }}
@@ -56,7 +59,7 @@
 </template>
 
 <script setup>
-import { ref, watch, onMounted, onUnmounted } from "vue";
+import { computed, ref, watch, onMounted, onUnmounted } from "vue";
 import { useConfigStore } from "@/stores/config";
 import { useSoundStore } from "@/stores/sound";
 import { vibrateError, vibrateSuccess } from "@/utils/vibration";
@@ -66,6 +69,10 @@ const props = defineProps({
   hasAnswered: Boolean,
   inputDisabled: Boolean,
   introActive: {
+    type: Boolean,
+    default: false,
+  },
+  angelMode: {
     type: Boolean,
     default: false,
   },
@@ -105,11 +112,20 @@ const handleIntroEnd = (index, event) => {
   ) {
     emit("intro-done");
   }
+
 };
 
 const configStore = useConfigStore();
 const soundStore = useSoundStore();
 const selectedAnswer = ref(undefined);
+const angelWrongIndexes = computed(() =>
+  (props.answers ?? [])
+    .map((answer, index) => (!answer.isCorrect ? index : -1))
+    .filter(index => index >= 0)
+    .slice(0, 2),
+);
+const isAngelWrong = (index) =>
+  props.angelMode && angelWrongIndexes.value.includes(index);
 
 watch(
   [() => props.hasAnswered, () => props.answers],
@@ -406,6 +422,16 @@ onUnmounted(() => {
   color: #ffffff;
   background: #ff0000 !important;
   box-shadow: 0 0 15px #ff0000, 0 0 30px #ff0000;
+}
+
+.answer-btn.is-angel-wrong:disabled {
+  opacity: 1;
+  filter: none;
+  cursor: default;
+  color: rgba(255, 255, 255, 0.85);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: none;
+  text-shadow: none;
 }
 
 .answer-btn:disabled:not(.is-correct):not(.is-wrong) {

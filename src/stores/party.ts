@@ -58,6 +58,7 @@ export const usePartyStore = defineStore("party", () => {
   const roundResult = ref<"correct" | "incorrect" | null>(null)
   const answerDeadlineAt = ref<number | null>(null)
   const buzzTransitionPending = ref(false)
+  const wheelAnswerPending = ref(false)
   const buzzedPlayerIds = ref<string[]>([])
   const emojiStatistics = ref<string[]>([])
   const roundSnapshots = ref<PartyRoundSnapshot[]>([])
@@ -170,8 +171,32 @@ export const usePartyStore = defineStore("party", () => {
       devil: powerups.handleDevilRequest,
       rotate: powerups.handleRotateRequest,
       fart: powerups.handleFartRequest,
+      angel: powerups.handleAngelRequest,
+      wheel: powerups.handleWheelRequest,
     }
     handlers[type]({ playerId: id })
+    return true
+  }
+
+  const resolveWheelResult = (segment: {
+    playerId: string;
+    outcome: number | "angel" | "devil";
+  }) => {
+    const activatorId = powerups.wheelActiveForPlayerId.value
+    if (!activatorId) return false
+    if (segment.outcome === "angel") {
+      powerups.angelActiveForPlayerId.value = activatorId
+    } else if (segment.outcome === "devil") {
+      powerups.devilCharges.value += 1
+      powerups.devilByPlayerId.value = activatorId
+    } else {
+      const target = players.value.find((player) => player.playerId === segment.playerId)
+      if (target) target.points += segment.outcome
+    }
+    powerups.wheelActiveForPlayerId.value = null
+    broadcastPlayerScores()
+    broadcastPartyState("wheel-result")
+    startAnswerPhase()
     return true
   }
 
@@ -279,6 +304,8 @@ export const usePartyStore = defineStore("party", () => {
     if (players.value.length === 0) return;
 
     const minPoints = Math.min(...players.value.map((p) => p.points));
+    const maxPoints = Math.max(...players.value.map((p) => p.points));
+    const allowWheel = maxPoints - minPoints >= 5;
     const candidates = players.value.filter((p) => p.points === minPoints);
     if (candidates.length === 0) return;
 
@@ -286,7 +313,7 @@ export const usePartyStore = defineStore("party", () => {
       candidates[Math.floor(Math.random() * candidates.length)];
     if (!chosen) return;
 
-    if (botController.receivePowerup(chosen.playerId)) return;
+    if (botController.receivePowerup(chosen.playerId, allowWheel)) return;
 
     const awardId = `${gameStore.currentRoundIndex}-${Date.now()}-${Math.random()
       .toString(36)
@@ -295,6 +322,7 @@ export const usePartyStore = defineStore("party", () => {
     channel.value?.trigger("client-party-powerup-award", {
       targetPlayerId: chosen.playerId,
       awardId,
+      allowWheel,
     });
   };
 
@@ -317,6 +345,10 @@ export const usePartyStore = defineStore("party", () => {
     devilCharges: powerups.devilCharges?.value ?? 0,
     devilByPlayerId: powerups.devilByPlayerId?.value ?? null,
     devilUsedBy: powerups.devilUsedBy?.value ?? {},
+    angelPendingByPlayerId: powerups.angelPendingByPlayerId?.value ?? {},
+    wheelPendingByPlayerId: powerups.wheelPendingByPlayerId?.value ?? {},
+    angelActiveForPlayerId: powerups.angelActiveForPlayerId?.value ?? null,
+    wheelActiveForPlayerId: powerups.wheelActiveForPlayerId?.value ?? null,
     freezeUntilAt: powerups.freezeUntilAt?.value ?? null,
     freezeByPlayerId: powerups.freezeByPlayerId?.value ?? null,
     freezeUsedBy: powerups.freezeUsedBy?.value ?? {},
@@ -489,6 +521,9 @@ export const usePartyStore = defineStore("party", () => {
   const handleBuzz = (playerId: string) => {
     if (!isHost.value || buzzerState.value !== "open" || !canPlayerBuzz(playerId)) return false
 
+    powerups.consumeAngelPending(playerId)
+    powerups.consumeWheelPending(playerId)
+
     if (buzzerTimer) {
       workerClearTimeout(buzzerTimer)
       buzzerTimer = null
@@ -496,7 +531,9 @@ export const usePartyStore = defineStore("party", () => {
 
     buzzerState.value = "answering"
     activePlayerId.value = playerId
-    buzzTransitionPending.value = true
+    const wheelPending = powerups.wheelActiveForPlayerId.value
+    buzzTransitionPending.value = !wheelPending
+    wheelAnswerPending.value = Boolean(wheelPending)
     answerStartedAt.value = null
     answerDeadlineAt.value = null
 
@@ -510,10 +547,12 @@ export const usePartyStore = defineStore("party", () => {
 
   const startAnswerPhase = () => {
     if (!isHost.value) return
-    if (!buzzTransitionPending.value) return
+    if (!buzzTransitionPending.value && !wheelAnswerPending.value) return
     if (!activePlayerId.value) return
+    if (powerups.wheelActiveForPlayerId.value) return
 
     buzzTransitionPending.value = false
+    wheelAnswerPending.value = false
     answerStartedAt.value = Date.now()
     answerDeadlineAt.value = Date.now() + roundTimeLimit.value * 1000
     if (activePlayerId.value === channelStore.playerId)
@@ -611,6 +650,9 @@ export const usePartyStore = defineStore("party", () => {
           if (cumulativeStars >= 1000) {
             void achievementsStore.unlock("star-collector")
           }
+          if (powerups.angelActiveForPlayerId.value === playerId) {
+            powerups.angelActiveForPlayerId.value = null
+          }
         }
 
         if (isCorrect) {
@@ -674,6 +716,9 @@ export const usePartyStore = defineStore("party", () => {
   }
 
   const nextRound = () => {
+    powerups.angelActiveForPlayerId.value = null
+    powerups.wheelActiveForPlayerId.value = null
+    wheelAnswerPending.value = false
     isRevealing.value = true
     gameStore.nextRound()
     if (gameStore.isGameOver) {
@@ -1071,6 +1116,19 @@ export const usePartyStore = defineStore("party", () => {
           powerups.devilUsedBy.value = state.devilUsedBy
         }
 
+        if (powerups.angelPendingByPlayerId) {
+          powerups.angelPendingByPlayerId.value = state.angelPendingByPlayerId ?? {}
+        }
+        if (powerups.wheelPendingByPlayerId) {
+          powerups.wheelPendingByPlayerId.value = state.wheelPendingByPlayerId ?? {}
+        }
+        if (powerups.angelActiveForPlayerId) {
+          powerups.angelActiveForPlayerId.value = state.angelActiveForPlayerId ?? null
+        }
+        if (powerups.wheelActiveForPlayerId) {
+          powerups.wheelActiveForPlayerId.value = state.wheelActiveForPlayerId ?? null
+        }
+
         // Rotate sync
         if (typeof state.rotateUntilAt === "number") {
           const byId =
@@ -1183,11 +1241,11 @@ export const usePartyStore = defineStore("party", () => {
 
     bindEvent(
       "client-party-powerup-award",
-      (data?: { targetPlayerId?: string; awardId?: string }) => {
+      (data?: { targetPlayerId?: string; awardId?: string; allowWheel?: boolean }) => {
         heartbeat.markHostActivity();
         if (!data?.targetPlayerId || !data?.awardId) return;
         if (data.targetPlayerId !== channelStore.playerId) return;
-        powerups.receivePowerupAward(data.awardId);
+        powerups.receivePowerupAward(data.awardId, data.allowWheel === true);
       },
     );
 
@@ -1338,6 +1396,20 @@ export const usePartyStore = defineStore("party", () => {
       )
 
       bindEvent(
+        "client-party-angel-request",
+        (data?: { playerId?: string }) => {
+          powerups.handleAngelRequest?.(data)
+        }
+      )
+
+      bindEvent(
+        "client-party-wheel-request",
+        (data?: { playerId?: string }) => {
+          powerups.handleWheelRequest?.(data)
+        }
+      )
+
+      bindEvent(
       "client-party-devil",
       (data?: { charges?: number; byPlayerId?: string | null }) => {
         if (powerups.devilCharges) {
@@ -1422,11 +1494,13 @@ export const usePartyStore = defineStore("party", () => {
     buzzerState,
     activePlayerId,
     activePlayer,
+    resolveWheelResult,
     roundResult,
     isRevealing,
     roundTimeLimit,
     buzzerTimeLimit,
     buzzTransitionPending,
+    wheelAnswerPending,
     hasAnswered,
     answerDeadlineAt,
     emojiStatistics,
@@ -1477,6 +1551,16 @@ export const usePartyStore = defineStore("party", () => {
     devilUsedBy: powerups.devilUsedBy,
     devilUsedByMe: powerups.devilUsedByMe,
     triggerDevil: powerups.triggerDevil,
+
+    // Angel
+    angelPendingByPlayerId: powerups.angelPendingByPlayerId,
+    angelActiveForPlayerId: powerups.angelActiveForPlayerId,
+    triggerAngel: powerups.triggerAngel,
+
+    // Wheel
+    wheelPendingByPlayerId: powerups.wheelPendingByPlayerId,
+    wheelActiveForPlayerId: powerups.wheelActiveForPlayerId,
+    triggerWheel: powerups.triggerWheel,
 
     // Inventory & Rest
     powerupInventory: powerups.powerupInventory,

@@ -24,13 +24,6 @@
         </div>
       </li>
       <li class="item">
-        <span class="emoji">&#x1F608;</span>
-        <div>
-          <div class="name">Devil</div>
-          <div class="desc">Haunts the answer buttons in the next buzz</div>
-        </div>
-      </li>
-      <li class="item">
         <span class="emoji">&#x1F643;</span>
         <div>
           <div class="name">Rotate</div>
@@ -38,10 +31,31 @@
         </div>
       </li>
       <li class="item">
+        <span class="emoji">&#x1F47C;</span>
+        <div>
+          <div class="name">Angel</div>
+          <div class="desc">Gives you a 50:50 joker when answering</div>
+        </div>
+      </li>
+      <li class="item">
+        <span class="emoji">&#x1F608;</span>
+        <div>
+          <div class="name">Devil</div>
+          <div class="desc">Haunts the answer buttons in the next buzz</div>
+        </div>
+      </li>
+      <li class="item">
         <span class="emoji">&#x1F4A8;</span>
         <div>
           <div class="name">Fart</div>
           <div class="desc">Just try it out</div>
+        </div>
+      </li>
+      <li class="item">
+        <span class="emoji">&#x1F3A1;</span>
+        <div>
+          <div class="name">Lucky Wheel</div>
+          <div class="desc">Picks a random player and effect</div>
         </div>
       </li>
     </ul>
@@ -76,7 +90,7 @@
   background: rgba(15, 12, 29, 0.75);
   backdrop-filter: blur(12px);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 
+  box-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.15),
     0 8px 32px rgba(0, 0, 0, 0.4);
   border-radius: 8px;
