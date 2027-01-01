@@ -68,7 +68,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted, onUnmounted } from "vue";
+import { computed, ref, watch, onMounted, onUnmounted } from "vue";
 import { useRouter } from "vue-router";
 import { usePlayerStore } from "@/stores/player";
 import { useSoundStore } from "@/stores/sound";
@@ -185,6 +185,19 @@ const percentile = computed(() => {
   const normalizedScore = Number(playerStore.points) / maxScore;
   return gameStore.getPercentile(normalizedScore);
 });
+
+// Erst nach dem Star-Count freischalten, damit das Achievement den Rang nicht vorwegnimmt
+watch(
+  [starDone, percentile],
+  ([isStarDone, currentPercentile]) => {
+    if (!isStarDone || !showSingleplayerRank.value) return;
+    if (currentPercentile === null) return;
+
+    if (getRankData(currentPercentile).class === "rank-prophet") {
+      void achievementsStore.unlock("pixel-prophet");
+    }
+  },
+);
 
 const getShareMessage = () => {
   if (percentile.value !== null) {

@@ -3,6 +3,7 @@ export type AchievementId =
   | "play-singleplayer"
   | "speed-demon"
   | "perfect-round"
+  | "pixel-prophet"
   | "play-party"
   | "play-online"
   | "win-party"
@@ -42,6 +43,12 @@ export const ACHIEVEMENTS: Achievement[] = [
     title: "Perfect Round",
     description: "Answer every question correctly in a singleplayer game.",
     icon: "💯",
+  },
+  {
+    id: "pixel-prophet",
+    title: "Pixel Prophet",
+    description: "Reach the Pixel Prophet rank in a singleplayer game.",
+    icon: "🔮",
   },
   {
     id: "play-party",

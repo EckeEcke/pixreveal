@@ -131,7 +131,8 @@
                 your own in a desktop or mobile browser. Identify the hidden picture
                 and choose from four possible answers before time runs out. No
                 account, app or download is needed. The sooner you recognize the
-                picture, the more stars you can earn. Earned stars are added to your country's total in the global rankings.
+                picture, the more stars you can earn. Earned stars are added to your country's total in the
+                <RouterLink to="/country-rankings" class="rankings-link">global rankings</RouterLink>.
               </p>
               <p>
                 Watch pixels appear in <strong>Classic Reveal</strong>, recognize
@@ -161,6 +162,7 @@ import GameManual from "@/components/modals/GameManual.vue"
 import GameSetupModal from "@/components/modals/GameSetupModal.vue"
 import HeaderApp from "@/components/page-layout/HeaderApp.vue"
 import LoadingAnimation from "@/components/page-layout/LoadingAnimation.vue"
+import { RouterLink } from "vue-router"
 import { useSingleplayerStart } from "@/composables/useSingleplayerStart"
 import { Icon } from "@iconify/vue"
 
@@ -483,6 +485,18 @@ h2 {
     font-weight: 800;
     letter-spacing: 0.08em;
   }
+}
+
+.rankings-link {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rankings-link:hover,
+.rankings-link:focus-visible {
+  color: #fff;
 }
 
 .settings-meta-btn {

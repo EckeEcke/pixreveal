@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import ContentPage from '@/components/page-layout/ContentPage.vue'
 import {
   formatStars,
@@ -29,8 +30,9 @@ const ranking = computed(() => sortCountries(countries.value, sortBy.value))
         <p class="eyebrow">WORLDWIDE</p>
         <h1 class="heading">Country <span>Rankings</span></h1>
         <p class="intro">
-          See which countries collect the most stars. Play a round and help yours
-          climb.
+          See which countries collect the most stars.
+          <RouterLink to="/singleplayer" class="play-link">Play a round</RouterLink>
+          and help yours climb.
         </p>
       </header>
 
@@ -62,7 +64,9 @@ const ranking = computed(() => sortCountries(countries.value, sortBy.value))
         </div>
 
         <p v-else-if="!ranking.length" class="state">
-          No stars yet. Play a round and put your country on the board!
+          No stars yet.
+          <RouterLink to="/singleplayer" class="play-link">Play a round</RouterLink>
+          and put your country on the board!
         </p>
 
         <template v-else>
@@ -170,6 +174,17 @@ const ranking = computed(() => sortCountries(countries.value, sortBy.value))
 }
 
 .board {
+  color: #fff;
+}
+
+.play-link {
+  color: var(--primary);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.play-link:hover {
   color: #fff;
 }
 
