@@ -1,30 +1,35 @@
 <template>
   <section class="quick-links" aria-labelledby="quick-links-title">
     <h2 id="quick-links-title" class="title">Quick Links</h2>
+    <p class="subtitle">Explore more features</p>
 
     <ul class="grid">
       <li>
         <button type="button" class="tile" data-sfx="click" @click="openManual">
           <Icon icon="pixel:book" class="tile-icon icon-blue" />
-          <span>How to Play</span>
+          <span class="tile-label">How to Play</span>
+          <span class="tile-sub">Game basics</span>
         </button>
       </li>
       <li>
         <router-link class="tile" data-sfx="click" to="/stream">
           <Icon icon="fa6-brands:twitch" class="tile-icon icon-social" />
-          <span>Streamer Mode</span>
+          <span class="tile-label">Streamer Mode</span>
+          <span class="tile-sub">Twitch &amp; YT chat</span>
         </router-link>
       </li>
       <li>
         <router-link class="tile" data-sfx="click" to="/user-gallery">
           <Icon icon="pixel:image-solid" class="tile-icon icon-pink" />
-          <span>User Art Gallery</span>
+          <span class="tile-label">User Art Gallery</span>
+          <span class="tile-sub">Player creations</span>
         </router-link>
       </li>
       <li>
         <router-link class="tile" data-sfx="click" to="/blog">
           <Icon icon="pixel:bullhorn" class="tile-icon icon-gold" />
-          <span>Blog</span>
+          <span class="tile-label">Blog</span>
+          <span class="tile-sub">Devlog &amp; updates</span>
         </router-link>
       </li>
     </ul>
@@ -57,12 +62,20 @@ const openManual = () => {
 }
 
 .quick-links .title {
-  margin: 0 0 12px;
+  margin: 0 0 2px;
   font-size: 1rem;
   text-align: left;
   text-transform: uppercase;
   text-shadow: none;
   letter-spacing: 0.08em;
+}
+
+.subtitle {
+  margin: 0 0 12px;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: left;
 }
 
 .grid {
@@ -86,13 +99,13 @@ const openManual = () => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
   box-sizing: border-box;
   min-width: 0;
-  min-height: 72px;
+  min-height: 84px;
   margin: 0;
   padding: 10px 8px;
-  border: none;
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.05);
   box-shadow: none;
@@ -103,16 +116,29 @@ const openManual = () => {
   text-align: center;
   text-decoration: none;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
 }
 
 .tile:hover,
 .tile:focus-visible {
+  border-color: rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-1px);
 }
 
 .tile-icon {
-  font-size: 24px;
+  margin-bottom: 2px;
+  font-size: 22px;
+}
+
+.tile-label {
+  font-weight: 600;
+}
+
+.tile-sub {
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 0.7rem;
+  line-height: 1.15;
 }
 
 .icon-blue {

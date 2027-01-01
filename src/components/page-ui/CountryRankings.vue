@@ -21,7 +21,10 @@ const topCountries = computed(() =>
 <template>
   <section class="country-stars" aria-labelledby="country-stars-title">
     <header class="header">
-      <h2 id="country-stars-title" class="title">Top Countries</h2>
+      <div class="header-text">
+        <h2 id="country-stars-title" class="title">Top Countries</h2>
+        <p class="subtitle">All-time stars earned</p>
+      </div>
       <RouterLink to="/country-rankings" class="view-all" data-sfx="click">
         View all ›
       </RouterLink>
@@ -79,14 +82,18 @@ const topCountries = computed(() =>
 
 .header {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
   margin-bottom: 12px;
 }
 
+.header-text {
+  min-width: 0;
+}
+
 .country-stars .title {
-  margin: 0;
+  margin: 0 0 2px;
   font-size: 1rem;
   text-align: left;
   text-transform: uppercase;
@@ -94,8 +101,17 @@ const topCountries = computed(() =>
   letter-spacing: 0.08em;
 }
 
+.subtitle {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: left;
+}
+
 .view-all {
   flex-shrink: 0;
+  padding-top: 2px;
   color: rgba(255, 255, 255, 0.65);
   font-size: 0.85rem;
   font-weight: 700;

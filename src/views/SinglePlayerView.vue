@@ -131,7 +131,7 @@
                 your own in a desktop or mobile browser. Identify the hidden picture
                 and choose from four possible answers before time runs out. No
                 account, app or download is needed. The sooner you recognize the
-                picture, the more points you can earn.
+                picture, the more stars you can earn. Earned stars are added to your country's total in the global rankings.
               </p>
               <p>
                 Watch pixels appear in <strong>Classic Reveal</strong>, recognize
