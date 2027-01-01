@@ -29,7 +29,7 @@
         :count="timer"
         :is-correct="hasAnsweredCorrectly"
         :is-incorrect="hasAnswered && !hasAnsweredCorrectly"
-        :is-bonus="(!!bonusRoundType || isFinalRound) && !hasAnswered"
+        :is-bonus="(isBonusRound || isFinalRound) && !hasAnswered"
         :total-score="playerStore.points"
         :currentRound="gameStore.currentRoundIndex + 1"
         :max-rounds="gameStore.rounds.length"
@@ -45,7 +45,7 @@
           :timer-duration="timerDuration"
           :reveal-seed="currentRound?.revealSeed"
           :pauseReveal="showFinalRoundTransition || showBonusRoundTransition"
-          :reveal-mode="(!!bonusRoundType || isFinalRound) ? 'cellSplit' : 'pixels'"
+          :reveal-mode="(isBonusRound || isFinalRound) ? 'cellSplit' : 'pixels'"
         />
       </div>
     </section>
@@ -143,7 +143,7 @@ const currentRound = computed(() => gameStore.currentRound);
 const maxRounds = computed(() => Number(configStore.maxRounds));
 
 const {
-  bonusRoundType,
+  isBonusRound,
   isFinalRound,
   showFinalRoundTransition,
   showBonusRoundTransition,
@@ -153,10 +153,6 @@ const {
 } = useBonusRounds({
   currentRoundIndex: computed(() => gameStore.currentRoundIndex),
   maxRounds,
-  gameState: computed(() => gameStore.gameState),
-  timer,
-  timerDuration,
-  baseRevealing: isRevealing,
 });
 
 const suppressFilterTransition = ref(false);
@@ -261,8 +257,11 @@ const handleAnswer = (selectedOption: any) => {
       achievementsStore.hasSpeedDemonCondition = true
     }
 
-    const multiplier = isFinalRound.value || !!bonusRoundType.value ? 2 : 1;
-    playerStore.addPoints(timer.value * multiplier);
+    const multiplier = isFinalRound.value || isBonusRound.value ? 2 : 1;
+    playerStore.addPoints(
+      timer.value * multiplier,
+      timerDuration.value * multiplier,
+    );
     soundStore.playSound("correct");
 
     feedbackTimeoutId = workerSetTimeout(() => {

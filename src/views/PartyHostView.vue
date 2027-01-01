@@ -47,7 +47,7 @@
       </h1>
       <BuzzerStatus
         :is-final-round="isFinalRound"
-        :bonus-round-type="bonusRoundType"
+        :is-bonus-round="isBonusRound"
         :max-reveal-time="Number(timerDuration)"
         :time-remaining="Number(timer)"
       />
@@ -103,7 +103,7 @@
           :pause-reveal="!isRevealing || partyStore.buzzerState === 'answering'"
           :randomize-within-rows="true"
           :reveal-seed="currentRound?.revealSeed"
-          :is-cover-mode="!!bonusRoundType || isFinalRound"
+          :is-cover-mode="isBonusRound || isFinalRound"
         />
       </div>
     </div>
@@ -220,7 +220,7 @@ const isRevealing = computed(
 );
 
 const {
-  bonusRoundType,
+  isBonusRound,
   isFinalRound,
   showFinalRoundTransition,
   showBonusRoundTransition,
@@ -230,10 +230,6 @@ const {
 } = useBonusRounds({
   currentRoundIndex: computed(() => gameStore.currentRoundIndex),
   maxRounds: computed(() => configStore.maxRounds),
-  gameState: computed(() => gameStore.gameState),
-  timer,
-  timerDuration,
-  baseRevealing: isRevealing,
 });
 
 const isCellSplitStyle = computed(
@@ -241,7 +237,7 @@ const isCellSplitStyle = computed(
 );
 // Bonus- und Finalrunde: Classic wechselt zu Cell Split, Cell Split zum Kaleidoskop
 const canvasRevealMode = computed(() => {
-  const isSpecialRound = !!bonusRoundType.value || isFinalRound.value;
+  const isSpecialRound = isBonusRound.value || isFinalRound.value;
   if (isCellSplitStyle.value) return isSpecialRound ? "kaleido" : "cellSplit";
   return isSpecialRound ? "cellSplit" : "pixels";
 });

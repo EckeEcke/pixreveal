@@ -1,5 +1,5 @@
 interface GameDataLoaders {
-  daily: () => unknown;
+  daily?: () => unknown;
   scores: () => unknown;
   userArt: () => unknown;
   defer: (load: () => unknown) => () => void;
@@ -14,7 +14,7 @@ export function createGameDataBootstrap(loaders: GameDataLoaders) {
     enterRoute(isLandingPage: boolean) {
       if (isLandingPage || started) return;
       started = true;
-      loaders.daily();
+      loaders.daily?.();
       loaders.scores();
       cancelDeferredLoad = loaders.defer(loaders.userArt);
     },

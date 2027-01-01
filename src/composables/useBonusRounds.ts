@@ -1,24 +1,20 @@
 import { computed, ref } from "vue";
 import type { ComputedRef, Ref } from "vue";
-import { getBonusRoundType, type BonusRoundType } from "@/types/bonusRound";
-
-type GameStateLike = string;
 
 export type UseBonusRoundsOptions = {
   currentRoundIndex: Ref<number> | ComputedRef<number>;
   maxRounds: Ref<number> | ComputedRef<number>;
-  gameState: Ref<GameStateLike> | ComputedRef<GameStateLike>;
-  timer: Ref<number>;
-  timerDuration: Ref<number> | ComputedRef<number>;
-  baseRevealing: Ref<boolean> | ComputedRef<boolean>;
-  blurActiveStates?: ReadonlyArray<GameStateLike>;
-  blurTimeLeft?: Ref<number> | ComputedRef<number>;
 };
 
 export const useBonusRounds = (opts: UseBonusRoundsOptions) => {
-  const bonusRoundType = computed<BonusRoundType | null>(() =>
-    getBonusRoundType(opts.currentRoundIndex.value, opts.maxRounds.value),
-  );
+  const isBonusRound = computed(() => {
+    const roundIndex = opts.currentRoundIndex.value;
+    const maxRounds = opts.maxRounds.value;
+    if (maxRounds >= 10 && roundIndex === 4) return true;
+    if (maxRounds >= 15 && roundIndex === 9) return true;
+    if (maxRounds >= 20 && roundIndex === 14) return true;
+    return false;
+  });
 
   const isFinalRound = computed(
     () => opts.currentRoundIndex.value === opts.maxRounds.value - 1,
@@ -46,12 +42,12 @@ export const useBonusRounds = (opts: UseBonusRoundsOptions) => {
   const shouldShowTransitionOnRevealing = () => {
     if (isFinalRound.value && !finalRoundTransitionShown.value) return "final" as const;
     const idx = opts.currentRoundIndex.value;
-    if (bonusRoundType.value && !bonusRoundTransitionShownByIndex.value[idx]) return "bonus" as const;
+    if (isBonusRound.value && !bonusRoundTransitionShownByIndex.value[idx]) return "bonus" as const;
     return null;
   };
 
   return {
-    bonusRoundType,
+    isBonusRound,
     isFinalRound,
     showFinalRoundTransition,
     showBonusRoundTransition,

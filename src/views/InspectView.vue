@@ -137,7 +137,7 @@ const maxRounds = computed(() => configStore.maxRounds)
 const isRevealing = ref(true)
 
 const {
-  bonusRoundType,
+  isBonusRound,
   isFinalRound,
   showFinalRoundTransition,
   showBonusRoundTransition,
@@ -147,15 +147,11 @@ const {
 } = useBonusRounds({
   currentRoundIndex: computed(() => gameStore.currentRoundIndex),
   maxRounds: computed(() => Number(configStore.maxRounds)),
-  gameState: computed(() => gameStore.gameState),
-  timer,
-  timerDuration: computed(() => timerDuration),
-  baseRevealing: isRevealing,
 })
 
 // Bonus- und Finalrunde: Scanline statt Lupe, doppelte Punkte
 const isSpecialRound = computed(
-  () => !!bonusRoundType.value || isFinalRound.value,
+  () => isBonusRound.value || isFinalRound.value,
 )
 
 const handleFinalRoundDone = () => {
@@ -219,7 +215,11 @@ const handleAnswer = (selectedOption) => {
     // Creator mode
   } else if (selectedOption?.isCorrect) {
     hasAnsweredCorrectly.value = true
-    playerStore.addPoints(timer.value * (isSpecialRound.value ? 2 : 1))
+    const multiplier = isSpecialRound.value ? 2 : 1
+    playerStore.addPoints(
+      timer.value * multiplier,
+      timerDuration.value * multiplier,
+    )
     soundStore.playSound("correct")
     if (timerDuration.value - timer.value < 2) {
       achievementsStore.hasSpeedDemonCondition = true

@@ -7,7 +7,6 @@ import GameOverPartyHostView from "../views/GameOverPartyHostView.vue";
 import GameOverPartyPlayerView from "../views/GameOverPartyPlayerView.vue";
 import GameOverDailyView from "../views/GameOverDailyView.vue";
 import { useGameStore } from "@/stores/game";
-import { useDailyStore } from "@/stores/daily";
 import { useChannelStore } from "@/stores/channel";
 import { usePartyStore } from "@/stores/party";
 import { getOnlineGamePath, useOnlineStore } from "@/stores/online";
@@ -417,7 +416,7 @@ router.beforeEach((to, from) => {
     return "/";
   }
 
-  if (to.path === "/daily" && useDailyStore().hasPlayedToday) {
+  if (to.path === "/daily") {
     return "/";
   }
 

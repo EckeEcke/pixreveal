@@ -163,8 +163,11 @@ export const usePlayerStore = defineStore("player", () => {
     playerAvatarEffect.value = effect;
   };
 
-  const addPoints = (earnedPoints: number) => {
-    const pointsToAdd = Math.min(earnedPoints, useConfigStore().revealTime);
+  const addPoints = (
+    earnedPoints: number,
+    maxPoints = useConfigStore().revealTime,
+  ) => {
+    const pointsToAdd = Math.min(earnedPoints, maxPoints);
     points.value += pointsToAdd;
     if (earnedPoints > 0) correctAnswers.value++;
   };

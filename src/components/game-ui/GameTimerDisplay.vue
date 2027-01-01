@@ -70,12 +70,11 @@ const props = defineProps<{
   isBonus?: boolean
 }>()
 
-// In der Bonusrunde zeigt der Timer die doppelten Sterne, aber nie mehr
-// als max, weil addPoints die Gutschrift genau dort begrenzt.
-// Ohne Stern (Sekundenanzeige) bleibt es bei der echten Zeit.
+// In der Bonusrunde zeigt der Timer die doppelten Sterne bis zum
+// zweifachen revealTime. Ohne Stern (Sekundenanzeige) bleibt es bei der echten Zeit.
 const displayCount = computed(() =>
   props.isBonus && !props.hideStar
-    ? Math.min(props.count * 2, props.max || 15)
+    ? Math.min(props.count * 2, (props.max || 15) * 2)
     : props.count
 )
 

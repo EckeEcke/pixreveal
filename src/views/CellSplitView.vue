@@ -138,7 +138,7 @@ const currentRound = computed(() => gameStore.currentRound)
 const maxRounds = computed(() => configStore.maxRounds)
 
 const {
-  bonusRoundType,
+  isBonusRound,
   isFinalRound,
   showFinalRoundTransition,
   showBonusRoundTransition,
@@ -148,14 +148,10 @@ const {
 } = useBonusRounds({
   currentRoundIndex: computed(() => gameStore.currentRoundIndex),
   maxRounds,
-  gameState: computed(() => gameStore.gameState),
-  timer,
-  timerDuration,
-  baseRevealing: computed(() => gameStore.gameState === "revealing"),
 })
 
 const isSpecialRound = computed(
-  () => !!bonusRoundType.value || isFinalRound.value,
+  () => isBonusRound.value || isFinalRound.value,
 )
 
 const handleFinalRoundDone = () => {
@@ -249,7 +245,11 @@ const handleAnswer = (selectedAnswer: any) => {
       achievementsStore.hasSpeedDemonCondition = true
     }
 
-    playerStore.addPoints(timer.value * (isSpecialRound.value ? 2 : 1))
+    const multiplier = isSpecialRound.value ? 2 : 1
+    playerStore.addPoints(
+      timer.value * multiplier,
+      timerDuration.value * multiplier,
+    )
     soundStore.playSound("correct")
 
     feedbackTimeoutId = workerSetTimeout(() => {

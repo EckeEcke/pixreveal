@@ -238,11 +238,10 @@ import {
 } from "@/utils/partyScoring"
 import RobotModerator from "./RobotModerator.vue"
 import BuzzerAnsweringPrompt from "./BuzzerAnsweringPrompt.vue"
-import type { BonusRoundType } from "@/types/bonusRound"
 
 const props = defineProps<{
   isFinalRound?: boolean
-  bonusRoundType?: BonusRoundType | null
+  isBonusRound?: boolean
   timeRemaining: number
   maxRevealTime: number
 }>()
@@ -370,7 +369,7 @@ watch(
 )
 
 const isFinalRound = computed(() => Boolean(props.isFinalRound))
-const isBonusRound = computed(() => Boolean(props.bonusRoundType))
+const isBonusRound = computed(() => Boolean(props.isBonusRound))
 const doublePointsStartRound = computed(() =>
   getPartyDoublePointsStartRound(configStore.maxRounds),
 )

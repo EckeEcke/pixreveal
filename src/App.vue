@@ -33,7 +33,6 @@ import { useGameStore } from "./stores/game"
 import { Analytics } from "@vercel/analytics/vue"
 import { useRoute } from "vue-router"
 import { useConfigStore } from "./stores/config"
-import { useDailyStore } from "./stores/daily"
 import { createGameDataBootstrap } from "./utils/gameDataBootstrap"
 import { SpeedInsights } from '@vercel/speed-insights/vue';
 
@@ -44,11 +43,9 @@ const isProd = import.meta.env.PROD
 const playerStore = usePlayerStore()
 const configStore = useConfigStore()
 const soundStore = useSoundStore()
-const dailyStore = useDailyStore()
 const gameStore = useGameStore()
 
 const gameData = createGameDataBootstrap({
-  daily: () => dailyStore.fetchDailyData(),
   scores: () => gameStore.fetchScores(),
   userArt: () => configStore.fetchUgcDrawings(),
   defer: (load) => {
