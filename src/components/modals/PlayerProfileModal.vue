@@ -88,7 +88,6 @@
         <Icon icon="pixel:trophy-solid" class="action-icon action-icon--achievements" aria-hidden="true" />
         <span>ACHIEVEMENTS</span>
         <strong>{{ achievementsStore.unlockedCount }} / {{ ACHIEVEMENTS.length }}</strong>
-        <Icon icon="pixel:chevron-right" class="row-chevron" aria-hidden="true" />
       </button>
       <button
         class="action-row"
@@ -96,7 +95,7 @@
         data-sfx="click"
         @click="emit('stats')"
       >
-        <Icon icon="pixel:chart-up" class="action-icon action-icon--stats" aria-hidden="true" />
+        <Icon icon="pixel:user-solid" class="action-icon action-icon--stats" aria-hidden="true" />
         <span>STATS</span>
         <Icon icon="pixel:chevron-right" class="row-chevron" aria-hidden="true" />
       </button>

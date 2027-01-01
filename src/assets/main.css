@@ -79,11 +79,14 @@ button {
 }
 
 .logo {
+  font-family: "8bit";
   font-size: 22px;
   line-height: 1.2;
+  text-align: center;
   text-transform: uppercase;
   letter-spacing: 4px;
   color: #fff;
+  text-shadow: 4px 4px 0 rgba(0, 0, 0, 0.6);
   margin-bottom: 32px;
   margin-right: -8px;
   @media (min-width: 1024px) {

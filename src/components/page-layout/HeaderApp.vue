@@ -2,10 +2,10 @@
   <header v-show="!configStore.showManual">
     <div>
       <router-link to="/" class="logo-link">
-        <h1 class="logo">
+        <div class="logo">
           Pix<span>Reveal</span>
           <span class="hook">{{ subTitle ? subTitle : 'Guess the pixel art' }}</span>
-        </h1>
+        </div>
       </router-link>
     </div>
     <div class="header-actions">
@@ -270,7 +270,7 @@ header {
   }
 }
 
-h1 {
+.logo {
   margin: 0;
   text-align: start;
   @media (max-width: 575px) {

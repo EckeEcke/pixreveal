@@ -2,7 +2,7 @@
   <div class="hero-wrap">
     <section class="hero" aria-label="Play now or join with a code">
       <div class="head">
-        <h2 class="title">Guess it before it's <span class="accent">revealed</span></h2>
+        <h1 class="title">Guess it before it's <span class="accent">revealed</span></h1>
         <p class="sub-title">Pixels pop up one by one. The faster you guess, the more you score.</p>
       </div>
 
@@ -82,6 +82,8 @@ const emit = defineEmits(["play"])
   line-height: 1.1;
   text-wrap: balance;
   color: #fff;
+  text-align: left;
+  text-transform: none;
 }
 
 .accent {
