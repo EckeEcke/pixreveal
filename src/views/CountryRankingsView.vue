@@ -7,6 +7,7 @@ import {
   ref
 } from 'vue'
 import { RouterLink } from 'vue-router'
+import { Icon } from '@iconify/vue'
 import ContentPage from '@/components/page-layout/ContentPage.vue'
 import {
   formatStars,
@@ -141,11 +142,7 @@ onUnmounted(() => {
                 class="stars"
                 :class="{ active: sortBy === metric.key }"
               >
-                <svg class="star" viewBox="0 0 24 24" aria-hidden="true">
-                  <path
-                    d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2l-6.1 3.4 1.4-6.8L2.2 9.1l6.9-.8z"
-                  />
-                </svg>
+                <Icon icon="pixel:star-solid" class="star" aria-hidden="true" />
                 <span class="sr-only">{{ metric.label }}:</span>
                 {{ formatStars(entry[metric.key]) }}
               </span>
@@ -328,9 +325,8 @@ onUnmounted(() => {
 }
 
 .star {
-  width: 16px;
-  height: 16px;
-  fill: #ffd54a;
+  color: #ffd54a;
+  font-size: 16px;
 }
 
 .skeleton {

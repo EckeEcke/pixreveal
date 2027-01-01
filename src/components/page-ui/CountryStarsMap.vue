@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { Icon } from '@iconify/vue'
 import world from '@/data/worldPixels.json'
 import {
   formatStars,
@@ -230,12 +231,12 @@ const togglePin = (code: string) => {
           <span class="badge">#{{ active.position }}</span>
           <span class="stat">
             <span class="stat-label">Total</span>
-            <span class="star" aria-hidden="true">★</span>
+            <Icon icon="pixel:star-solid" class="star" aria-hidden="true" />
             {{ formatStars(active.entry.sum) }}
           </span>
           <span class="stat">
             <span class="stat-label">Average</span>
-            <span class="star" aria-hidden="true">★</span>
+            <Icon icon="pixel:star-solid" class="star" aria-hidden="true" />
             {{ formatStars(active.entry.avg) }}
           </span>
         </template>
@@ -253,12 +254,12 @@ const togglePin = (code: string) => {
         <span class="badge">{{ props.ranking.length }} countries</span>
         <span class="stat">
           <span class="stat-label">Total</span>
-          <span class="star" aria-hidden="true">★</span>
+          <Icon icon="pixel:star-solid" class="star" aria-hidden="true" />
           {{ formatStars(globals.sum) }}
         </span>
         <span class="stat">
           <span class="stat-label">Average</span>
-          <span class="star" aria-hidden="true">★</span>
+          <Icon icon="pixel:star-solid" class="star" aria-hidden="true" />
           {{ formatStars(globals.avg) }}
         </span>
       </template>
@@ -360,6 +361,9 @@ const togglePin = (code: string) => {
 }
 
 .stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -371,10 +375,11 @@ const togglePin = (code: string) => {
 
 .star {
   color: #ffd54a;
+  font-size: 1em;
 }
 
 .stat-label {
-  margin-right: 6px;
+  margin-right: 2px;
   color: rgba(255, 255, 255, 0.5);
   font-size: 10px;
   font-weight: 800;
