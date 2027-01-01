@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import {
+  computed,
+  defineAsyncComponent,
+  onMounted,
+  onUnmounted,
+  ref
+} from 'vue'
 import { RouterLink } from 'vue-router'
 import ContentPage from '@/components/page-layout/ContentPage.vue'
 import {
@@ -11,6 +17,11 @@ import {
   type CountryMetric
 } from '@/composables/useCountryStars'
 
+// Karte wird nur auf Desktop nachgeladen
+const CountryStarsMap = defineAsyncComponent(
+  () => import('@/components/page-ui/CountryStarsMap.vue')
+)
+
 const metrics: { key: CountryMetric; label: string }[] = [
   { key: 'sum', label: 'Total' },
   { key: 'avg', label: 'Average' }
@@ -21,6 +32,23 @@ const { countries, isLoading, hasError, loadCountries } = useCountryStars()
 const sortBy = ref<CountryMetric>('sum')
 
 const ranking = computed(() => sortCountries(countries.value, sortBy.value))
+
+const showMap = ref(false)
+let desktopQuery: MediaQueryList | undefined
+
+const updateShowMap = () => {
+  showMap.value = desktopQuery?.matches ?? false
+}
+
+onMounted(() => {
+  desktopQuery = window.matchMedia('(min-width: 900px)')
+  desktopQuery.addEventListener('change', updateShowMap)
+  updateShowMap()
+})
+
+onUnmounted(() => {
+  desktopQuery?.removeEventListener('change', updateShowMap)
+})
 </script>
 
 <template>
@@ -70,6 +98,8 @@ const ranking = computed(() => sortCountries(countries.value, sortBy.value))
         </p>
 
         <template v-else>
+          <CountryStarsMap v-if="showMap" :ranking="ranking" :metric="sortBy" />
+
           <div class="table-head">
             <span>#</span>
             <span class="head-country">Country</span>
