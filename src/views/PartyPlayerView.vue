@@ -18,7 +18,6 @@
       class="player-display"
     />
     <div class="container">
-      <MinimalSettings :bottom="true" />
       <Transition name="fade" mode="out-in">
         <div v-if="partyOver" key="party-over" class="centered placeholder">
           <p class="waiting-label">PARTY IS OVER</p>
@@ -142,7 +141,6 @@ import { useChannelStore } from "@/stores/channel";
 import { useRouter } from "vue-router";
 import AnswerButtons from "@/components/game-ui/AnswerButtons.vue";
 import GameHeader from "@/components/game-ui/GameHeader.vue";
-import MinimalSettings from "@/components/page-ui/MinimalSettings.vue";
 import PlayerDisplay from "@/components/game-ui/PlayerDisplay.vue";
 import EmojiButtons from "@/components/game-ui/EmojiButtons.vue";
 import { vibrateBuzz } from "@/utils/vibration";

@@ -1,7 +1,5 @@
 <template>
   <div class="emoji-btns" :class="{ 'emoji-btns--above-freeze': aboveFreezeOverlay }">
-    <span class="emoji-label">React</span>
-
     <button
       v-for="emoji in (emojiOptions ?? (reduced ? emojisReduced : emojis))"
       :key="emoji"
@@ -88,25 +86,6 @@ const removeFlight = (id: number) => {
 .emoji-btns--above-freeze {
   position: relative;
   z-index: 2;
-}
-
-.emoji-label {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 12px;
-  letter-spacing: 3px;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.emoji-label::before,
-.emoji-label::after {
-  content: "";
-  flex: 1;
-  height: 2px;
-  background: rgba(168, 85, 247, 0.25);
 }
 
 .emoji-btn {
